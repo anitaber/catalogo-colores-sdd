@@ -1,0 +1,111 @@
+# Bitácora de IA
+
+Registro del uso de IA en cada fase: prompt clave, qué se aceptó, qué se corrigió o
+rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
+
+## 2026-11-29 · Preparación del caso y `specify init`
+
+- Comando: `specify init catalogo-colores-sdd --integration claude --script sh`.
+- Fuente del negocio: catálogo de colores del bien de un sistema real que conozco por mi
+  trabajo. Se toman solo las reglas de negocio; el proyecto se especifica y programa desde
+  cero en Java siguiendo el flujo del curso.
+- Corregido: la IA propuso un flujo con estados BORRADOR → ENVIADA y un rol Verificador.
+  Lo contrasté con el sistema real: el Creador elabora y **verifica él mismo** su solicitud
+  (el sistema valida los datos mínimos) y el Aprobador solo actúa sobre solicitudes
+  VERIFICADAS. Estados reales: ELABORADO, VERIFICADO, OBSERVADO, APROBADO, RECHAZADO y
+  ELIMINADO.
+- Rechazado: un rol Supervisor para el Change Request, un límite de 2 observaciones y la
+  regla de no aprobar solicitudes propias; ninguno existe en el negocio real.
+- Corregido: se usa el término del negocio «grupo de color» en lugar de «tipo».
+- Decisión: alcance de 1 feature implementada (registro y aprobación, 3 historias, un color
+  por solicitud) y 1 feature propuesta (modificación y vigencia); Change Request con el rol
+  Evaluador, que existe en el sistema real en otro proceso.
+- Decisión: seguridad fuera de alcance y pruebas funcionales con Postman, como en el caso de
+  clase; cobertura 80 % global, estándar indicado por el profesor.
+- Aprendí: contrastar cada flujo que propone la IA con el sistema real antes de especificar.
+
+## 2026-11-29 al 2026-12-03 · /speckit-constitution
+
+- Prompt: `docs/prompts/constitution.md` (estructura basada en la constitución del proyecto
+  modelo del curso).
+- Estado: ratificada como v1.0.0 el 2026-12-03, después de revisarla completa. Se empezó un
+  repositorio nuevo para que el primer commit fuera la constitución ya revisada.
+- Corregido: la IA propuso una constitución extensa como la del proyecto modelo (hexagonal,
+  SOLID con ArchUnit, bloqueo optimista, puerto de reloj). Por indicación del profesor
+  (el proyecto integrador es una prueba de concepto pequeña) se simplificó a 7 principios (luego 8, con SOLID),
+  manteniendo intactas las reglas de negocio del catálogo.
+- Decisión: arquitectura hexagonal en un solo módulo (domain / application / infrastructure),
+  como propone el PDF S05 del curso; se descartó el multi-módulo del proyecto modelo por su
+  complejidad y las capas simples para conservar el dominio independiente que verifica ArchUnit.
+- Corregido (por mí, como dueña del negocio): el borrador solo permitía eliminar en
+  ELABORADO. En el catálogo real el Creador también elimina en OBSERVADO; al corregir una
+  observada vuelve a ELABORADO y se verifica de nuevo; al observar, la solicitud regresa al
+  Creador. Se ajustó el diagrama y el Principio V.
+- Corregido (por mí): la IA describió «aprobar» de forma incompleta y con comentario opcional.
+  Según mi diseño en Figma y el sistema real: aprobar no lleva comentario, solo exige rol
+  Aprobador y estado VERIFICADO, asigna el código correlativo y la vigencia, y el color pasa a
+  Registros como Activo. Observar y rechazar exigen comentario (hasta 1000 caracteres).
+- Corregido (por mí): la IA había puesto en la constitución reglas detalladas del negocio
+  (comentarios, 1000 caracteres, código correlativo, registro Activo, tabla de transiciones).
+  Las moví a la spec: la constitución queda con principios, como en el S08 del curso, donde un
+  Change Request de reglas de aprobación no modifica la constitución.
+- Decisión: MySQL 8 (recomendado por el profesor) con pruebas de integración contra MySQL real
+  en Testcontainers.
+- Decisión (propuesta de la IA, aceptada por mí): no incluir bloqueo optimista ni puerto de
+  reloj, que sí están en la constitución y el PDF S05 del curso. El profesor no pidió quitarlos,
+  pero indicó que el proyecto de los alumnos sea una prueba de concepto pequeña y de término
+  medio; su proyecto es el ejemplo robusto. Queda como mejora futura.
+- Corregido: la IA había escrito como regla «no se puede dar de baja un BASICO con hijos
+  vigentes», pero en el sistema real solo aparece como caso límite sin comportamiento definido.
+  Quedó como pregunta abierta para clarify de la feature 002.
+- Agregado: principio de que ningún registro del catálogo se borra; la baja es por vigencia.
+- Corregido: la identidad por cabeceras (propuesta de la IA) salió de la constitución; es una
+  decisión técnica que se toma en el plan (research.md), como hace el profesor.
+- Agregado: recomendación (SHOULD) de usar características de Java 25, como en la constitución
+  del curso.
+- Decisión: el Change Request será el rol Evaluador (estado VALIDADO). Para que no obligue a
+  enmendar la constitución, el contexto nombra solo al Creador y al Aprobador y deja escrito que la
+  especificación puede agregar otros roles entre la verificación y la aprobación (como el
+  «Aprobador (N niveles)» de la constitución del curso, cuyo CR no la modificó).
+- Decisión: agregar el Principio VIII «Diseño SOLID», como el principio IX de la constitución
+  del curso, acotado a SRP, ISP y DIP obligatorios (OCP y LSP recomendados). El profesor
+  corrigió en clase el código de la IA justamente por SOLID.
+- Decisión: un solo /speckit-checklist después del plan, como el orden más reciente de los
+  prompts del profesor (29/11: «el plan tiene que pasar por su checklist»); el checklist de
+  requisitos lo genera /speckit-specify y se revisa antes del plan.
+- Decisión: usar solo el término «color padre», el que usa el sistema real en la spec, el
+  Anexo 14 y el formulario.
+- Corregido (por mí, como dueña del negocio): el estado del registro es Activo / Inactivo (la
+  solicitud de modificación puede inactivar un color actualizando su vigencia), no «dar de
+  baja».
+- Corregido (por mí): el Creador no deja comentario al corregir una solicitud observada; solo el
+  Aprobador comenta, al observar y al rechazar. (El código de siaf-rp exige un comentario de
+  subsanación; en mi proyecto se define sin comentario.)
+- Corregido: el glosario tenía dos nombres para el mismo concepto (Color y ColorRecord); quedó
+  uno solo, y se agregaron vigencia, estado del registro y comentario.
+- Corregido (por mí): la IA había inventado el término «roles de revisión», que no existe en el
+  negocio. Los roles son Creador y Aprobador; el Evaluador (valida, observa o rechaza) solo se
+  describe en el Change Request.
+- Agregado: el tipo de acción de la solicitud (creación / modificación) en el contexto, para que
+  la constitución cubra también la feature 002 propuesta sin necesidad de enmendarla.
+- Aceptado: la estructura de la constitución del curso (contexto, principios con declaración,
+  reglas, justificación y verificación, stack, quality gates y gobernanza), los principios
+  API-First, Test-First, Auditoría y trazabilidad y Simplicidad, y el principio propuesto por la
+  IA «Especificación como fuente de verdad», porque resume la regla central de SDD.
+- Rechazado: el rol Supervisor, el término «roles de revisión», el límite de 2 observaciones,
+  la regla de no aprobar solicitudes propias y el comentario de subsanación del Creador: ninguno
+  existe en mi negocio.
+- Aprendí: la IA tiende a completar el negocio con supuestos y a meter reglas de negocio en la
+  constitución. Hay que contrastar cada propuesta con el sistema real y con lo que pide el
+  profesor, y separar principios (constitución) de reglas (spec).
+
+<!-- Plantilla para las siguientes entradas:
+
+## AAAA-MM-DD · /speckit-<fase>
+
+- Prompt: `docs/prompts/...`
+- Aceptado: ...
+- Corregido: ...
+- Rechazado: ...
+- Aprendí: ...
+-->
