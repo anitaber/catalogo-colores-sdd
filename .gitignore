@@ -1,0 +1,21 @@
+# Gradle / Java
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+out/
+bin/
+*.class
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Entorno y secretos
+.env
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
