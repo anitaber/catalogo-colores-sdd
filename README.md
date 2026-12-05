@@ -14,7 +14,7 @@ desarrollado con **GitHub Spec Kit** siguiendo el flujo:
 | 3 | Colores sin jerarquía clara | «Verde mar» sin «verde» | Color padre BASICO |
 | 4 | Altas y cambios sin revisión ni rastro | Nadie aprueba, no se sabe quién ni cuándo | Flujo de solicitud e historial |
 
-**Alcance v1:** 1 feature · 3 historias (P1 y P2 obligatorias; la consulta, si alcanza el tiempo)
+**Alcance v1:** 1 feature · 3 historias, todas implementadas (US1 y US2 en P1, US3 en P2)
 · 2 roles · 8 grupos de color. **Fuera:** login real, frontend, nube, modificar o inactivar
 colores (feature 002, propuesta).
 

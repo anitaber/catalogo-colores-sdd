@@ -137,6 +137,33 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
   prompt se aplicaron las 11 sin preguntas.
 
+## 2026-12-05 · Enmienda de la constitución v1.1.0
+
+- Decisión mía: la generación de interfaces desde OpenAPI (P2) y la idempotencia (P4) pasan de
+  decisión del plan a regla de la constitución (Principio II), como en el proyecto del profesor.
+- Cambios: constitución v1.1.0 (MINOR, con Sync Impact Report e historial de enmiendas); spec 001
+  con un caso límite en lenguaje de negocio (acciones repetidas por doble clic o reintento); el
+  plan los cita en el Constitution Check y salen de Complexity Tracking.
+
+## 2026-12-05 · /speckit-plan (feature 001)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/03-plan.md` (borrador de una
+  segunda sesión de IA a partir del prompt del profesor; mejorado y completado con mis decisiones
+  P1–P5).
+- Mis decisiones: P1 identidad por cabeceras `X-Usuario`/`X-Rol`; P2 interfaces generadas desde
+  OpenAPI, como el profesor; P3 paquete `pe.sdd.colorcatalog`; P4 idempotencia con
+  `Idempotency-Key`, como el profesor; P5 mi opinión sobre Spec Kit, Kiro, OpenSpec y BMAD.
+  Además, la US3 se implementa (no «si alcanza el tiempo»).
+- Generado: `plan.md` (Constitution Check 8/8 PASS, trazabilidad operación → FR/RN, Complexity
+  Tracking), `research.md` (R-01 a R-15), `data-model.md`, `api/openapi.yaml` (12 operaciones),
+  `contracts/README.md` y `quickstart.md` (guion de la demo).
+- Propuesto por la IA (pendiente de mi revisión): tabla contador para `COL-000001`, columna
+  generada con índice único para la denominación, rutas y códigos HTTP, zona horaria
+  `America/Lima`, nombres de las acciones del historial.
+- Corregido por la constitución: el prompt ponía los puertos de salida en `application`; la
+  constitución (Principio IV) los pone en `domain`, y prevalece.
+- Aceptado: … (pendiente de mi revisión)
+
 ## 2026-12-05 · Corrección de clarify: editar en OBSERVADO
 
 - Detectado por: el segundo revisor señaló que D11 hablaba de editar en OBSERVADO y FR-003 solo
