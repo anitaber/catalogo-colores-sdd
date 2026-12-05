@@ -110,7 +110,7 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   del profesor) y US3 en P2.
 - Aceptado: la spec completa (aprobada por mí el 2026-12-05), con la semilla como requisito
   (FR-017) y sus datos en una tabla de referencia, y las prioridades propuestas.
-- Corregido: … (pendiente de mi revisión)
+- Corregido: lo que se detalla abajo, tras la revisión del segundo revisor:
   - 2026-12-05, tras la revisión de una segunda sesión de IA como segundo revisor (aprobado por
     mí): la semilla pasa de una lista dentro de FR-017 a la sección «Datos iniciales (semilla)»
     con tabla; los ejemplos de US1-CA01 y US2-CA01 usan «Turquesa» `#40E0D0` porque «Rojo» ya
@@ -160,7 +160,8 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Propuesto por la IA: el detalle de cada tarea. La IA proponía empezar por la prueba de dominio;
   corregido por mí: el orden es el del profesor (contrato → dominio → caso de uso → integración →
   implementación), con una prueba de contrato por historia.
-- Aceptado: … (pendiente de mi revisión)
+- Aceptado: las 80 tareas, sus fases, Checkpoints, el plan B de la US3 y la matriz de
+  trazabilidad.
 
 ## 2026-12-05 · Evaluación 1 del checklist y decisiones D24–D30
 
