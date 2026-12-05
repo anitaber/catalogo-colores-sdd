@@ -455,3 +455,14 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Checklist de calidad 16/16. Para clarify quedan 3 supuestos: solo se modifican colores
   Activos, una modificación sin cambios se rechaza y si RN-109 se vuelve a comprobar al aprobar.
 - Aceptado: la spec 002 con las 3 decisiones y los ajustes; los 3 supuestos van a clarify.
+
+## 2026-12-05 · /speckit-clarify — feature 002
+
+- Sin archivo de prompt, como el clarify de la 002 del profesor; foco en los supuestos que dejó
+  specify. 4 preguntas, una a la vez, cada una con recomendación.
+- Decisiones mías: RN-109 se comprueba al verificar y otra vez al aprobar; solo se modifican
+  colores Activos, vigentes o con la vigencia hasta vencida (RN-111); una modificación sin cambios
+  se rechaza al verificar (RN-112); la vigencia desde no puede ser futura (RN-103).
+- Se agregaron US1-CA11 y US1-CA12, se ajustaron FR-101, FR-104, FR-107 y SC-106, y salieron de
+  Assumptions los dos supuestos ya decididos. Checklist de calidad 16/16, sin cambios.
+- Aceptado: las 4 decisiones del clarify y sus cambios en la spec 002.

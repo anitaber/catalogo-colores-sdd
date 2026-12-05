@@ -66,6 +66,17 @@ estarlo desde el día siguiente (D9 y D16 de la 001), sin cambiar de estado.
 - Q: ¿Se permite más de una solicitud de modificación en curso sobre el mismo color? → A: Sí;
   al aprobar se rechaza la que guardó datos actuales que ya no son los del color porque otra
   modificación se aprobó antes (RN-110).
+- Q: Si se aprueba un hijo nuevo de un BASICO entre la verificación y la aprobación de su baja,
+  ¿se vuelve a comprobar RN-109 al aprobar? → A: Sí; se comprueba al verificar y otra vez al
+  aprobar, como la denominación única de la 001.
+- Q: ¿Sobre qué colores se puede registrar una solicitud de modificación? → A: Solo sobre
+  colores Activos, vigentes o con la fecha de vigencia hasta vencida; un Inactivo no se modifica
+  y reactivarlo queda fuera de alcance (RN-111).
+- Q: ¿Qué pasa con una solicitud de modificación que no cambia ningún dato? → A: Se rechaza al
+  verificar indicando que no propone ningún cambio (RN-112).
+- Q: En la solicitud de modificación, ¿qué fechas de vigencia desde se aceptan? → A: Hoy o una
+  fecha pasada; una fecha futura se rechaza al verificar, para no cambiar la definición de
+  vigente de la 001 (RN-103).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -88,7 +99,7 @@ y que el historial registra cada acción.
 abiertas de esta historia resueltas en clarify.
 
 **Definition of Done (DoD)**: todos sus criterios de aceptación con su prueba en verde; las
-reglas RN-101 a RN-107 y RN-110 implementadas en el dominio; el historial registra cada acción.
+reglas RN-101 a RN-107, RN-110 a RN-112 implementadas en el dominio; el historial registra cada acción.
 
 **Acceptance Scenarios**:
 
@@ -104,7 +115,8 @@ reglas RN-101 a RN-107 y RN-110 implementadas en el dominio; el historial regist
    corresponde al formato del grupo RAL (RN-01 de la 001) y la solicitud sigue en ELABORADO.
 4. **US1-CA04** — **Given** una solicitud de modificación sin fecha de vigencia desde, **When**
    su Creador la verifica, **Then** se rechaza indicando que la fecha de vigencia desde es
-   obligatoria (RN-103).
+   obligatoria (RN-103); **And** con una fecha de vigencia desde posterior a hoy también se
+   rechaza (RN-103).
 5. **US1-CA05** — **Given** otro color Activo llamado «Azul petróleo», **When** se propone esa
    denominación para un color distinto, **Then** se rechaza porque la denominación ya existe
    (RN-04 de la 001); **And** proponer para un color su misma denominación con otras mayúsculas
@@ -124,6 +136,13 @@ reglas RN-101 a RN-107 y RN-110 implementadas en el dominio; el historial regist
     **When** el Aprobador aprueba la primera y luego intenta aprobar la segunda, **Then** la
     segunda se rechaza porque los datos actuales que guardó ya no son los del color (RN-110) y
     el color queda con los datos de la primera.
+11. **US1-CA11** — **Given** un color Inactivo, **When** un Creador intenta registrar una
+    solicitud de modificación sobre él, **Then** se rechaza porque solo se modifican colores
+    Activos (RN-111); **And** sobre un color Activo con la fecha de vigencia hasta vencida sí se
+    puede registrar, por ejemplo para extender su vigencia.
+12. **US1-CA12** — **Given** una solicitud de modificación cuyos datos propuestos son iguales a
+    los actuales del color, **When** su Creador la verifica, **Then** se rechaza indicando que no
+    propone ningún cambio (RN-112) y la solicitud sigue en ELABORADO.
 
 ---
 
@@ -162,7 +181,8 @@ reglas RN-104, RN-108 y RN-109 implementadas en el dominio.
 5. **US2-CA05** — **Given** el color BASICO «Verde» con colores hijos vigentes, **When** su
    Creador verifica una solicitud que informa su fecha de vigencia hasta, **Then** se rechaza
    indicando que tiene colores hijos vigentes (RN-109); **And** si sus hijos ya no están
-   vigentes, la misma solicitud se verifica.
+   vigentes, la misma solicitud se verifica; **And** si después de verificarla se aprueba un hijo
+   nuevo de «Verde», al aprobar la baja se rechaza.
 6. **US2-CA06** — *(US2-CA11 de la 001, D29)* **Given** una solicitud de creación VERIFICADO
    cuyo color padre pasó a Inactivo después de la verificación, **When** el Aprobador la
    aprueba, **Then** se aprueba igual, porque al aprobar no se vuelve a comprobar el color padre
@@ -207,10 +227,11 @@ evolución las muestra en orden, con los datos anteriores y nuevos de cada una.
   segunda, se rechaza si los datos actuales que guardó ya no son los del color porque la primera
   se aprobó antes (RN-110). El Creador puede registrar una nueva sobre los datos vigentes.
 - Se aprueba un color hijo nuevo de un BASICO después de verificada la solicitud que da de baja
-  a ese BASICO: RN-109 se comprueba al verificar; si también se comprueba al aprobar queda para
-  clarify.
+  a ese BASICO: al aprobar la baja se rechaza, porque RN-109 se vuelve a comprobar.
 - Una solicitud de modificación cuyos datos propuestos son iguales a los actuales: se rechaza al
-  verificar porque no propone ningún cambio (supuesto, ver Assumptions).
+  verificar porque no propone ningún cambio (RN-112). Cambiar solo las mayúsculas de la
+  denominación sí es un cambio, porque la denominación se guarda tal como se escribe (D21 de la
+  001).
 - Cambiar el valor de un color BASICO que tiene hijos: los hijos conservan su color padre.
 - Modificar un color de los datos iniciales (por ejemplo `BAS-003` «Rojo»), que no tiene fecha
   de vigencia desde (D23 de la 001): la solicitud debe informarla (RN-103).
@@ -220,8 +241,8 @@ evolución las muestra en orden, con los datos anteriores y nuevos de cada una.
 - Proponer para un color BASICO un color padre: se rechaza (RN-02 de la 001).
 - Intentar cambiar el código o el grupo de color: no forman parte de los datos que se pueden
   proponer (RN-101, RN-102).
-- Solicitar la modificación de un color Inactivo: no se permite; reactivar un color queda fuera
-  de alcance (supuesto, ver Assumptions).
+- Solicitar la modificación de un color Inactivo: se rechaza al registrar (RN-111); reactivar un
+  color queda fuera de alcance.
 
 ## Requirements *(mandatory)*
 
@@ -229,7 +250,7 @@ evolución las muestra en orden, con los datos anteriores y nuevos de cada una.
 
 - **FR-101**: El sistema MUST permitir a un Creador registrar una solicitud de modificación sobre
   un color Activo del catálogo, proponiendo cambios en la denominación, el valor, el color padre
-  o la vigencia.
+  o la vigencia, y MUST rechazarla sobre un color Inactivo (RN-111).
 - **FR-102**: La solicitud de modificación MUST guardar los datos actuales del color al
   registrarla y los datos propuestos, y MUST mostrar ambos en su detalle.
 - **FR-103**: La solicitud de modificación MUST seguir el ciclo de vida, los roles y las
@@ -237,7 +258,7 @@ evolución las muestra en orden, con los datos anteriores y nuevos de cada una.
   rechazar y corregir), con las mismas reglas de comentario, idempotencia e historial.
 - **FR-104**: Al verificar, el sistema MUST comprobar que los datos propuestos cumplen las
   reglas de valor, de color padre y de denominación única de la 001 (RN-01 a RN-04 de la 001) y
-  las reglas RN-103 y RN-104, y reportar juntas todas las reglas incumplidas.
+  las reglas RN-103, RN-104, RN-109 y RN-112, y reportar juntas todas las reglas incumplidas.
 - **FR-105**: Al aprobar, el sistema MUST rechazar la operación si el color está protegido
   (RN-105), si la solicitud no tiene un color del catálogo asociado (RN-106) o si los datos
   actuales que guardó ya no son los del color (RN-110), y MUST volver a comprobar la denominación única
@@ -246,8 +267,8 @@ evolución las muestra en orden, con los datos anteriores y nuevos de cada una.
   código ni su grupo de color, y MUST registrar el cambio en el historial de la solicitud y en la
   evolución del color.
 - **FR-107**: Al aprobar una solicitud que informa la fecha de vigencia hasta, el sistema MUST
-  aplicar esa fecha y pasar el color a Inactivo solo si ya venció (RN-108); al verificarla,
-  MUST rechazarla si el color es un BASICO con hijos vigentes (RN-109).
+  aplicar esa fecha y pasar el color a Inactivo solo si ya venció (RN-108). Al verificarla
+  y al aprobarla, MUST rechazarla si el color es un BASICO con hijos vigentes (RN-109).
 - **FR-108**: Un color Inactivo o no vigente MUST seguir pudiendo consultarse con su historial y
   su evolución, y MUST NOT poder elegirse como color padre.
 - **FR-109**: El sistema MUST mostrar la evolución de un color: para cada modificación aprobada,
@@ -260,8 +281,9 @@ evolución las muestra en orden, con los datos anteriores y nuevos de cada una.
 - **RN-101 — Código inmutable**: el código del color no se modifica nunca.
 - **RN-102 — Datos modificables**: solo se pueden modificar la denominación, el valor, el color
   padre y la vigencia (desde y hasta). El grupo de color no se modifica.
-- **RN-103 — Vigencia desde obligatoria**: en la solicitud de modificación, la fecha de vigencia
-  desde es obligatoria, porque el color ya tiene una vigencia real.
+- **RN-103 — Vigencia desde obligatoria y no futura**: en la solicitud de modificación, la fecha
+  de vigencia desde es obligatoria, porque el color ya tiene una vigencia real, y no puede ser
+  posterior a la fecha en que se verifica.
 - **RN-104 — Vigencia coherente**: si se informa la fecha de vigencia hasta, no puede ser
   anterior a la fecha de vigencia desde.
 - **RN-105 — Excepciones protegidas**: los colores protegidos (las 4 excepciones del sistema,
@@ -277,10 +299,14 @@ evolución las muestra en orden, con los datos anteriores y nuevos de cada una.
   fecha ya pasó al aprobar, el registro pasa de Activo a Inactivo en ese momento. Un color que
   no está vigente no puede seleccionarse y sigue siendo consultable con su historial.
 - **RN-109 — BASICO con hijos**: no se puede informar la fecha de vigencia hasta de un color
-  BASICO mientras tenga colores hijos vigentes; la solicitud se rechaza al verificar.
+  BASICO mientras tenga colores hijos vigentes; se comprueba al verificar y otra vez al aprobar.
 - **RN-110 — Datos actuales al aprobar**: puede haber varias solicitudes de modificación en curso
   sobre el mismo color; al aprobar, se rechaza la que guardó datos actuales distintos de los que
   el color tiene en ese momento.
+- **RN-111 — Solo colores Activos**: la solicitud de modificación se registra sobre un color
+  Activo, vigente o con la fecha de vigencia hasta vencida; un color Inactivo no se modifica.
+- **RN-112 — Debe cambiar algo**: una solicitud de modificación cuyos datos propuestos son
+  iguales a los actuales del color se rechaza al verificar.
 
 ### Key Entities
 
@@ -303,15 +329,11 @@ evolución las muestra en orden, con los datos anteriores y nuevos de cada una.
 - **SC-104**: El 100 % de los colores Inactivos o no vigentes siguen apareciendo en las consultas
   del catálogo y ninguno se acepta como color padre.
 - **SC-105**: Ningún color del catálogo cambia sin una solicitud de modificación aprobada.
-- **SC-106**: El 100 % de las solicitudes que informan la fecha de vigencia hasta de un color
-  BASICO con hijos vigentes se rechazan al verificar.
+- **SC-106**: Ningún color BASICO deja de estar vigente por una solicitud de modificación
+  mientras tenga colores hijos vigentes.
 
 ## Assumptions
 
-- Se puede pedir la modificación solo de colores Activos; reactivar un color Inactivo queda
-  fuera de alcance. Se confirma en clarify.
-- Una solicitud de modificación que no propone ningún cambio se rechaza al verificar. Se
-  confirma en clarify.
 - Al registrar la solicitud no se exige proponer todos los datos: los que no se cambian
   conservan su valor actual.
 - Las reglas de identidad, roles, comentarios, idempotencia y mensajes de la 001 se aplican sin

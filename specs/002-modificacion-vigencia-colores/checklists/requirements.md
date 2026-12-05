@@ -33,6 +33,6 @@
 
 - Los 3 marcadores [NEEDS CLARIFICATION] (US2-CA01, US2-CA04 y dos solicitudes sobre el mismo
   color) se resolvieron con la usuaria y quedaron en «Clarifications» (RN-108, RN-109, RN-110).
-- Para clarify quedan supuestos por confirmar: solo se modifican colores Activos, una
-  modificación sin cambios se rechaza y si RN-109 se vuelve a comprobar al aprobar.
+- Clarify (4 preguntas): RN-109 también al aprobar, solo colores Activos (RN-111), una
+  modificación sin cambios se rechaza (RN-112) y la vigencia desde no puede ser futura (RN-103).
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
