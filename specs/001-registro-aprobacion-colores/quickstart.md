@@ -14,7 +14,7 @@ Guía para levantar la aplicación y validar la feature 001 de punta a punta. Es
 
 ```bash
 docker compose up --build     # sin pasos previos: MySQL 8.4 + aplicación; Flyway crea el esquema y los datos iniciales
-curl -s http://localhost:8080/actuator/health        # → {"status":"UP"}
+curl -s http://localhost:8080/actuator/health        # → "status":"UP"
 ```
 
 ## 3. Pruebas automáticas

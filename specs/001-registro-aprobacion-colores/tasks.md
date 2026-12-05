@@ -213,11 +213,11 @@ pasos 1, 5 y 6).
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T076 [P] Crear la colección `docs/postman/catalogo-colores.postman_collection.json` y su entorno, derivados de `api/openapi.yaml`, con el recorrido y los casos límite de `quickstart.md`, ejecutable con Newman
-- [ ] T077 [P] Crear `docs/glossary.md` con el glosario negocio → código de `data-model.md` §1
-- [ ] T078 [P] Actualizar `README.md`: requisitos, `docker compose up`, `./gradlew check`, Newman y el recorrido de la demo
-- [ ] T079 Ejecutar `./gradlew check` (pruebas, ArchUnit, `openApiValidate` y JaCoCo ≥ 80 %) y corregir lo que falle
-- [ ] T080 Validar `quickstart.md` de punta a punta con `docker compose up` y Newman, y ajustar el quickstart si algo no coincide (con el OK de Anita)
+- [x] T076 [P] Crear la colección `docs/postman/catalogo-colores.postman_collection.json` y su entorno, derivados de `api/openapi.yaml`, con el recorrido y los casos límite de `quickstart.md`, ejecutable con Newman
+- [x] T077 [P] Crear `docs/glossary.md` con el glosario negocio → código de `data-model.md` §1
+- [x] T078 [P] Actualizar `README.md`: requisitos, `docker compose up`, `./gradlew check`, Newman y el recorrido de la demo
+- [x] T079 Ejecutar `./gradlew check` (pruebas, ArchUnit, `openApiValidate` y JaCoCo ≥ 80 %) y corregir lo que falle
+- [x] T080 Validar `quickstart.md` de punta a punta con `docker compose up` y Newman, y ajustar el quickstart si algo no coincide (con el OK de Anita)
 
 ---
 

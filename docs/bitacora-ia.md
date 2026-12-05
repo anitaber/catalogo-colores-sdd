@@ -375,3 +375,23 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Aceptado: la US3 completa y los cinco ajustes propuestos. Queda para el Pulido revisar por qué,
   en una corrida, el número de dos solicitudes no siguió el orden de su fecha de registro.
 
+## 2026-12-05 · /speckit-implement — Fase 6 (Pulido)
+
+- Generado: colección y entorno de Postman (`docs/postman/`) con el recorrido de la demo y los
+  casos límite del quickstart, `docs/glossary.md` verificado contra el código y el README con
+  requisitos, cómo ejecutar y el recorrido de la demo.
+- Validación: `./gradlew check` en verde (256 pruebas, 96,7 % de cobertura); Newman 16/16 con la
+  base limpia y al repetirla sobre la base usada; todos los comandos del quickstart ejecutados tal
+  como están escritos.
+- Corregido por la IA en la colección: el paso 1 contaba todos los colores BASICO y fallaba al
+  repetirla; ahora comprueba los 12 iniciales. La colección trae `baseUrl` para que el comando del
+  quickstart funcione sin el entorno.
+- Investigado (pendiente de la US3): el número de dos solicitudes no siguió el orden de su fecha
+  de registro porque el reloj del sistema (WSL2) retrocedió cerca de un segundo entre dos clases
+  de prueba. No es un error de la aplicación; el número sí refleja el orden real.
+- Diferencias con el glosario de la constitución: «Comentario» es el campo `comment` (no una
+  clase `Comment`) e «Historial» es `ColorRequest.history()` con `HistoryEntry` (no una clase
+  `RequestHistory`); quedan explicadas en la columna Notas, como en el glosario del profesor.
+- Aceptado: el Pulido completo, el ajuste del quickstart (el health responde `"status":"UP"`
+  junto con `groups`) y las notas del glosario sobre `comment` y `HistoryEntry`.
+
