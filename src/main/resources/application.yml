@@ -16,6 +16,9 @@ spring:
   mvc:
     problemdetails:
       enabled: false
+  jackson:
+    # Fechas en la zona del negocio, no en UTC (research R-08).
+    time-zone: ${APP_TIME_ZONE:America/Lima}
 
 app:
   time-zone: ${APP_TIME_ZONE:America/Lima}

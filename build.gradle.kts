@@ -63,7 +63,7 @@ openApiGenerate {
     configOptions.putAll(
         mapOf(
             "interfaceOnly" to "true",
-            "skipDefaultInterface" to "true",
+            "skipDefaultInterface" to "false",
             "useSpringBoot3" to "true",
             "useJakartaEe" to "true",
             "useBeanValidation" to "true",

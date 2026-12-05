@@ -12,4 +12,6 @@ public interface RequestHistoryJpaRepository extends Repository<RequestHistoryEn
   RequestHistoryEntity save(RequestHistoryEntity entry);
 
   List<RequestHistoryEntity> findByRequestIdOrderByIdAsc(Long requestId);
+
+  long countByRequestId(Long requestId);
 }

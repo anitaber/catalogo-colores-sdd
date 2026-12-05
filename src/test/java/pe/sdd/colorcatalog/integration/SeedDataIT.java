@@ -88,12 +88,17 @@ class SeedDataIT extends AbstractIntegrationTest {
   }
 
   @Test
-  void D18_sequenceCounters_startAtOne() {
-    List<Map<String, Object>> rows =
-        jdbc.queryForList("SELECT name, next_value FROM sequence_counter ORDER BY name");
+  void D18_sequenceCounters_haveNoGaps() {
+    Long requestNext =
+        jdbc.queryForObject("SELECT next_value FROM sequence_counter WHERE name = 'REQUEST'", Long.class);
+    Long requests = jdbc.queryForObject("SELECT COUNT(*) FROM color_request", Long.class);
+    Long colorNext =
+        jdbc.queryForObject("SELECT next_value FROM sequence_counter WHERE name = 'COLOR'", Long.class);
+    Long approvedColors =
+        jdbc.queryForObject("SELECT COUNT(*) FROM color WHERE code LIKE 'COL-%'", Long.class);
 
-    assertThat(rows).hasSize(2);
-    assertThat(rows.get(0)).containsEntry("name", "COLOR").containsEntry("next_value", 1L);
-    assertThat(rows.get(1)).containsEntry("name", "REQUEST").containsEntry("next_value", 1L);
+    // Los contadores empiezan en 1 (V2) y avanzan uno por solicitud o color creado, sin huecos.
+    assertThat(requestNext).isEqualTo(requests + 1);
+    assertThat(colorNext).isEqualTo(approvedColors + 1);
   }
 }

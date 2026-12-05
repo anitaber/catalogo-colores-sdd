@@ -319,3 +319,20 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   US1 (T045 y T047, `tasks.md` ajustado); la cobertura del 80 % se comprueba al cerrar la US1,
   sin agregar pruebas fuera de `tasks.md`.
 
+## 2026-12-05 · /speckit-implement — Fase 3 (US1: registrar, editar, verificar y eliminar)
+
+- Generado: prueba de contrato (`@WebMvcTest`), pruebas de dominio (reglas de valor por grupo,
+  color padre, denominación, agregado), de casos de uso (con dobles en memoria) y de integración
+  contra MySQL; luego `ColorName`, `ProposedColor`, `Color`, `ColorValueRule` (una por grupo),
+  `ParentRule`, el agregado `ColorRequest`, los 4 casos de uso con sus servicios, los adaptadores
+  de solicitudes y colores, el controlador y su mapeador.
+- Test-First: Rojo (las pruebas no compilaban: 200 errores) → Verde: 167 pruebas;
+  `./gradlew check` en verde con 91,5 % de cobertura. Quickstart pasos 2 y 3 y casos límite
+  probados con `docker compose up`.
+- Ajustes propuestos por la IA (pendientes de mi revisión): `skipDefaultInterface=false` como el
+  profesor (las operaciones de US2 y US3 responden 501 hasta implementarse); fechas de la API en
+  la zona de Lima; `SeedDataIT` ahora comprueba que los contadores no tienen huecos (antes
+  esperaba 1 y fallaba al compartir la base); `search`, `findChildren` y `save` de colores se
+  dejan para la US2 y la US3, que los usan.
+- Aceptado: la US1 completa y los cuatro ajustes propuestos.
+
