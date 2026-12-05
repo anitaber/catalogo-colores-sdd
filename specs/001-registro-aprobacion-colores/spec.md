@@ -57,7 +57,7 @@ Decisiones de la dueña del producto, tomadas de la documentación del sistema r
 (`docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, D1–D11):
 
 - Q: Si el color padre deja de estar vigente entre la verificación y la aprobación, ¿qué pasa al aprobar? → A: Se aprueba igual; el color padre no se vuelve a comprobar al aprobar (D1).
-- Q: Si dos solicitudes con la misma denominación se verifican a la vez, ¿cómo se evita que ambas queden aprobadas? → A: No se evita; la denominación única se comprueba al registrar y al editar, no al aprobar (D2).
+- Q: Si dos solicitudes con la misma denominación se verifican a la vez, ¿cómo se evita que ambas queden aprobadas? → A: Al aprobar se vuelve a comprobar la denominación única; si ya existe un color Activo con esa denominación, la aprobación se rechaza y la solicitud sigue en VERIFICADO (D2, corregida el 2026-12-05 por chocar con RN-04).
 - Q: ¿Pueden dos colores del catálogo tener el mismo valor? → A: Sí; solo la denominación es única (D3).
 - Q: La denominación única, ¿se compara solo con los colores Activos o también con los Inactivos? → A: Solo con los Activos (D4).
 - Q: Al crear un color, ¿la fecha de vigencia hasta se puede informar? → A: No; las fechas de vigencia quedan vacías al crear y la vigencia desde se asigna al aprobar (D5).
@@ -185,6 +185,10 @@ rechazar y corregir; tareas marcadas y commits que las citan.
 11. **US2-CA11** — **Given** una solicitud VERIFICADO cuyo color padre pasó a Inactivo después de
     la verificación, **When** el Aprobador la aprueba, **Then** la aprobación procede y el color
     queda en el catálogo con ese color padre (el padre no se vuelve a comprobar al aprobar).
+12. **US2-CA12** — **Given** dos solicitudes VERIFICADO con la denominación «Turquesa», **When**
+    el Aprobador aprueba la primera y luego intenta aprobar la segunda, **Then** la segunda
+    aprobación se rechaza indicando que la denominación ya existe en el catálogo, y esa
+    solicitud sigue en VERIFICADO para que el Aprobador la observe o la rechace.
 
 ---
 
@@ -248,9 +252,9 @@ paginadas; tareas marcadas y commits que las citan.
 - Comentario vacío, solo con espacios o de más de 1000 caracteres al observar o rechazar.
 - El color padre deja de estar vigente entre la verificación y la aprobación: la aprobación
   procede igual (D1, US2-CA11).
-- Dos solicitudes con la misma denominación verificadas a la vez: ambas pueden aprobarse,
-  porque la denominación única se comprueba al registrar y al editar, no al aprobar (D2).
-  Riesgo aceptado, igual que en el sistema real.
+- Dos solicitudes con la misma denominación verificadas a la vez: se aprueba la primera; la
+  aprobación de la segunda se rechaza porque la denominación ya existe en un color Activo
+  (D2, US2-CA12).
 - Dos colores con el mismo valor y distinta denominación (por ejemplo, dos `#FF0000`): se
   permite (D3).
 
@@ -276,7 +280,7 @@ paginadas; tareas marcadas y commits que las citan.
   comentario; al aprobar, el color se incorpora al catálogo como registro Activo con un código
   correlativo (`COL-` y 6 dígitos), fecha de vigencia desde igual a la fecha de aprobación,
   fecha de vigencia hasta vacía y la referencia a la solicitud que lo originó (RN-09). Al
-  aprobar no se vuelven a comprobar el color padre ni la denominación única (D1, D2).
+  aprobar se vuelve a comprobar la denominación única (RN-04, D2), pero no el color padre (D1).
 - **FR-008**: El sistema MUST permitir al Aprobador observar una solicitud VERIFICADO con un
   comentario obligatorio; la solicitud pasa a OBSERVADO y regresa al Creador.
 - **FR-009**: El sistema MUST permitir al Aprobador rechazar una solicitud VERIFICADO con un
@@ -325,7 +329,7 @@ paginadas; tareas marcadas y commits que las citan.
   no puede ser padre de sí mismo ni formar relaciones circulares.
 - **RN-04 — Denominación única**: la denominación no puede repetirse entre los colores Activos
   del catálogo, sin distinguir mayúsculas y minúsculas. Se comprueba al registrar y al editar la
-  solicitud, no al aprobar. El valor sí puede repetirse.
+  solicitud, y otra vez al aprobar. El valor sí puede repetirse.
 - **RN-05 — Un color por solicitud**: cada solicitud de creación propone exactamente un color.
 - **RN-06 — Acciones del Creador**: solo el Creador de una solicitud puede editarla, verificarla,
   corregirla o eliminarla.

@@ -137,6 +137,28 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
   prompt se aplicaron las 11 sin preguntas.
 
+## 2026-12-05 · Corrección de clarify: D2 frente a RN-04
+
+- Detectado por: la segunda sesión de IA (segundo revisor), después del commit de clarify.
+- Problema: D2 B (no comprobar la denominación al aprobar) permitía dos colores Activos con la
+  misma denominación, lo que rompe RN-04 y el principio V de la constitución.
+- Causa: la IA tomó D2 del código del sistema real, no de su documentación. La documentación
+  dice que la denominación es única para registros vigentes; el código no lo cumple al aprobar
+  (brecha de implementación, no regla de negocio).
+- Corregido: D2 = A. RN-04 se comprueba al registrar, al editar y al aprobar; nuevo criterio
+  US2-CA12.
+- Aprendí: distinguir lo que el sistema real **hace** (código) de lo que **debe hacer**
+  (documentación); y usar un segundo revisor encuentra contradicciones entre decisiones y reglas.
+
+## 2026-12-05 · Enmienda de la constitución v1.0.1
+
+- Problema: el principio V decía que ningún color entra al catálogo sin solicitud aprobada, sin
+  excepción, pero la spec 001 define 16 colores iniciales sin solicitud (FR-017, D8).
+  `/speckit-analyze` lo habría marcado como CRITICAL, porque la constitución prevalece.
+- Corregido: enmienda PATCH (aclaración) que agrega la excepción de los datos iniciales en el
+  principio V y en el Contexto, con su fila en el historial de enmiendas. El profesor también
+  enmendó su constitución a v1.0.1.
+
 ## 2026-12-05 · Corrección de orden: prompt del CR-001
 
 - Rechazado: la IA había subido el prompt del CR-001 (Change Request: rol Evaluador) junto con
