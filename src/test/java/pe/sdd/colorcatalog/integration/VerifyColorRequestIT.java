@@ -10,9 +10,6 @@ import org.junit.jupiter.api.Test;
 /** Verificar una solicitud contra MySQL (US1, FR-005, FR-006, RN-01 a RN-04). T040. */
 class VerifyColorRequestIT extends AbstractIntegrationTest {
 
-  private String statusOf(long id) {
-    return jdbc.queryForObject("SELECT status FROM color_request WHERE id = ?", String.class, id);
-  }
 
   @Test
   void US1_CA02_hexadecimalWithBasicParent_isVerified() throws Exception {

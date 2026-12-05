@@ -44,7 +44,7 @@ class SeedDataIT extends AbstractIntegrationTest {
   @Test
   void FR017_twelveBasicColors_withTheirNamesAndValues() {
     List<Map<String, Object>> rows =
-        jdbc.queryForList("SELECT code, name, value FROM color WHERE group_code = 'BASIC'");
+        jdbc.queryForList("SELECT code, name, value FROM color WHERE group_code = 'BASIC' AND code NOT LIKE 'COL-%'");
 
     assertThat(rows).hasSize(12);
     for (Map<String, Object> row : rows) {
@@ -59,7 +59,7 @@ class SeedDataIT extends AbstractIntegrationTest {
   void RN12_fourProtectedExceptions_withoutValue() {
     List<Map<String, Object>> rows =
         jdbc.queryForList(
-            "SELECT code, name, value, protected_record FROM color WHERE group_code = 'EXCEPTION'");
+            "SELECT code, name, value, protected_record FROM color WHERE group_code = 'EXCEPTION' AND code NOT LIKE 'COL-%'");
 
     assertThat(rows).hasSize(4);
     for (Map<String, Object> row : rows) {
@@ -71,10 +71,10 @@ class SeedDataIT extends AbstractIntegrationTest {
 
   @Test
   void D8_D23_seedColors_areActive_withoutOriginRequestNorValidFrom() {
-    Integer total = jdbc.queryForObject("SELECT COUNT(*) FROM color", Integer.class);
+    Integer total = jdbc.queryForObject("SELECT COUNT(*) FROM color WHERE code NOT LIKE 'COL-%'", Integer.class);
     Integer conforming =
         jdbc.queryForObject(
-            "SELECT COUNT(*) FROM color WHERE status = 'ACTIVE' AND origin_request_id IS NULL"
+            "SELECT COUNT(*) FROM color WHERE code NOT LIKE 'COL-%' AND status = 'ACTIVE' AND origin_request_id IS NULL"
                 + " AND valid_from IS NULL AND valid_to IS NULL",
             Integer.class);
     Integer basicProtected =

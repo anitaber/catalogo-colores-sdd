@@ -438,7 +438,7 @@ components:
       type: object
       required: [comment]
       properties:
-        comment: { type: string, maxLength: 1000, description: 1 a 1000 caracteres (RN-08) }
+        comment: { type: string, description: 'De 1 a 1000 caracteres, contando todo lo escrito (RN-08, D26). Lo valida el dominio: más largo → 422 COMMENT_TOO_LONG.' }
 
     HistoryEntry:
       type: object

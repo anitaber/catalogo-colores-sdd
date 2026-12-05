@@ -336,3 +336,24 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   dejan para la US2 y la US3, que los usan.
 - Aceptado: la US1 completa y los cuatro ajustes propuestos.
 
+## 2026-12-05 · /speckit-implement — Fase 4 (US2: aprobar, observar, rechazar y corregir)
+
+- Diferencia encontrada antes de programar: el contrato limitaba el comentario con
+  `maxLength: 1000` (respuesta 400), pero el data-model, T055 y el quickstart esperan 422
+  `COMMENT_TOO_LONG` con `rule: RN-08`. Decidí quitar el `maxLength` del contrato; el límite lo
+  valida el dominio.
+- Generado: prueba de contrato de la US2, pruebas del agregado (aprobar, observar, rechazar,
+  corregir), de casos de uso y de integración con MySQL (aprobación, observación y rechazo,
+  corrección, aprobaciones simultáneas, idempotencia en todos los POST e integridad del
+  catálogo); luego `approve`, `returnWithComment` y `reject` en `ColorRequest`, los tres casos de
+  uso con sus servicios, el guardado del color y las tres operaciones del controlador.
+- Test-First: Rojo (82 errores de compilación) → Verde: 219 pruebas; `./gradlew check` en verde
+  con 95,8 % de cobertura. Quickstart paso 4 (aprobar → `COL-000001`) y casos límite probados
+  con `docker compose up`.
+- Ajustes propuestos por la IA (pendientes de mi revisión): la violación del índice único
+  `active_name` se traduce en el adaptador de colores, no en el servicio, porque `application`
+  no usa Spring; las pruebas de integración comprueban códigos consecutivos en lugar de
+  `COL-000001` exacto, porque comparten la base; un cuerpo sin el campo `comment` responde 400
+  `REQUIRED_FIELD` como manda el contrato; `SeedDataIT` cuenta solo los datos iniciales.
+- Aceptado: la US2 completa y los cuatro ajustes propuestos.
+

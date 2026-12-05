@@ -5,6 +5,8 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
+import pe.sdd.colorcatalog.domain.exception.ActiveNameTakenException;
 import pe.sdd.colorcatalog.domain.exception.BusinessRuleException;
 import pe.sdd.colorcatalog.domain.exception.NotRequestOwnerException;
 import pe.sdd.colorcatalog.domain.exception.RoleNotAllowedException;
@@ -18,6 +20,8 @@ import pe.sdd.colorcatalog.domain.rule.ParentRule;
  * La fecha y hora llegan como parámetro (research R-08).
  */
 public final class ColorRequest {
+
+  private static final int MAX_COMMENT = 1000;
 
   private final long id;
   private final ActionType actionType;
@@ -122,7 +126,7 @@ public final class ColorRequest {
     ParentRule.violation(proposal.group(), proposal.parentCode(), parent, today)
         .ifPresent(violations::add);
     if (nameInUse) {
-      violations.add(nameInUseViolation());
+      violations.add(ActiveNameTakenException.VIOLATION);
     }
     if (!violations.isEmpty()) {
       throw new BusinessRuleException(violations);
@@ -142,6 +146,81 @@ public final class ColorRequest {
     record(HistoryAction.DELETED, actor, now, from, status, null);
   }
 
+  /**
+   * Aprueba la solicitud VERIFIED: el color entra al catálogo Activo, con el código recibido,
+   * vigencia desde hoy y la solicitud de origen (FR-007, RN-09). Solo decide un Aprobador (RN-07);
+   * si es también el Creador, puede aprobar la suya (D17). Vuelve a comprobar la denominación (D2),
+   * pero no el color padre (D1). El código se pide solo si todo lo anterior se cumple, para no
+   * dejar huecos (D18).
+   *
+   * @param codes entrega el siguiente código {@code COL-}
+   */
+  public Color approve(
+      Actor actor, Supplier<String> codes, boolean nameInUse, LocalDate today, OffsetDateTime now) {
+    checkApprover(actor);
+    status.checkTransitionTo(RequestStatus.APPROVED);
+    checkNameNotInUse(nameInUse);
+    colorCode = codes.get();
+    approverId = actor.userId();
+    decidedAt = now;
+    status = RequestStatus.APPROVED;
+    record(HistoryAction.APPROVED, actor, now, RequestStatus.VERIFIED, status, null);
+    return new Color(
+        colorCode,
+        proposal.name().value(),
+        proposal.group(),
+        proposal.value(),
+        proposal.parentCode(),
+        today,
+        null,
+        RecordStatus.ACTIVE,
+        false,
+        id);
+  }
+
+  /** Observa la solicitud VERIFIED: vuelve al Creador con un comentario (FR-008, RN-08). */
+  public void returnWithComment(Actor actor, String comment, OffsetDateTime now) {
+    decide(actor, comment, now, RequestStatus.RETURNED, HistoryAction.RETURNED);
+  }
+
+  /** Rechaza la solicitud VERIFIED con un comentario; es un estado final (FR-009, RN-08, RN-10). */
+  public void reject(Actor actor, String comment, OffsetDateTime now) {
+    decide(actor, comment, now, RequestStatus.REJECTED, HistoryAction.REJECTED);
+  }
+
+  private void decide(
+      Actor actor, String comment, OffsetDateTime now, RequestStatus target, HistoryAction action) {
+    checkApprover(actor);
+    status.checkTransitionTo(target);
+    checkComment(comment);
+    approverId = actor.userId();
+    decidedAt = now;
+    status = target;
+    record(action, actor, now, RequestStatus.VERIFIED, target, comment);
+  }
+
+  private static void checkApprover(Actor actor) {
+    if (actor.role() != Role.APPROVER) {
+      throw new RoleNotAllowedException("RN-07", "Solo un Aprobador puede aprobar, observar o rechazar.");
+    }
+  }
+
+  /** De 1 a 1000 caracteres contando todo lo escrito; vacío o solo espacios no vale (RN-08, D26). */
+  private static void checkComment(String comment) {
+    if (comment == null || comment.isBlank()) {
+      throw new BusinessRuleException(
+          new Violation("COMMENT_REQUIRED", "RN-08", "comment", "El comentario es obligatorio."));
+    }
+    if (comment.length() > MAX_COMMENT) {
+      throw new BusinessRuleException(
+          new Violation(
+              "COMMENT_TOO_LONG",
+              "RN-08",
+              "comment",
+              "El comentario no puede superar los " + MAX_COMMENT + " caracteres."));
+    }
+  }
+
   private void checkOwner(Actor actor) {
     if (!creatorId.equals(actor.userId())) {
       throw new NotRequestOwnerException();
@@ -150,16 +229,8 @@ public final class ColorRequest {
 
   private static void checkNameNotInUse(boolean nameInUse) {
     if (nameInUse) {
-      throw new BusinessRuleException(nameInUseViolation());
+      throw new ActiveNameTakenException();
     }
-  }
-
-  private static Violation nameInUseViolation() {
-    return new Violation(
-        "NAME_ALREADY_EXISTS",
-        "RN-04",
-        "name",
-        "La denominación ya existe en un color Activo del catálogo.");
   }
 
   private void record(

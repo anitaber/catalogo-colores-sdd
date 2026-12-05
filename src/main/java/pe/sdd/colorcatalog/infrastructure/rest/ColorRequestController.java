@@ -7,15 +7,20 @@ import org.springframework.web.bind.annotation.RestController;
 import pe.sdd.colorcatalog.application.idempotency.IdempotentExecution;
 import pe.sdd.colorcatalog.application.idempotency.IdempotentRequest;
 import pe.sdd.colorcatalog.application.idempotency.IdempotentResponse;
+import pe.sdd.colorcatalog.application.usecase.ApproveColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.DeleteColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.RejectColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.ReturnColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.EditColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.RegisterColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.VerifyColorRequestUseCase;
 import pe.sdd.colorcatalog.domain.model.Actor;
 import pe.sdd.colorcatalog.domain.model.ProposedColor;
 import pe.sdd.colorcatalog.infrastructure.rest.api.ColorRequestsApi;
+import pe.sdd.colorcatalog.infrastructure.rest.api.model.ApprovalResult;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.ColorProposal;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.ColorRequest;
+import pe.sdd.colorcatalog.infrastructure.rest.api.model.DecisionComment;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.Role;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.VerificationResult;
 import tools.jackson.databind.json.JsonMapper;
@@ -23,7 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Operaciones de las solicitudes de color: implementa la interfaz generada desde
  * {@code api/openapi.yaml} (Principio II). Los POST pasan por {@link IdempotentExecution}
- * (research R-05). Las operaciones de la US2 y la US3 responden 501 hasta implementarse.
+ * (research R-05). Las operaciones de la US3 responden 501 hasta implementarse.
  */
 @RestController
 public class ColorRequestController implements ColorRequestsApi {
@@ -34,6 +39,9 @@ public class ColorRequestController implements ColorRequestsApi {
   private final EditColorRequestUseCase edit;
   private final VerifyColorRequestUseCase verify;
   private final DeleteColorRequestUseCase delete;
+  private final ApproveColorRequestUseCase approve;
+  private final ReturnColorRequestUseCase returnRequest;
+  private final RejectColorRequestUseCase reject;
   private final IdempotentExecution idempotentExecution;
   private final ActorResolver actorResolver;
   private final ColorRequestMapper mapper;
@@ -44,6 +52,9 @@ public class ColorRequestController implements ColorRequestsApi {
       EditColorRequestUseCase edit,
       VerifyColorRequestUseCase verify,
       DeleteColorRequestUseCase delete,
+      ApproveColorRequestUseCase approve,
+      ReturnColorRequestUseCase returnRequest,
+      RejectColorRequestUseCase reject,
       IdempotentExecution idempotentExecution,
       ActorResolver actorResolver,
       ColorRequestMapper mapper,
@@ -52,6 +63,9 @@ public class ColorRequestController implements ColorRequestsApi {
     this.edit = edit;
     this.verify = verify;
     this.delete = delete;
+    this.approve = approve;
+    this.returnRequest = returnRequest;
+    this.reject = reject;
     this.idempotentExecution = idempotentExecution;
     this.actorResolver = actorResolver;
     this.mapper = mapper;
@@ -105,6 +119,48 @@ public class ColorRequestController implements ColorRequestsApi {
         "",
         HttpStatus.OK,
         () -> mapper.toDto(delete.delete(actor, id)),
+        ColorRequest.class);
+  }
+
+  @Override
+  public ResponseEntity<ApprovalResult> approveColorRequest(
+      Long id, String xUsuario, Role xRol, String idempotencyKey) {
+    Actor actor = actorResolver.resolve(xUsuario, xRol);
+    return idempotent(
+        actor,
+        "POST " + REQUESTS + "/" + id + "/approval",
+        idempotencyKey,
+        "",
+        HttpStatus.OK,
+        () -> mapper.toDto(approve.approve(actor, id)),
+        ApprovalResult.class);
+  }
+
+  @Override
+  public ResponseEntity<ColorRequest> returnColorRequest(
+      Long id, String xUsuario, Role xRol, String idempotencyKey, DecisionComment decisionComment) {
+    Actor actor = actorResolver.resolve(xUsuario, xRol);
+    return idempotent(
+        actor,
+        "POST " + REQUESTS + "/" + id + "/return",
+        idempotencyKey,
+        json.writeValueAsString(decisionComment),
+        HttpStatus.OK,
+        () -> mapper.toDto(returnRequest.returnWithComment(actor, id, decisionComment.getComment())),
+        ColorRequest.class);
+  }
+
+  @Override
+  public ResponseEntity<ColorRequest> rejectColorRequest(
+      Long id, String xUsuario, Role xRol, String idempotencyKey, DecisionComment decisionComment) {
+    Actor actor = actorResolver.resolve(xUsuario, xRol);
+    return idempotent(
+        actor,
+        "POST " + REQUESTS + "/" + id + "/rejection",
+        idempotencyKey,
+        json.writeValueAsString(decisionComment),
+        HttpStatus.OK,
+        () -> mapper.toDto(reject.reject(actor, id, decisionComment.getComment())),
         ColorRequest.class);
   }
 

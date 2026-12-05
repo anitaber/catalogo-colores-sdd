@@ -90,4 +90,38 @@ public abstract class AbstractIntegrationTest {
   protected ResultActions delete(String user, long id) throws Exception {
     return action(user, "CREATOR", id, "deletion");
   }
+
+  // --- US2 ---
+
+  /** Denominación única en toda la base: las pruebas comparten MySQL y aprueban colores. */
+  protected static String uniqueName(String base) {
+    String letters = UUID.randomUUID().toString().replaceAll("[^a-f]", "");
+    return base + " " + (letters + "abcdef").substring(0, 6);
+  }
+
+  /** Registra y verifica una solicitud de {@code user}; devuelve su número. */
+  protected long verifiedId(String user, String body) throws Exception {
+    long id = registerId(user, body);
+    verify(user, id);
+    return id;
+  }
+
+  protected ResultActions approve(String user, long id) throws Exception {
+    return action(user, "APPROVER", id, "approval");
+  }
+
+  protected ResultActions decide(String user, String role, long id, String action, String comment)
+      throws Exception {
+    return mvc.perform(
+        post(REQUESTS + "/" + id + "/" + action)
+            .header("X-Usuario", user)
+            .header("X-Rol", role)
+            .header("Idempotency-Key", UUID.randomUUID().toString())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(comment == null ? "{}" : "{\"comment\":\"" + comment + "\"}"));
+  }
+
+  protected String statusOf(long id) {
+    return jdbc.queryForObject("SELECT status FROM color_request WHERE id = ?", String.class, id);
+  }
 }

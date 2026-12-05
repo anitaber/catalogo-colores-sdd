@@ -27,7 +27,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import pe.sdd.colorcatalog.application.idempotency.IdempotentExecution;
 import pe.sdd.colorcatalog.application.idempotency.IdempotentResponse;
+import pe.sdd.colorcatalog.application.usecase.ApproveColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.DeleteColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.RejectColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.ReturnColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.EditColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.RegisterColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.VerifyColorRequestUseCase;
@@ -65,6 +68,10 @@ class ColorRequestsUS1ContractTest {
   @MockitoBean private VerifyColorRequestUseCase verify;
   @MockitoBean private DeleteColorRequestUseCase delete;
   @MockitoBean private IdempotentExecution idempotentExecution;
+  // Operaciones de la US2: el controlador las necesita, esta prueba no las usa.
+  @MockitoBean private ApproveColorRequestUseCase approve;
+  @MockitoBean private ReturnColorRequestUseCase returnRequest;
+  @MockitoBean private RejectColorRequestUseCase reject;
 
   @BeforeEach
   @SuppressWarnings("unchecked")

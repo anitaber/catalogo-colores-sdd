@@ -13,6 +13,7 @@ import pe.sdd.colorcatalog.domain.model.ColorGroup;
 import pe.sdd.colorcatalog.domain.model.ColorName;
 import pe.sdd.colorcatalog.domain.model.ColorRequest;
 import pe.sdd.colorcatalog.domain.model.RecordStatus;
+import pe.sdd.colorcatalog.domain.port.ColorCodeGeneratorPort;
 import pe.sdd.colorcatalog.domain.port.ColorRepositoryPort;
 import pe.sdd.colorcatalog.domain.port.ColorRequestRepositoryPort;
 import pe.sdd.colorcatalog.domain.port.RequestNumberGeneratorPort;
@@ -59,6 +60,12 @@ final class InMemoryPorts {
     }
 
     @Override
+    public Color save(Color color) {
+      colors.add(color);
+      return color;
+    }
+
+    @Override
     public boolean existsActiveName(String nameKey) {
       return colors.stream()
           .anyMatch(c -> c.status() == RecordStatus.ACTIVE && ColorName.of(c.name()).key().equals(nameKey));
@@ -71,6 +78,15 @@ final class InMemoryPorts {
     @Override
     public long nextNumber() {
       return next++;
+    }
+  }
+
+  static final class Codes implements ColorCodeGeneratorPort {
+    int next = 1;
+
+    @Override
+    public String nextCode() {
+      return "COL-%06d".formatted(next++);
     }
   }
 }

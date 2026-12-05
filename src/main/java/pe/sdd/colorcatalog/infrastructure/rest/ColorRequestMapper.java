@@ -1,12 +1,16 @@
 package pe.sdd.colorcatalog.infrastructure.rest;
 
 import org.springframework.stereotype.Component;
+import pe.sdd.colorcatalog.domain.model.ApprovalOutcome;
+import pe.sdd.colorcatalog.domain.model.Color;
 import pe.sdd.colorcatalog.domain.model.ColorGroup;
 import pe.sdd.colorcatalog.domain.model.ColorRequest;
 import pe.sdd.colorcatalog.domain.model.ProposedColor;
 import pe.sdd.colorcatalog.domain.model.VerificationOutcome;
 import pe.sdd.colorcatalog.domain.model.Warning;
+import pe.sdd.colorcatalog.infrastructure.rest.api.model.ApprovalResult;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.ColorProposal;
+import pe.sdd.colorcatalog.infrastructure.rest.api.model.RecordStatus;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.RequestStatus;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.VerificationResult;
 
@@ -45,6 +49,25 @@ public class ColorRequestMapper {
         .decidedAt(request.decidedAt())
         .approverId(request.approverId())
         .colorCode(request.colorCode());
+  }
+
+  public ApprovalResult toDto(ApprovalOutcome outcome) {
+    return new ApprovalResult().request(toDto(outcome.request())).color(toDto(outcome.color()));
+  }
+
+  private pe.sdd.colorcatalog.infrastructure.rest.api.model.Color toDto(Color color) {
+    return new pe.sdd.colorcatalog.infrastructure.rest.api.model.Color()
+        .code(color.code())
+        .name(color.name())
+        .group(
+            pe.sdd.colorcatalog.infrastructure.rest.api.model.ColorGroup.valueOf(color.group().name()))
+        .value(color.value())
+        .parentCode(color.parentCode())
+        .validFrom(color.validFrom())
+        .validTo(color.validTo())
+        .status(RecordStatus.valueOf(color.status().name()))
+        .protectedRecord(color.protectedRecord())
+        .originRequestId(color.originRequestId());
   }
 
   public VerificationResult toDto(VerificationOutcome outcome) {
