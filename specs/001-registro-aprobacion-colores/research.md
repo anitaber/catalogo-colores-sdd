@@ -2,7 +2,7 @@
 
 **Feature**: `001-registro-aprobacion-colores` | **Fecha**: 2026-12-05
 **Entrada**: `docs/prompts/features/001-registro-aprobacion-colores/03-plan.md`, `spec.md`
-(clarificada, D1–D13) y constitución v1.1.0.
+(clarificada, D1–D16) y constitución v1.1.0.
 
 Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones marcadas
 «decisión de Anita» las tomó la dueña del producto (P1–P5 del prompt); la IA solo las documenta.
@@ -122,8 +122,9 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
 - **Decisión**: **sin bloqueo optimista** (`@Version`), decisión de la constitución para la
   prueba de concepto. La denominación única (RN-04) se comprueba en el dominio al registrar, al
   editar y al aprobar (D2, D10). Como defensa adicional, la tabla `color` tiene una columna
-  generada `active_name` (`LOWER(name)` si el registro está Activo, `NULL` si no) con índice
-  único: dos aprobaciones simultáneas con la misma denominación no pueden dejar dos Activos; la
+  generada `active_name` (`name` si el registro está Activo, `NULL` si no) con índice único y
+  collation `utf8mb4_0900_ai_ci`, que compara sin mayúsculas ni tildes; el dominio guarda la
+  denominación sin espacios a los lados ni repetidos (normalización de D14): dos aprobaciones simultáneas con la misma denominación no pueden dejar dos Activos; la
   segunda falla y se traduce al mismo error `NAME_ALREADY_EXISTS` (422).
 - **Riesgo aceptado**: dos acciones simultáneas sobre la **misma solicitud** (por ejemplo,
   aprobar y observar a la vez) pueden pisarse; con un Creador y un Aprobador por solicitud el
@@ -137,7 +138,7 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
   actuales con la zona configurada (`app.time-zone`, por defecto `America/Lima`) y se las pasa
   al dominio como parámetro (`LocalDate` para la vigencia, `OffsetDateTime` para el historial).
   Las pruebas del dominio usan fechas fijas.
-- **Razón**: las reglas de vigencia (D9: vigente = Activo y `validTo` vacía o no vencida) se
+- **Razón**: las reglas de vigencia (D9 y D16: vigente = Activo y `validTo` vacía o igual o posterior a hoy) se
   prueban sin depender del reloj, sin agregar un puerto.
 - **Alternativas**: `ClockPort` con `Instant` UTC (profesor) — rechazada por la constitución.
 

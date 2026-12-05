@@ -28,6 +28,9 @@ pregúntala y espera mi respuesta; no la decidas por tu cuenta.
 | D11 | Editar una solicitud (en ELABORADO u OBSERVADO), ¿deja una entrada en el historial? | A) Sí · B) No, solo los cambios de estado | **A** *(Fuente: sistema real: cada guardado queda registrado.)* |
 | D12 | ¿El Creador puede editar una solicitud OBSERVADO? | A) Sí: editarla es corregirla y vuelve a ELABORADO · B) No: solo puede corregirla (volver a ELABORADO) y luego editarla | **A** *(Fuente: decisión de la dueña del producto, igual que el sistema real.)* |
 | D13 | Editar una solicitud OBSERVADO es a la vez una edición y un cambio de estado: ¿deja una o dos entradas en el historial? | A) Una sola entrada, con estado anterior OBSERVADO y nuevo ELABORADO · B) Dos entradas: «Editado» y «Corregido» | **A** *(Fuente: decisión de la dueña del producto, igual que el sistema real: una acción, una entrada.)* |
+| D14 | Para comprobar que la denominación es única, ¿cómo se compara con las existentes? | A) Solo sin distinguir mayúsculas · B) Sin mayúsculas y sin espacios sobrantes · C) Normalizada: sin mayúsculas, sin tildes y sin espacios sobrantes | **C** — «  marron » coincide con «Marrón». *(Fuente: decisión de la dueña del producto, 2026-12-05, al preparar el checklist.)* |
+| D15 | ¿Cuál es el largo máximo de la denominación? | Respuesta corta | **150 caracteres.** *(Fuente: decisión de la dueña del producto, 2026-12-05, al preparar el checklist.)* |
+| D16 | Un color cuya fecha de vigencia hasta es hoy, ¿sigue vigente? | A) Sí, hasta el final del día · B) No, deja de estar vigente ese día | **A** — Sigue vigente; deja de estarlo desde el día siguiente. *(Fuente: decisión de la dueña del producto, 2026-12-05, al preparar el checklist.)* |
 
 ## Resultado esperado
 - Sección `## Clarifications` con la sesión de hoy y cada pregunta → respuesta.

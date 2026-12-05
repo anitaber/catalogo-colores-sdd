@@ -54,7 +54,7 @@ stateDiagram-v2
 ### Session 2026-12-05
 
 Decisiones de la dueña del producto, tomadas de la documentación del sistema real
-(`docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, D1–D13):
+(`docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, D1–D16):
 
 - Q: Si el color padre deja de estar vigente entre la verificación y la aprobación, ¿qué pasa al aprobar? → A: Se aprueba igual; el color padre no se vuelve a comprobar al aprobar (D1).
 - Q: Si dos solicitudes con la misma denominación se verifican a la vez, ¿cómo se evita que ambas queden aprobadas? → A: Al aprobar se vuelve a comprobar la denominación única; si ya existe un color Activo con esa denominación, la aprobación se rechaza y la solicitud sigue en VERIFICADO (D2, corregida el 2026-12-05 por chocar con RN-04).
@@ -69,6 +69,9 @@ Decisiones de la dueña del producto, tomadas de la documentación del sistema r
 - Q: Editar una solicitud, ¿deja una entrada en el historial? → A: Sí (D11).
 - Q: ¿El Creador puede editar una solicitud OBSERVADO? → A: Sí; editarla es corregirla: cambia sus datos y la solicitud vuelve a ELABORADO (D12).
 - Q: Editar una solicitud OBSERVADO (edición y cambio de estado a la vez), ¿deja una o dos entradas en el historial? → A: Una sola entrada, con estado anterior OBSERVADO y estado nuevo ELABORADO (D13).
+- Q: Para comprobar que la denominación es única, ¿cómo se compara con las existentes? → A: Normalizada: sin distinguir mayúsculas ni tildes y sin contar los espacios a los lados ni los espacios repetidos; «  marron » coincide con «Marrón» (D14).
+- Q: ¿Cuál es el largo máximo de la denominación? → A: 150 caracteres (D15).
+- Q: Un color cuya fecha de vigencia hasta es hoy, ¿sigue vigente? → A: Sí; deja de estar vigente desde el día siguiente (D16).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -247,8 +250,11 @@ paginadas; tareas marcadas y commits que las citan.
 - Color padre que no es BASICO, que no está vigente o que no existe.
 - Color padre informado en un color BASICO o EXCEPCION.
 - Color que se intenta poner como padre de sí mismo o que formaría una relación circular.
-- Denominación igual a la de un color Activo del catálogo (sin distinguir mayúsculas), al
-  registrar o al editar.
+- Denominación igual a la de un color Activo del catálogo una vez normalizada (sin distinguir
+  mayúsculas ni tildes, sin contar espacios a los lados ni repetidos: «  marron » = «Marrón»), al
+  registrar o al editar (D14).
+- Denominación de 150 caracteres: se acepta; de 151: se rechaza (D15).
+- Color padre con fecha de vigencia hasta igual a hoy: sigue vigente y puede ser padre (D16).
 - Verificar una solicitud a la que le faltan datos mínimos.
 - Actuar sobre una solicitud en un estado que no corresponde: aprobar una ELABORADO, editar o
   eliminar una VERIFICADO, cualquier acción sobre una APROBADO, RECHAZADO o ELIMINADO.
@@ -271,9 +277,10 @@ paginadas; tareas marcadas y commits que las citan.
 
 - **FR-001**: El sistema MUST permitir al Creador registrar una solicitud de creación con un solo
   color: denominación, grupo de color, valor y color padre (según el grupo). Las fechas de
-  vigencia no se informan al crear. La solicitud queda en estado ELABORADO.
+  vigencia no se informan al crear. La denominación es obligatoria, de hasta 150 caracteres
+  (D15). La solicitud queda en estado ELABORADO.
 - **FR-002**: El sistema MUST rechazar el registro de una solicitud cuya denominación ya exista
-  en un color vigente del catálogo (RN-04).
+  en un color Activo del catálogo (RN-04, D4).
 - **FR-003**: El sistema MUST permitir al Creador de la solicitud editarla solo mientras está en
   ELABORADO u OBSERVADO; al editar se vuelve a comprobar la denominación única (RN-04). Editar
   una solicitud OBSERVADO es corregirla (FR-010).
@@ -337,7 +344,8 @@ paginadas; tareas marcadas y commits que las citan.
 - **RN-03 — Quién puede ser padre**: solo un color BASICO vigente puede ser color padre; un color
   no puede ser padre de sí mismo ni formar relaciones circulares.
 - **RN-04 — Denominación única**: la denominación no puede repetirse entre los colores Activos
-  del catálogo, sin distinguir mayúsculas y minúsculas. Se comprueba al registrar y al editar la
+  del catálogo. Se compara normalizada: sin distinguir mayúsculas ni tildes y sin contar los
+  espacios a los lados ni los espacios repetidos (D14). Se comprueba al registrar y al editar la
   solicitud, y otra vez al aprobar. El valor sí puede repetirse.
 - **RN-05 — Un color por solicitud**: cada solicitud de creación propone exactamente un color.
 - **RN-06 — Acciones del Creador**: solo el Creador de una solicitud puede editarla, verificarla,
@@ -392,7 +400,8 @@ llevan códigos propios, distintos del correlativo de los colores aprobados (D8)
 - **Color (registro del catálogo)**: color aprobado. Tiene código, denominación, grupo de color,
   valor, color padre opcional, vigencia (desde y hasta), estado del registro (Activo / Inactivo)
   y la referencia a la solicitud que lo originó (vacía en los datos iniciales). Un color está
-  **vigente** cuando está Activo y su fecha de vigencia hasta está vacía o no ha vencido.
+  **vigente** cuando está Activo y su fecha de vigencia hasta está vacía o es igual o posterior
+  a la fecha actual (D9, D16).
 - **Grupo de color**: clasificación que define el formato del valor y la regla de color padre
   (8 grupos fijos).
 - **Historial de la solicitud**: una entrada por cada acción (cambio de estado o edición), con

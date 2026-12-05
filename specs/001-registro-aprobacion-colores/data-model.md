@@ -1,7 +1,7 @@
 # Data Model: Registro y aprobación de colores del bien (Fase 1)
 
 **Feature**: `001-registro-aprobacion-colores` | **Fecha**: 2026-12-05
-Fuente de las reglas: `spec.md` (FR, RN, D1–D13). Decisiones técnicas: `research.md` (R-xx).
+Fuente de las reglas: `spec.md` (FR, RN, D1–D16). Decisiones técnicas: `research.md` (R-xx).
 
 ## 1. Glosario spec → código
 
@@ -17,7 +17,7 @@ Base: glosario de la constitución v1.0.1, ampliado con los términos de esta fe
 | Denominación / valor / color padre | `name` / `value` / `parentColor` |
 | Vigencia desde / hasta | `validFrom` / `validTo` |
 | Estado del registro: Activo / Inactivo | `RecordStatus.ACTIVE` / `INACTIVE` |
-| Vigente | `Color.isCurrent(today)` (Activo y `validTo` vacía o ≥ hoy, D9) |
+| Vigente | `Color.isCurrent(today)` (Activo y `validTo` vacía o ≥ hoy, D9, D16) |
 | Protegido (excepción del sistema) | `Color.protectedRecord` |
 | Estados de la solicitud | `RequestStatus`: `DRAFTED` (ELABORADO), `VERIFIED` (VERIFICADO), `RETURNED` (OBSERVADO), `APPROVED` (APROBADO), `REJECTED` (RECHAZADO), `DELETED` (ELIMINADO) |
 | Creador / Aprobador | `Role.CREATOR` / `Role.APPROVER` |
@@ -50,7 +50,7 @@ Operaciones (cada una valida estado, rol y pertenencia, y agrega su entrada de h
 
 ### 2.2 `ProposedColor` (objeto de valor)
 
-`name` (obligatorio, 1–150 caracteres), `group` (`ColorGroup`), `value` (texto, opcional según
+`name` (obligatorio, 1–150 caracteres, D15; se guarda sin espacios a los lados ni repetidos, D14), `group` (`ColorGroup`), `value` (texto, opcional según
 el grupo), `parentCode` (opcional). Al crear **no** se informan fechas de vigencia (D5).
 
 ### 2.3 `Color` (registro del catálogo)
@@ -58,7 +58,7 @@ el grupo), `parentCode` (opcional). Al crear **no** se informan fechas de vigenc
 | Campo | Tipo | Regla |
 |---|---|---|
 | `code` | `String` | `COL-000001`… al aprobar; `BAS-…`/`EXC-…` en los datos iniciales (D8). Inmutable |
-| `name` | `String` | Única entre los Activos, sin distinguir mayúsculas (RN-04, D4) |
+| `name` | `String` | Única entre los Activos, comparada normalizada: sin mayúsculas, tildes ni espacios sobrantes (RN-04, D4, D14) |
 | `group` | `ColorGroup` | |
 | `value` | `String` | Formato según el grupo (RN-01); puede repetirse (D3) |
 | `parentCode` | `String` | Solo un BASICO vigente (RN-03) |
@@ -126,8 +126,8 @@ Cualquier otra transición → `TransitionNotAllowedException` (409, RN-11); tod
 
 | Momento | Validación | Regla | Error (`code`, HTTP) |
 |---|---|---|---|
-| Registrar, editar | Denominación obligatoria (1–150) | FR-001 | `REQUIRED_FIELD`, 400 |
-| Registrar, editar | Denominación no usada por un color Activo | RN-04, D4, D10 | `NAME_ALREADY_EXISTS`, 422 |
+| Registrar, editar | Denominación obligatoria (1–150) | FR-001, D15 | `REQUIRED_FIELD`, 400 |
+| Registrar, editar | Denominación normalizada no usada por un color Activo | RN-04, D4, D10, D14 | `NAME_ALREADY_EXISTS`, 422 |
 | Editar, verificar, eliminar | Solo el creador de la solicitud | RN-06 | `NOT_REQUEST_OWNER`, 403 |
 | Registrar | Solo rol `CREATOR` | RN-06 | `ROLE_NOT_ALLOWED`, 403 |
 | Verificar | Valor según el grupo | RN-01 | `INVALID_VALUE_FORMAT`, 422 |
@@ -161,7 +161,7 @@ erDiagram
     color {
         bigint id PK
         varchar code UK "COL-000001, BAS-001"
-        varchar name "collation utf8mb4_0900_as_ci"
+        varchar name "collation utf8mb4_0900_ai_ci (sin mayúsculas ni tildes, D14)"
         varchar group_code FK
         varchar value
         bigint parent_color_id FK
@@ -170,7 +170,7 @@ erDiagram
         varchar status "ACTIVE, INACTIVE"
         boolean protected_record
         bigint origin_request_id "vacío en los datos iniciales"
-        varchar active_name UK "generada: LOWER(name) si ACTIVE"
+        varchar active_name UK "generada: name si ACTIVE, ai_ci"
     }
     color_request {
         bigint id PK "número de la solicitud"

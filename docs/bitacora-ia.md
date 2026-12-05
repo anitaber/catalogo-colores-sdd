@@ -137,6 +137,18 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
   prompt se aplicaron las 11 sin preguntas.
 
+## 2026-12-05 · Decisiones D14–D16 (antes del checklist)
+
+- Detectado por la IA (las dos sesiones) al preparar el prompt del checklist: la spec no definía
+  cómo se compara la denominación única, su largo máximo ni si la vigencia hasta igual a hoy
+  cuenta como vigente. La IA preguntó; no lo decidió.
+- Mis decisiones: D14 se compara normalizada (sin mayúsculas, tildes ni espacios sobrantes); D15
+  máximo 150 caracteres; D16 la vigencia hasta igual a hoy sigue vigente.
+- Cambios: spec (Clarifications, FR-001, RN-04, casos límite, entidad Color), `02-clarify.md`
+  (filas D14–D16) y plan (`data-model.md` y `research.md` R-07: collation sin tildes en lugar de
+  la que la IA había supuesto, que sí las distinguía).
+- Corregido también: FR-002 decía «color vigente» y RN-04/D4 dicen «Activo»; queda «Activo».
+
 ## 2026-12-05 · Corrección del plan: `application` sin Spring
 
 - Detectado por la segunda sesión de IA (revisora) y aprobado por mí: el plan ponía
