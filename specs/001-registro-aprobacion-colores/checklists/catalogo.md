@@ -119,6 +119,49 @@ escrita la spec, no si el sistema funciona.
 - [x] CHK040 ¿La sección Clarifications lista cada decisión una sola vez y con la misma redacción
   que el registro de `02-clarify.md`? [Cierre, Spec §Clarifications]
 
+## 7. CR-001: validación del Evaluador
+
+Agregado el 2026-12-05 con `/speckit-checklist` para el CR-001. Evalúa cómo quedó escrito el
+delta sobre la spec 001, no la implementación.
+
+- [x] CHK041 ¿Cada FR, RN o escenario que cambió o se agregó con el CR lleva la marca «(CR-001)» o
+  «(modificado por CR-001)», sin renumerar los existentes? [Completitud del delta, Spec §FR-019,
+  §RN-13, §US2]
+- [x] CHK042 ¿Cada requisito nuevo o modificado por el CR (FR-007 a FR-009, FR-015, FR-019, RN-07,
+  RN-08, RN-13, SC-001, SC-007) tiene al menos un escenario de aceptación? [Completitud del delta,
+  Cobertura]
+- [x] CHK043 ¿Las acciones del Evaluador (validar, observar, rechazar) definen el estado de origen,
+  el estado de destino, si llevan comentario y qué queda en el historial? [Completitud, Spec
+  §RN-13, §FR-019, US2-CA13 a CA15]
+- [x] CHK044 ¿Está escrito qué pasa con las solicitudes que ya estaban en VERIFICADO cuando entra
+  el cambio? [Datos existentes, Spec §Edge Cases, US2-CA19]
+- [x] CHK045 ¿Está definido qué puede hacer cada rol sobre una solicitud VALIDADO: editar,
+  eliminar, validar de nuevo, observar o rechazar? [Claridad, Spec §Edge Cases, §RN-07, §RN-13]
+- [x] CHK046 ¿El diagrama del ciclo de vida, RN-11 y los escenarios coinciden en las transiciones
+  nuevas (VERIFICADO → VALIDADO / OBSERVADO / RECHAZADO y VALIDADO → APROBADO / OBSERVADO /
+  RECHAZADO)? [Consistencia, Spec §Ciclo de vida, §RN-11]
+- [x] CHK047 ¿RN-08 (comentarios de 1 a 1000 caracteres) aplica con la misma redacción al
+  Evaluador y al Aprobador, y los escenarios prueban sus límites para los dos? [Consistencia,
+  Spec §RN-08, US2-CA04, US2-CA16]
+- [x] CHK048 ¿La regla de un usuario con varios roles (D17) está escrita igual para el Evaluador
+  que para el Aprobador? [Consistencia, Spec §RN-07, §RN-13, US2-CA20]
+- [x] CHK049 ¿Está escrito en qué pasos se comprueba la denominación única ahora que existe la
+  validación? [Claridad, Spec §RN-04, §RN-13, D2]
+- [x] CHK050 ¿Las secciones que describían el flujo anterior (contexto, US1, US2, FR-015, SC-001,
+  supuestos de roles) se actualizaron, sin texto que aún diga que la solicitud verificada va
+  directo al Aprobador? [Consistencia, Spec §Contexto, §US1, §FR-015, §Assumptions]
+- [x] CHK051 ¿La spec deja claro qué no cambia con el CR (US1, US3, RN-01 a RN-06, RN-09 a
+  RN-12, semilla), para usarlo como regresión? [Regresión, Plan §Análisis de impacto]
+- [x] CHK052 ¿SC-007 se puede medir sin ambigüedad sobre qué solicitudes cuenta (las registradas
+  después del cambio)? [Medibilidad, Spec §SC-007]
+- [x] CHK053 ¿El cambio de comportamiento para quien ya usaba el flujo (aprobar una VERIFICADO
+  deja de estar permitido) está escrito como una decisión del CR y no como un efecto sin
+  documentar? [Compatibilidad, Spec §RN-07, US2-CA08, US2-CA19]
+- [x] CHK054 ¿El delta del CR evita nombrar tecnologías, rutas, códigos HTTP o tablas?
+  [Separación, Spec §CR-001]
+- [x] CHK055 ¿La sesión CR-001 de Clarifications registra cada decisión una sola vez, sin
+  marcadores `[NEEDS CLARIFICATION]` pendientes? [Cierre, Spec §Clarifications CR-001]
+
 ## Notes
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
@@ -142,3 +185,8 @@ escrita la spec, no si el sistema funciona.
   CHK015 → D26, CHK017 → D27, CHK025 → D28, CHK034 → D29 (US2-CA11 pasa a la feature 002),
   CHK035 → D30. CHK040 también corrigió la fuente de D2. CHK019 → D31 (se quitan los 3 minutos de SC-001: eran un error).
 - Evaluación 2 (2026-12-05): 40/40 ítems pasan. Anita aprobó marcarlos.
+- CR-001, evaluación 1 (2026-12-05, pre-evaluación de la IA revisada por Anita): 11/15 ítems
+  pasan. Fallan CHK041 (faltan las marcas de US2-CA06 y FR-011), CHK042 y CHK050 (US3 y
+  US3-CA06 seguían con la bandeja anterior del Aprobador; faltaba una coma en FR-015) y CHK051
+  (la spec no decía qué no cambia). Correcciones aprobadas por Anita y aplicadas en la spec.
+- CR-001, evaluación 2 (2026-12-05): 15/15 ítems pasan. Anita aprobó marcarlos.

@@ -117,6 +117,10 @@ estados entre la verificación y la decisión del Aprobador sin enmendarla.
 - Q: Al validar, ¿se vuelve a comprobar la denominación única (RN-04)? → A: No; validar no cambia
   datos y la denominación se comprueba otra vez al aprobar (D2).
 
+**Lo que no cambia con el CR-001** (regresión): la US1 completa; la US3, salvo US3-CA06; las
+reglas RN-01 a RN-06 y RN-09 a RN-12; los datos iniciales; la idempotencia de las acciones
+repetidas; los mensajes en español; y la feature 002.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registrar y verificar una solicitud de color (Priority: P1)
@@ -231,7 +235,7 @@ aprobar, observar, rechazar y corregir; tareas marcadas y commits que las citan.
    Aprobador la rechaza con un
    comentario, **Then** pasa a RECHAZADO, el catálogo no cambia y la solicitud deja de admitir
    acciones.
-6. **US2-CA06** — **Given** una solicitud OBSERVADO con el comentario «Corregir el valor del
+6. **US2-CA06** — *(modificado por CR-001)* **Given** una solicitud OBSERVADO con el comentario «Corregir el valor del
    color», **When** su Creador la edita y cambia el valor, **Then** vuelve a ELABORADO con el
    valor nuevo y debe verificarse y validarse de nuevo antes de llegar al Aprobador.
 7. **US2-CA07** — **Given** una solicitud OBSERVADO, **When** su Creador la elimina, **Then**
@@ -284,7 +288,8 @@ aprobar, observar, rechazar y corregir; tareas marcadas y commits que las citan.
 Los usuarios consultan los registros del catálogo filtrando por grupo de color, color padre,
 estado del registro (Activo / Inactivo) y texto (código o denominación), y ven el detalle de un
 color con sus colores hijos. El Creador consulta las solicitudes por estado (las de otros Creadores en solo
-lectura), el Aprobador ve las solicitudes VERIFICADAS pendientes de decisión, y cualquiera de ellos puede ver el historial de
+lectura), el Evaluador ve las solicitudes VERIFICADAS pendientes de validación y el Aprobador
+las VALIDADAS pendientes de decisión (modificado por CR-001), y cualquiera de ellos puede ver el historial de
 una solicitud.
 
 **Why this priority**: Permite usar el catálogo y auditar el flujo, pero el valor principal
@@ -313,8 +318,9 @@ paginadas; tareas marcadas y commits que las citan.
 5. **US3-CA05** — **Given** solicitudes de dos Creadores en distintos estados, **When** uno de
    ellos filtra por OBSERVADO, **Then** ve todas las solicitudes OBSERVADO, y solo sobre las
    suyas puede actuar (RN-06).
-6. **US3-CA06** — **Given** solicitudes en distintos estados, **When** el Aprobador consulta las
-   pendientes, **Then** solo ve las VERIFICADAS.
+6. **US3-CA06** — *(modificado por CR-001)* **Given** solicitudes en distintos estados, **When**
+   el Evaluador consulta las pendientes, **Then** solo ve las VERIFICADAS; **And** cuando el
+   Aprobador consulta las pendientes, solo ve las VALIDADAS.
 7. **US3-CA07** — **Given** una solicitud que pasó por ELABORADO, VERIFICADO, OBSERVADO,
    ELABORADO (al editarla), VERIFICADO y APROBADO, **When** se consulta su historial, **Then** se
    muestran las entradas en orden, una por acción (la edición de la OBSERVADO es una sola entrada
@@ -402,7 +408,7 @@ paginadas; tareas marcadas y commits que las citan.
   pasa a RECHAZADO y el catálogo no cambia.
 - **FR-010**: El sistema MUST permitir al Creador corregir su solicitud OBSERVADO editando sus
   datos, sin comentario; la solicitud vuelve a ELABORADO y debe verificarse de nuevo.
-- **FR-011**: El sistema MUST rechazar con un mensaje de negocio toda acción que no corresponda
+- **FR-011**: *(modificado por CR-001)* El sistema MUST rechazar con un mensaje de negocio toda acción que no corresponda
   al estado de la solicitud o al rol y la identidad del usuario (RN-06, RN-07, RN-10, RN-11 y
   RN-13).
 - **FR-012**: El sistema MUST registrar en el historial cada cambio de estado y cada edición de
@@ -420,7 +426,7 @@ paginadas; tareas marcadas y commits que las citan.
 - **FR-014**: El sistema MUST permitir consultar el detalle de un registro del catálogo con su
   lista de colores hijos, Activos e Inactivos (D20).
 - **FR-015**: El sistema MUST permitir al Creador consultar las solicitudes filtradas por estado
-  (las de otros Creadores en solo lectura) al Evaluador consultar las solicitudes VERIFICADAS
+  (las de otros Creadores en solo lectura), al Evaluador consultar las solicitudes VERIFICADAS
   pendientes de validación y al Aprobador las VALIDADAS pendientes de decisión (modificado por
   CR-001), ordenadas por fecha de registro descendente (D19); si no hay
   resultados, se informa que no hay coincidencias con la búsqueda (D30).

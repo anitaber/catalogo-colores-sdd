@@ -479,3 +479,17 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - `./gradlew check` en verde con el contrato 1.1.0. Mientras no se implemente el CR, la
   operación nueva usa la implementación por defecto del código generado y responde 501.
 - Aceptado: el plan del CR-001 con R-16 a R-20 y el contrato 1.1.0.
+
+## 2026-12-05 · CR-001 — paso 5: /speckit-checklist
+
+- Agregué al checklist `catalogo.md` la sección 7 «CR-001» (CHK041 a CHK055), con las dimensiones
+  del paso 5 del flujo de CR: completitud del delta, claridad, consistencia, datos existentes,
+  compatibilidad, regresión y criterios medibles. Los 40 ítems de la 001 no se tocaron.
+- Mi pre-evaluación: 11/15. Fallaron CHK041, CHK042, CHK050 y CHK051 por marcas faltantes, la
+  bandeja de US3 sin actualizar, una coma faltante en FR-015 y la falta de una lista de «lo que
+  no cambia» en la spec.
+- Correcciones aprobadas y aplicadas en la spec, sin reglas nuevas: marcas en US2-CA06 y FR-011,
+  US3 y US3-CA06 con la bandeja del Evaluador y del Aprobador, la coma de FR-015 y el párrafo
+  «Lo que no cambia con el CR-001».
+- Evaluación 2: 15/15.
+- Aceptado: los 15 ítems marcados [x] y las 3 correcciones.
