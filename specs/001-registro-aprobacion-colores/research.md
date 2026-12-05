@@ -105,13 +105,15 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
 
 - **Decisión**:
   - **Código del color aprobado** (D8, RN-09): `COL-` + 6 dígitos (`COL-000001`…). Se genera
-    al aprobar con una tabla contador `color_code_counter` que se lee con `SELECT … FOR UPDATE`
+    al aprobar con la tabla contador `sequence_counter` (fila `COLOR`), que se lee con `SELECT … FOR UPDATE`
     y se incrementa **en la misma transacción** de la aprobación (puerto `ColorCodeGeneratorPort`).
     Índice único sobre `color.code`.
   - **Datos iniciales**: códigos propios `BAS-001`…`BAS-012` y `EXC-001`…`EXC-004` (D8), que no
     usan el contador.
-  - **Número de la solicitud**: el identificador numérico autoincremental de la solicitud; la
-    spec no define otro formato.
+  - **Número de la solicitud** (D18: único, correlativo y sin huecos): se toma de la misma
+    tabla `sequence_counter` (fila `REQUEST`) con `SELECT … FOR UPDATE` en la transacción del
+    registro (puerto `RequestNumberGeneratorPort`); si el registro falla, el número no se consume.
+    No se usa `AUTO_INCREMENT`, que deja huecos cuando una transacción se revierte.
 - **Razón**: sin huecos ni duplicados aunque haya dos aprobaciones simultáneas (US2-CA10).
 - **Alternativas**: `AUTO_INCREMENT` del color — rechazada: los datos iniciales tienen otro
   formato y quedarían huecos si una aprobación falla; `MAX(code)+1` — rechazada: dos
@@ -226,7 +228,10 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
 - **Decisión**: `docker-compose.yml` con `mysql:8.4` (con healthcheck) y la aplicación
   (`depends_on: condition: service_healthy`); Dockerfile multi-stage
   (`eclipse-temurin:25-jdk` → `eclipse-temurin:25-jre`, usuario no root). Credenciales por
-  variables de entorno con valores de desarrollo en `.env.example` (sin secretos versionados).
+  variables de entorno con **valores de desarrollo por defecto** en el propio
+  `docker-compose.yml` (`${DB_PASSWORD:-…}`), de modo que `docker compose up` funciona **sin
+  pasos manuales** (constitución, Stack); `.env.example` documenta cómo cambiarlos con un `.env`
+  opcional (sin secretos versionados).
   Actuator expone solo `health`.
 - **Alternativas**: `compose.yaml` (profesor) — rechazada: la constitución y el S09 nombran
   `docker-compose.yml`.

@@ -137,6 +137,17 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
   prompt se aplicaron las 11 sin preguntas.
 
+## 2026-12-05 · /speckit-analyze (feature 001)
+
+- Ejecutado sin prompt, como el profesor; informe guardado en `docs/analyze-report.md`.
+- Resultado: 1 CRITICAL (el quickstart pedía copiar `.env` antes de `docker compose up`, contra
+  la constitución), 4 MEDIUM y 4 LOW; cobertura del 100 %.
+- Mi decisión: el número de la solicitud es correlativo **sin huecos** (precisa D18); se genera
+  con la tabla contador, no con `AUTO_INCREMENT`.
+- Aceptado: corregir todos los hallazgos (compose con valores por defecto, `parentColor` del
+  glosario, contador del número de solicitud, pruebas de filtro por estado, valor vacío, padre
+  inexistente y valor repetido, D16 en el data-model).
+
 ## 2026-12-05 · /speckit-tasks (feature 001)
 
 - Prompt: `docs/prompts/features/001-registro-aprobacion-colores/05-tasks.md` (estructura del

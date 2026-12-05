@@ -14,7 +14,7 @@ Base: glosario de la constitución v1.0.1, ampliado con los términos de esta fe
 | Tipo de acción: Creación | `ActionType.CREATION` |
 | Registro del catálogo (color aprobado) | `Color` |
 | Grupo de color | `ColorGroup` (`BASIC`, `HEXADECIMAL`, `RAL`, `PANTONE`, `VITA`, `CMYK`, `COLOR_INDEX`, `EXCEPTION`) |
-| Denominación / valor / color padre | `name` / `value` / `parentColor` |
+| Denominación / valor / color padre | `name` / `value` / `parentColor` (en la API y en la propuesta se informa su código: `parentCode`) |
 | Vigencia desde / hasta | `validFrom` / `validTo` |
 | Estado del registro: Activo / Inactivo | `RecordStatus.ACTIVE` / `INACTIVE` |
 | Vigente | `Color.isCurrent(today)` (Activo y `validTo` vacía o ≥ hoy, D9, D16) |
@@ -35,7 +35,7 @@ Java puro (sin Spring, JPA ni Jackson). Records y `sealed interface` donde aport
 
 | Campo | Tipo | Regla |
 |---|---|---|
-| `id` | `Long` | Número de la solicitud (R-06) |
+| `id` | `Long` | Número de la solicitud: único, correlativo y sin huecos (D18, R-06) |
 | `actionType` | `ActionType` | Siempre `CREATION` en esta feature |
 | `status` | `RequestStatus` | Máquina de estados §3 |
 | `creatorId` | `String` | Usuario que registró (RN-06) |
@@ -61,7 +61,7 @@ el grupo), `parentCode` (opcional). Al crear **no** se informan fechas de vigenc
 | `name` | `String` | Única entre los Activos, comparada normalizada: sin mayúsculas, tildes ni espacios sobrantes (RN-04, D4, D14) |
 | `group` | `ColorGroup` | |
 | `value` | `String` | Formato según el grupo (RN-01), en mayúsculas (D22); puede repetirse (D3) |
-| `parentCode` | `String` | Solo un BASICO vigente (RN-03) |
+| `parentColor` | `String` (código del padre) | Solo un BASICO vigente (RN-03); en la API, `parentCode` |
 | `validFrom` | `LocalDate` | Fecha de aprobación (RN-09); vacía en los datos iniciales (D23) |
 | `validTo` | `LocalDate` | Vacía al crear (D5) |
 | `status` | `RecordStatus` | `ACTIVE` al aprobar |
@@ -100,6 +100,7 @@ espacios.
 | `ColorRequestRepositoryPort` | `save`, `findById`, `search(status, creator, page)` |
 | `ColorRepositoryPort` | `findByCode`, `existsActiveName(name)`, `save`, `search(filtros, page)`, `findChildren(code)` |
 | `ColorCodeGeneratorPort` | `nextCode()` → `COL-000001`… |
+| `RequestNumberGeneratorPort` | `nextNumber()` → 1, 2, 3… sin huecos (D18) |
 | `IdempotencyPort` | `find(userId, operation, key)`, `save(record)` |
 
 ## 3. Máquina de estados de la solicitud
@@ -138,7 +139,7 @@ Cualquier otra transición → `TransitionNotAllowedException` (409, RN-11); tod
 | Verificar | Denominación normalizada no usada por un color Activo | RN-04, D24 | `NAME_ALREADY_EXISTS`, 422 |
 | Verificar | Valor según el grupo | RN-01 | `INVALID_VALUE_FORMAT`, 422 |
 | Verificar | Color padre según el grupo | RN-02 | `PARENT_NOT_ALLOWED` / `PARENT_REQUIRED`, 422 |
-| Verificar | Padre BASICO, vigente (D9), no él mismo, sin ciclos | RN-03 | `INVALID_PARENT`, 422 |
+| Verificar | Padre existente, BASICO, vigente (D9, D16), no él mismo, sin ciclos | RN-03 | `INVALID_PARENT`, 422 |
 | Verificar | Grupo con padre opcional y sin padre | FR-006 | advertencia `PARENT_RECOMMENDED` (200) |
 | Aprobar, observar, rechazar | Solo rol `APPROVER`, solo `VERIFIED` | RN-07 | `ROLE_NOT_ALLOWED` 403 / `TRANSITION_NOT_ALLOWED` 409 |
 | Observar, rechazar | Comentario de 1–1000 caracteres contando todo lo escrito; solo espacios se rechaza | RN-08, D26 | `COMMENT_REQUIRED` / `COMMENT_TOO_LONG`, 422 |
@@ -180,7 +181,7 @@ erDiagram
         varchar active_name UK "generada: name_key si ACTIVE"
     }
     color_request {
-        bigint id PK "número de la solicitud"
+        bigint id PK "número de la solicitud, de sequence_counter (D18)"
         varchar action_type "CREATION"
         varchar status
         varchar creator_id
@@ -205,8 +206,8 @@ erDiagram
         varchar to_status
         varchar comment "hasta 1000"
     }
-    color_code_counter {
-        varchar name PK "COLOR"
+    sequence_counter {
+        varchar name PK "COLOR, REQUEST"
         bigint next_value
     }
     idempotency_record {
@@ -233,7 +234,7 @@ erDiagram
 | Migración | Contenido |
 |---|---|
 | `V1__create_schema.sql` | Tablas, índices y restricciones de §5 |
-| `V2__seed_reference_data.sql` | 8 grupos de color; 12 BASICO `BAS-001`…`BAS-012` y 4 EXCEPCION `EXC-001`…`EXC-004` (protegidas), todos `ACTIVE`, sin solicitud de origen; `color_code_counter` = 1 |
+| `V2__seed_reference_data.sql` | 8 grupos de color; 12 BASICO `BAS-001`…`BAS-012` y 4 EXCEPCION `EXC-001`…`EXC-004` (protegidas), todos `ACTIVE`, sin solicitud de origen; `sequence_counter` con `COLOR` = 1 y `REQUEST` = 1 |
 
 **Cómo encaja con «ningún color sin solicitud aprobada»**: la constitución v1.0.1 (Principio V)
 y SC-005 admiten como única excepción los datos iniciales que define la spec (FR-017, D8). Solo

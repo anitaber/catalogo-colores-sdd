@@ -108,7 +108,7 @@ src/main/java/pe/sdd/colorcatalog/
 │   ├── rule/         # ColorValueRule (sealed) y una regla por grupo de color
 │   ├── exception/    # Excepciones de dominio con code y rule
 │   └── port/         # ColorRequestRepositoryPort, ColorRepositoryPort,
-│                     # ColorCodeGeneratorPort, IdempotencyPort
+│                     # ColorCodeGeneratorPort, RequestNumberGeneratorPort, IdempotencyPort
 ├── application/
 │   ├── usecase/      # 12 puertos de entrada <Verbo>…UseCase (una operación cada uno)
 │   ├── service/      # Implementaciones de los casos de uso (jakarta.transaction.Transactional,
@@ -150,5 +150,5 @@ exige el Principio II.
 
 | Complejidad agregada | Por qué se necesita | Alternativa más simple rechazada porque |
 |---|---|---|
-| Tabla contador con `SELECT … FOR UPDATE` para `COL-000001` | Correlativo sin huecos ni duplicados (RN-09, US2-CA10) | `MAX(code)+1`: duplica en aprobaciones simultáneas; `AUTO_INCREMENT`: deja huecos y no admite el formato de los datos iniciales |
+| Tabla contador `sequence_counter` con `SELECT … FOR UPDATE` para `COL-000001` y para el número de la solicitud | Correlativos sin huecos ni duplicados (RN-09, US2-CA10, D18) | `MAX(code)+1`: duplica en operaciones simultáneas; `AUTO_INCREMENT`: deja huecos cuando una transacción se revierte y no admite el formato de los datos iniciales |
 | Columna generada `active_name` con índice único | Garantiza RN-04 aunque dos aprobaciones sean simultáneas, sin bloqueo optimista (R-07) | Solo la comprobación del dominio: no protege la carrera entre dos aprobaciones |

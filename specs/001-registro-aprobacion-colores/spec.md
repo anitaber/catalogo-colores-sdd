@@ -73,7 +73,7 @@ Decisiones de la dueña del producto, tomadas de la documentación del sistema r
 - Q: ¿Cuál es el largo máximo de la denominación? → A: 150 caracteres (D15).
 - Q: Un color cuya fecha de vigencia hasta es hoy, ¿sigue vigente? → A: Sí; deja de estar vigente desde el día siguiente (D16).
 - Q: Un usuario con los roles Creador y Aprobador, ¿puede aprobar una solicitud que él mismo registró? → A: Sí (D17).
-- Q: ¿Cómo se identifica el número de la solicitud? → A: Es único y correlativo (D18).
+- Q: ¿Cómo se identifica el número de la solicitud? → A: Es único, correlativo y sin huecos (D18).
 - Q: ¿En qué orden se muestran los resultados? → A: El catálogo, por fecha de aprobación descendente, con los datos iniciales al final ordenados por código; las solicitudes, por fecha de registro descendente (D19).
 - Q: El detalle de un color, ¿lista solo los hijos Activos? → A: No; lista los hijos Activos e Inactivos (D20).
 - Q: ¿La denominación se guarda normalizada? → A: No; se guarda tal como la escribe el Creador; la normalización solo sirve para compararla con las existentes (D21).
@@ -430,7 +430,7 @@ llevan códigos propios, distintos del correlativo de los colores aprobados (D8)
 ### Key Entities *(include if feature involves data)*
 
 - **Solicitud de color (documento)**: propuesta de un color para incorporar al catálogo. Tiene
-  número (único y correlativo, D18), tipo de acción (Creación), estado, Creador, fechas de cada acción, el color propuesto y
+  número (único, correlativo y sin huecos, D18), tipo de acción (Creación), estado, Creador, fechas de cada acción, el color propuesto y
   su historial.
 - **Color (registro del catálogo)**: color aprobado. Tiene código, denominación, grupo de color,
   valor, color padre opcional, vigencia (desde y hasta), estado del registro (Activo / Inactivo)
