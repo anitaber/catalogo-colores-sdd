@@ -14,7 +14,8 @@ Una entidad pública mantiene un **catálogo maestro de colores** para describir
 adquiere (cartuchos de tinta, mobiliario, uniformes, material dental, etc.). Cada color tiene
 código, denominación, **grupo de color**, valor según el grupo, color padre opcional y
 vigencia. Ningún color entra al catálogo directamente: se incorpora mediante una **solicitud**
-que pasa por un flujo de verificación y aprobación.
+que pasa por un flujo de verificación y aprobación, salvo los datos iniciales que defina la
+especificación.
 
 Las solicitudes tienen un **tipo de acción**: **creación** (incorporar un color nuevo al
 catálogo) o **modificación** (cambiar los datos de un color existente o inactivarlo). Ambas
@@ -189,7 +190,9 @@ dominio y no pueden eludirse desde ninguna capa.
   feature, con sus criterios de aceptación, y MUST implementarse como invariantes del dominio.
 - Toda transición de estado MUST validarse en el agregado de la solicitud; una transición no
   definida en la especificación MUST rechazarse con un error de negocio.
-- Un color MUST NOT entrar al catálogo, ni cambiar, sin una solicitud aprobada.
+- Un color MUST NOT entrar al catálogo, ni cambiar, sin una solicitud aprobada. Única
+  excepción: los datos iniciales (semilla) que la especificación de una feature defina de forma
+  explícita, que se cargan una sola vez al iniciar el catálogo y no tienen solicitud de origen.
 - Toda decisión que devuelve o rechaza una solicitud MUST quedar justificada con un
   comentario.
 - La identificación de un registro del catálogo (su código) MUST NOT modificarse una vez
@@ -311,4 +314,10 @@ Sustituir cualquier elemento requiere una enmienda.
 - Cada `plan.md` MUST incluir un Constitution Check que recorra los principios I a VIII; las
   excepciones MUST registrarse en Complexity Tracking.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
+### Historial de enmiendas
+
+| Versión | Fecha | Cambio | Justificación | Impacto |
+|---|---|---|---|---|
+| 1.0.1 (PATCH) | 2026-12-05 | Principio V y Contexto: excepción explícita para los datos iniciales (semilla) | La spec 001 (FR-017, D8) define 16 colores iniciales sin solicitud de origen, como en el sistema real; sin la aclaración, el principio V los prohibía | Aclaración: no cambia ningún principio. Afecta solo a la spec 001 (FR-017, SC-005) |
+
+**Version**: 1.0.1 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-05
