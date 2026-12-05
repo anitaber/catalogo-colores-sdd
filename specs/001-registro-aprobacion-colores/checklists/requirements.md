@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,12 +31,11 @@
 
 ## Notes
 
-- Quedan 4 marcadores [NEEDS CLARIFICATION]: 3 en Edge Cases (padre no vigente al aprobar,
-  denominaciones iguales verificadas a la vez, valor repetido) y 1 en RN-12 (qué cubre en esta
-  feature; ligado a D7), este último agregado tras la revisión de un segundo revisor. Son decisiones de negocio de
-  la dueña del producto y se resuelven en `/speckit-clarify` con
-  `docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, registrándolas en la
-  sección Clarifications. Hasta entonces no se pasa a `/speckit-plan` (gate de especificación).
+- Los 4 marcadores [NEEDS CLARIFICATION] (3 en Edge Cases y 1 en RN-12) se resolvieron en
+  `/speckit-clarify` (2026-12-05) con las decisiones D1–D11 de
+  `docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, tomadas de la
+  documentación del sistema real y registradas en la sección Clarifications. Gate de
+  especificación cumplido: se puede pasar a `/speckit-plan`.
 - Revisión de tecnología: la spec no menciona lenguajes, frameworks, tablas ni endpoints. El
   diagrama Mermaid es un formato de documentación del ciclo de vida, no una decisión técnica.
 - Iteración 1: todos los demás ítems pasan.

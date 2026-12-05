@@ -120,6 +120,23 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Preguntas abiertas para clarify: padre no vigente al aprobar, denominaciones iguales
   verificadas a la vez y valor repetido.
 
+## 2026-12-05 · /speckit-clarify (feature 001)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md` (D1–D11).
+- Propuesto por la IA: D1 B, D2 A, D7 A y D10 A como «sugerencias»; D8–D11 surgieron de la
+  revisión del segundo revisor (semilla frente a SC-005, vigente frente a Activo, unicidad al
+  editar, historial de la edición).
+- Corregido: primero elegí D1 B, D2 A y D3 A; luego pedí revisar la documentación y el código del
+  sistema real y quedaron D1 A, D2 B y D3 B. Todas las decisiones salen del sistema real, con su
+  fuente anotada en el prompt.
+- Resultado: sección Clarifications con 11 decisiones; cero `[NEEDS CLARIFICATION]`; criterios
+  nuevos US1-CA13 (registrar EXCEPCION) y US2-CA11 (padre Inactivo al aprobar); códigos de los
+  datos iniciales `BAS-…`/`EXC-…` y correlativo `COL-000001`; checklist de requisitos 16/16.
+- Aprendí: las sugerencias de la IA no reemplazan al negocio real; contrastar con la
+  documentación y el código del sistema fuente evitó inventar reglas más estrictas que las reales.
+  Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
+  prompt se aplicaron las 11 sin preguntas.
+
 ## 2026-12-05 · Corrección de orden: prompt del CR-001
 
 - Rechazado: la IA había subido el prompt del CR-001 (Change Request: rol Evaluador) junto con

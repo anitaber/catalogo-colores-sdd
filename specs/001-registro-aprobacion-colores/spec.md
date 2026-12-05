@@ -49,12 +49,31 @@ stateDiagram-v2
     ELIMINADO --> [*]
 ```
 
+## Clarifications
+
+### Session 2026-12-05
+
+Decisiones de la dueña del producto, tomadas de la documentación del sistema real
+(`docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, D1–D11):
+
+- Q: Si el color padre deja de estar vigente entre la verificación y la aprobación, ¿qué pasa al aprobar? → A: Se aprueba igual; el color padre no se vuelve a comprobar al aprobar (D1).
+- Q: Si dos solicitudes con la misma denominación se verifican a la vez, ¿cómo se evita que ambas queden aprobadas? → A: No se evita; la denominación única se comprueba al registrar y al editar, no al aprobar (D2).
+- Q: ¿Pueden dos colores del catálogo tener el mismo valor? → A: Sí; solo la denominación es única (D3).
+- Q: La denominación única, ¿se compara solo con los colores Activos o también con los Inactivos? → A: Solo con los Activos (D4).
+- Q: Al crear un color, ¿la fecha de vigencia hasta se puede informar? → A: No; las fechas de vigencia quedan vacías al crear y la vigencia desde se asigna al aprobar (D5).
+- Q: Un Creador, ¿puede ver las solicitudes de otros Creadores? → A: Sí, todas en solo lectura; solo actúa sobre las suyas (D6).
+- Q: ¿El Creador puede registrar colores del grupo EXCEPCION? → A: Sí, con el valor de la lista cerrada o sin valor; la protección de las 4 excepciones iniciales impide modificarlas y se aplica en la feature 002 (D7).
+- Q: ¿Cómo encajan los datos iniciales con «ningún color sin solicitud aprobada» y qué código llevan? → A: Los datos iniciales no tienen solicitud de origen y llevan códigos propios (`BAS-001`…`BAS-012`, `EXC-001`…`EXC-004`); los colores aprobados reciben el correlativo `COL-000001`, `COL-000002`… (D8).
+- Q: «Vigente» y «Activo», ¿son lo mismo? → A: No; vigente es Activo y con la fecha de vigencia hasta vacía o no vencida (D9).
+- Q: Si el Creador edita la denominación, ¿se vuelve a comprobar que sea única? → A: Sí, al registrar y al editar (D10).
+- Q: Editar una solicitud, ¿deja una entrada en el historial? → A: Sí (D11).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registrar y verificar una solicitud de color (Priority: P1)
 
-El Creador registra una solicitud con un color nuevo (denominación, grupo de color, valor,
-color padre cuando corresponde y vigencia hasta opcional), la puede editar mientras está
+El Creador registra una solicitud con un color nuevo (denominación, grupo de color, valor y
+color padre cuando corresponde), la puede editar mientras está
 ELABORADO y, cuando está lista, la verifica. Al verificar, se comprueba que el color cumpla las
 reglas de su grupo de color y de color padre; si cumple, la solicitud pasa a VERIFICADO y queda
 lista para el Aprobador. El Creador también puede eliminar una solicitud que todavía no fue
@@ -71,7 +90,7 @@ grupos de color y colores BASICO iniciales disponibles; criterios de aceptación
 preguntas abiertas que afecten esta historia.
 
 **Definition of Done (DoD)**: todos sus criterios de aceptación con su prueba en verde; las
-reglas RN-01 a RN-06 implementadas en el dominio; el historial registra registrar, editar,
+reglas RN-01 a RN-06 y RN-12 implementadas en el dominio; el historial registra registrar, editar,
 verificar y eliminar; tareas marcadas y commits que las citan.
 
 **Acceptance Scenarios**:
@@ -97,15 +116,19 @@ verificar y eliminar; tareas marcadas y commits que las citan.
    ser padre.
 8. **US1-CA08** — **Given** un color BASICO o EXCEPCION con color padre informado, **When** se
    verifica, **Then** se rechaza indicando que ese grupo no admite color padre.
-9. **US1-CA09** — **Given** que ya existe en el catálogo un color vigente con la denominación
-   «Rojo» (datos iniciales), **When** el Creador registra otra solicitud con la denominación «Rojo», **Then** se
-   rechaza indicando que la denominación ya existe en el catálogo vigente.
+9. **US1-CA09** — **Given** que ya existe en el catálogo un color Activo con la denominación
+   «Rojo» (datos iniciales), **When** el Creador registra una solicitud con la denominación
+   «rojo», o edita la suya y le pone esa denominación, **Then** se rechaza indicando que la
+   denominación ya existe en el catálogo.
 10. **US1-CA10** — **Given** una solicitud ELABORADO de otro Creador, **When** un Creador
     distinto intenta verificarla, editarla o eliminarla, **Then** se rechaza.
 11. **US1-CA11** — **Given** una solicitud ELABORADO, **When** su Creador la elimina, **Then**
     pasa a ELIMINADO y deja de admitir acciones.
 12. **US1-CA12** — **Given** una solicitud VERIFICADO, **When** su Creador intenta editarla o
     eliminarla, **Then** se rechaza porque la transición no está permitida.
+13. **US1-CA13** — **Given** un Creador, **When** registra y verifica un color del grupo
+    EXCEPCION «Bicolor rojo y blanco» con valor `Bicolor` y sin color padre, **Then** la
+    solicitud pasa a VERIFICADO.
 
 ---
 
@@ -135,8 +158,9 @@ rechazar y corregir; tareas marcadas y commits que las citan.
 
 1. **US2-CA01** — **Given** una solicitud VERIFICADO con el color «Turquesa» BASICO `#40E0D0`,
    **When** el Aprobador la aprueba, **Then** la solicitud pasa a APROBADO y el color queda en
-   el catálogo como registro **Activo**, con un código correlativo asignado, fecha de vigencia
-   desde igual a la fecha de aprobación y la referencia al documento que lo originó.
+   el catálogo como registro **Activo**, con un código correlativo asignado (por ejemplo
+   `COL-000001`), fecha de vigencia desde igual a la fecha de aprobación, fecha de vigencia
+   hasta vacía y la referencia al documento que lo originó.
 2. **US2-CA02** — **Given** una solicitud VERIFICADO, **When** el Aprobador la observa con el
    comentario «Corregir el valor del color», **Then** pasa a OBSERVADO, regresa al Creador y el
    comentario queda en el historial.
@@ -157,7 +181,10 @@ rechazar y corregir; tareas marcadas y commits que las citan.
    intenta aprobarla, observarla o rechazarla, **Then** se rechaza.
 10. **US2-CA10** — **Given** dos solicitudes aprobadas una después de otra, **When** se
     consultan sus colores en el catálogo, **Then** tienen códigos correlativos distintos y
-    consecutivos.
+    consecutivos (por ejemplo `COL-000001` y `COL-000002`).
+11. **US2-CA11** — **Given** una solicitud VERIFICADO cuyo color padre pasó a Inactivo después de
+    la verificación, **When** el Aprobador la aprueba, **Then** la aprobación procede y el color
+    queda en el catálogo con ese color padre (el padre no se vuelve a comprobar al aprobar).
 
 ---
 
@@ -165,8 +192,8 @@ rechazar y corregir; tareas marcadas y commits que las citan.
 
 Los usuarios consultan los registros del catálogo filtrando por grupo de color, color padre,
 estado del registro (Activo / Inactivo) y texto (código o denominación), y ven el detalle de un
-color con sus colores hijos. El Creador consulta sus solicitudes por estado, el Aprobador ve las
-solicitudes VERIFICADAS pendientes de decisión, y cualquiera de ellos puede ver el historial de
+color con sus colores hijos. El Creador consulta las solicitudes por estado (las de otros Creadores en solo
+lectura), el Aprobador ve las solicitudes VERIFICADAS pendientes de decisión, y cualquiera de ellos puede ver el historial de
 una solicitud.
 
 **Why this priority**: Permite usar el catálogo y auditar el flujo, pero el valor principal
@@ -190,8 +217,9 @@ paginadas; tareas marcadas y commits que las citan.
    busca por el texto «rojo», **Then** se muestran esos registros, sin importar mayúsculas.
 4. **US3-CA04** — **Given** un color BASICO con colores hijos, **When** se consulta su detalle,
    **Then** se muestran sus datos, su estado y la lista de sus colores hijos.
-5. **US3-CA05** — **Given** solicitudes de un Creador en distintos estados, **When** el Creador
-   filtra sus solicitudes por OBSERVADO, **Then** solo ve las suyas en ese estado.
+5. **US3-CA05** — **Given** solicitudes de dos Creadores en distintos estados, **When** uno de
+   ellos filtra por OBSERVADO, **Then** ve todas las solicitudes OBSERVADO, y solo sobre las
+   suyas puede actuar (RN-06).
 6. **US3-CA06** — **Given** solicitudes en distintos estados, **When** el Aprobador consulta las
    pendientes, **Then** solo ve las VERIFICADAS.
 7. **US3-CA07** — **Given** una solicitud que pasó por ELABORADO, VERIFICADO, OBSERVADO,
@@ -211,30 +239,32 @@ paginadas; tareas marcadas y commits que las citan.
 - Color padre que no es BASICO, que no está vigente o que no existe.
 - Color padre informado en un color BASICO o EXCEPCION.
 - Color que se intenta poner como padre de sí mismo o que formaría una relación circular.
-- Denominación igual a la de un color vigente del catálogo (sin distinguir mayúsculas).
+- Denominación igual a la de un color Activo del catálogo (sin distinguir mayúsculas), al
+  registrar o al editar.
 - Verificar una solicitud a la que le faltan datos mínimos.
 - Actuar sobre una solicitud en un estado que no corresponde: aprobar una ELABORADO, editar o
   eliminar una VERIFICADO, cualquier acción sobre una APROBADO, RECHAZADO o ELIMINADO.
 - Verificar, editar, corregir o eliminar la solicitud de otro Creador.
 - Comentario vacío, solo con espacios o de más de 1000 caracteres al observar o rechazar.
-- El color padre deja de estar vigente entre la verificación y la aprobación
-  [NEEDS CLARIFICATION: ¿se aprueba igual o se rechaza la aprobación?].
-- Dos solicitudes con la misma denominación verificadas a la vez
-  [NEEDS CLARIFICATION: ¿cómo se evita que ambas queden aprobadas con la misma denominación?].
-- Dos colores con el mismo valor (por ejemplo, dos `#FF0000`)
-  [NEEDS CLARIFICATION: ¿se permite o el valor también debe ser único en el catálogo?].
+- El color padre deja de estar vigente entre la verificación y la aprobación: la aprobación
+  procede igual (D1, US2-CA11).
+- Dos solicitudes con la misma denominación verificadas a la vez: ambas pueden aprobarse,
+  porque la denominación única se comprueba al registrar y al editar, no al aprobar (D2).
+  Riesgo aceptado, igual que en el sistema real.
+- Dos colores con el mismo valor y distinta denominación (por ejemplo, dos `#FF0000`): se
+  permite (D3).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: El sistema MUST permitir al Creador registrar una solicitud de creación con un solo
-  color: denominación, grupo de color, valor, color padre (según el grupo) y fecha de vigencia
-  hasta opcional. La solicitud queda en estado ELABORADO.
+  color: denominación, grupo de color, valor y color padre (según el grupo). Las fechas de
+  vigencia no se informan al crear. La solicitud queda en estado ELABORADO.
 - **FR-002**: El sistema MUST rechazar el registro de una solicitud cuya denominación ya exista
   en un color vigente del catálogo (RN-04).
 - **FR-003**: El sistema MUST permitir al Creador de la solicitud editarla solo mientras está en
-  ELABORADO.
+  ELABORADO; al editar se vuelve a comprobar la denominación única (RN-04).
 - **FR-004**: El sistema MUST permitir al Creador de la solicitud eliminarla solo en estado
   ELABORADO u OBSERVADO; la solicitud queda en ELIMINADO.
 - **FR-005**: El sistema MUST permitir al Creador de la solicitud verificarla solo en estado
@@ -244,8 +274,9 @@ paginadas; tareas marcadas y commits que las citan.
   color de los grupos RAL, PANTONE, VITA, CMYK o INDICE_COLOR no tiene color padre.
 - **FR-007**: El sistema MUST permitir al Aprobador aprobar una solicitud VERIFICADO sin
   comentario; al aprobar, el color se incorpora al catálogo como registro Activo con un código
-  correlativo, fecha de vigencia desde igual a la fecha de aprobación y la referencia a la
-  solicitud que lo originó (RN-09).
+  correlativo (`COL-` y 6 dígitos), fecha de vigencia desde igual a la fecha de aprobación,
+  fecha de vigencia hasta vacía y la referencia a la solicitud que lo originó (RN-09). Al
+  aprobar no se vuelven a comprobar el color padre ni la denominación única (D1, D2).
 - **FR-008**: El sistema MUST permitir al Aprobador observar una solicitud VERIFICADO con un
   comentario obligatorio; la solicitud pasa a OBSERVADO y regresa al Creador.
 - **FR-009**: El sistema MUST permitir al Aprobador rechazar una solicitud VERIFICADO con un
@@ -254,20 +285,22 @@ paginadas; tareas marcadas y commits que las citan.
   comentario; la solicitud vuelve a ELABORADO y debe verificarse de nuevo.
 - **FR-011**: El sistema MUST rechazar con un mensaje de negocio toda acción que no corresponda
   al estado de la solicitud o al rol y la identidad del usuario (RN-06, RN-07, RN-10, RN-11).
-- **FR-012**: El sistema MUST registrar en el historial cada cambio de estado de una solicitud:
-  usuario, rol, fecha y hora, estado anterior, estado nuevo y comentario cuando corresponda. El
+- **FR-012**: El sistema MUST registrar en el historial cada cambio de estado y cada edición de
+  una solicitud: usuario, rol, fecha y hora, estado anterior, estado nuevo y comentario cuando
+  corresponda. El
   historial no se modifica ni se borra.
 - **FR-013**: El sistema MUST permitir consultar los registros del catálogo filtrando por grupo
   de color, color padre, estado del registro y texto (código o denominación), con resultados
   paginados.
 - **FR-014**: El sistema MUST permitir consultar el detalle de un registro del catálogo con su
   lista de colores hijos.
-- **FR-015**: El sistema MUST permitir al Creador consultar sus solicitudes filtradas por estado y
-  al Aprobador consultar las solicitudes VERIFICADAS pendientes de decisión.
+- **FR-015**: El sistema MUST permitir al Creador consultar las solicitudes filtradas por estado
+  (las de otros Creadores en solo lectura) y al Aprobador consultar las solicitudes VERIFICADAS
+  pendientes de decisión.
 - **FR-016**: El sistema MUST permitir consultar el historial de una solicitud en orden
   cronológico.
 - **FR-017**: El catálogo MUST iniciar con los datos de la sección «Datos iniciales
-  (semilla)», todos Activos.
+  (semilla)», todos Activos, con sus códigos propios y sin solicitud de origen.
 - **FR-018**: Todos los mensajes al usuario MUST estar en español.
 
 ### Business Rules
@@ -290,8 +323,9 @@ paginadas; tareas marcadas y commits que las citan.
   opcional (con advertencia si falta).
 - **RN-03 — Quién puede ser padre**: solo un color BASICO vigente puede ser color padre; un color
   no puede ser padre de sí mismo ni formar relaciones circulares.
-- **RN-04 — Denominación única**: la denominación no puede repetirse entre los colores vigentes
-  del catálogo, sin distinguir mayúsculas y minúsculas.
+- **RN-04 — Denominación única**: la denominación no puede repetirse entre los colores Activos
+  del catálogo, sin distinguir mayúsculas y minúsculas. Se comprueba al registrar y al editar la
+  solicitud, no al aprobar. El valor sí puede repetirse.
 - **RN-05 — Un color por solicitud**: cada solicitud de creación propone exactamente un color.
 - **RN-06 — Acciones del Creador**: solo el Creador de una solicitud puede editarla, verificarla,
   corregirla o eliminarla.
@@ -299,42 +333,43 @@ paginadas; tareas marcadas y commits que las citan.
   rechazar, y solo sobre solicitudes VERIFICADO.
 - **RN-08 — Comentarios**: observar y rechazar exigen un comentario de 1 a 1000 caracteres;
   aprobar no lleva comentario; el Creador no deja comentarios.
-- **RN-09 — Consolidación al aprobar**: al aprobar se asignan el código correlativo y la fecha
-  de vigencia desde (la de aprobación), y el registro queda Activo; el código no se modifica
-  después.
+- **RN-09 — Consolidación al aprobar**: al aprobar se asignan el código correlativo
+  (`COL-000001`, `COL-000002`…) y la fecha de vigencia desde (la de aprobación); la fecha de
+  vigencia hasta queda vacía y el registro queda Activo; el código no se modifica después.
 - **RN-10 — Estados finales**: APROBADO, RECHAZADO y ELIMINADO no admiten ninguna acción.
 - **RN-11 — Transiciones permitidas**: solo las del ciclo de vida de esta spec; cualquier otra se
   rechaza.
-- **RN-12 — Excepciones protegidas**: las 4 excepciones de la semilla inicial (Transparente,
-  Bicolor, Tricolor y Multicolor) son del sistema y no se pueden modificar.
-  [NEEDS CLARIFICATION: modificar está fuera del alcance de esta feature (feature 002); ¿qué
-  cubre RN-12 aquí? ¿El Creador puede registrar otros colores del grupo EXCEPCION? (D7)].
+- **RN-12 — Excepciones protegidas**: las 4 excepciones de los datos iniciales (Transparente,
+  Bicolor, Tricolor y Multicolor) son del sistema y quedan marcadas como protegidas; impedir su
+  modificación se aplica en la feature 002. El Creador sí puede registrar otros colores del grupo
+  EXCEPCION (US1-CA13).
 
 ### Datos iniciales (semilla)
 
-Datos con los que el catálogo empieza (FR-017), todos Activos:
+Datos con los que el catálogo empieza (FR-017), todos Activos. No provienen de una solicitud y
+llevan códigos propios, distintos del correlativo de los colores aprobados (D8):
 
 - **Grupos de color**: los 8 de RN-01.
 - **Colores** (12 BASICO y 4 excepciones protegidas):
 
-  | Grupo de color | Denominación | Valor | Puede ser padre | Protegido |
-  |---|---|---|---|---|
-  | BASICO | Negro | `#000000` | Sí | No |
-  | BASICO | Blanco | `#FFFFFF` | Sí | No |
-  | BASICO | Rojo | `#FF0000` | Sí | No |
-  | BASICO | Verde | `#008000` | Sí | No |
-  | BASICO | Azul | `#0000FF` | Sí | No |
-  | BASICO | Amarillo | `#FFFF00` | Sí | No |
-  | BASICO | Naranja | `#FFA500` | Sí | No |
-  | BASICO | Morado | `#800080` | Sí | No |
-  | BASICO | Marrón | `#A52A2A` | Sí | No |
-  | BASICO | Gris | `#808080` | Sí | No |
-  | BASICO | Rosa | `#FFC0CB` | Sí | No |
-  | BASICO | Cian | `#00FFFF` | Sí | No |
-  | EXCEPCION | Transparente | — | No | Sí (RN-12) |
-  | EXCEPCION | Bicolor | — | No | Sí (RN-12) |
-  | EXCEPCION | Tricolor | — | No | Sí (RN-12) |
-  | EXCEPCION | Multicolor | — | No | Sí (RN-12) |
+  | Código | Grupo de color | Denominación | Valor | Puede ser padre | Protegido |
+  |---|---|---|---|---|---|
+  | `BAS-001` | BASICO | Negro | `#000000` | Sí | No |
+  | `BAS-002` | BASICO | Blanco | `#FFFFFF` | Sí | No |
+  | `BAS-003` | BASICO | Rojo | `#FF0000` | Sí | No |
+  | `BAS-004` | BASICO | Verde | `#008000` | Sí | No |
+  | `BAS-005` | BASICO | Azul | `#0000FF` | Sí | No |
+  | `BAS-006` | BASICO | Amarillo | `#FFFF00` | Sí | No |
+  | `BAS-007` | BASICO | Naranja | `#FFA500` | Sí | No |
+  | `BAS-008` | BASICO | Morado | `#800080` | Sí | No |
+  | `BAS-009` | BASICO | Marrón | `#A52A2A` | Sí | No |
+  | `BAS-010` | BASICO | Gris | `#808080` | Sí | No |
+  | `BAS-011` | BASICO | Rosa | `#FFC0CB` | Sí | No |
+  | `BAS-012` | BASICO | Cian | `#00FFFF` | Sí | No |
+  | `EXC-001` | EXCEPCION | Transparente | — | No | Sí (RN-12) |
+  | `EXC-002` | EXCEPCION | Bicolor | — | No | Sí (RN-12) |
+  | `EXC-003` | EXCEPCION | Tricolor | — | No | Sí (RN-12) |
+  | `EXC-004` | EXCEPCION | Multicolor | — | No | Sí (RN-12) |
 
 ### Key Entities *(include if feature involves data)*
 
@@ -343,11 +378,12 @@ Datos con los que el catálogo empieza (FR-017), todos Activos:
   su historial.
 - **Color (registro del catálogo)**: color aprobado. Tiene código, denominación, grupo de color,
   valor, color padre opcional, vigencia (desde y hasta), estado del registro (Activo / Inactivo)
-  y la referencia a la solicitud que lo originó.
+  y la referencia a la solicitud que lo originó (vacía en los datos iniciales). Un color está
+  **vigente** cuando está Activo y su fecha de vigencia hasta está vacía o no ha vencido.
 - **Grupo de color**: clasificación que define el formato del valor y la regla de color padre
   (8 grupos fijos).
-- **Historial de la solicitud**: una entrada por cada cambio de estado, con usuario, rol, fecha y
-  hora, estado anterior, estado nuevo y comentario.
+- **Historial de la solicitud**: una entrada por cada cambio de estado y por cada edición, con
+  usuario, rol, fecha y hora, estado anterior, estado nuevo y comentario.
 
 ## Success Criteria *(mandatory)*
 
@@ -359,8 +395,10 @@ Datos con los que el catálogo empieza (FR-017), todos Activos:
   combinaciones de color padre no permitidas se rechazan antes de llegar al Aprobador.
 - **SC-003**: El 100 % de las acciones no permitidas por estado, rol o identidad se rechazan con
   un mensaje que explica el motivo.
-- **SC-004**: El 100 % de los cambios de estado quedan en el historial con todos sus datos.
-- **SC-005**: No existe ningún color en el catálogo que no provenga de una solicitud aprobada.
+- **SC-004**: El 100 % de los cambios de estado y de las ediciones quedan en el historial con
+  todos sus datos.
+- **SC-005**: Salvo los datos iniciales, no existe ningún color en el catálogo que no provenga
+  de una solicitud aprobada.
 - **SC-006**: Una consulta del catálogo con filtros muestra resultados en menos de 2 segundos con
   al menos 1000 colores registrados.
 
@@ -368,9 +406,8 @@ Datos con los que el catálogo empieza (FR-017), todos Activos:
 
 - Los usuarios ya existen y están autenticados; su rol (Creador o Aprobador) lo determina un
   sistema externo. La seguridad está fuera de alcance.
-- Una solicitud de creación tiene la fecha de vigencia desde vacía hasta su aprobación; la fecha
-  de vigencia hasta es opcional.
-- La regla de denominación única compara contra los colores vigentes (Activos) del catálogo.
+- Una solicitud de creación no informa fechas de vigencia: la vigencia desde se asigna al aprobar
+  y la vigencia hasta queda vacía (solo se informa con una modificación, feature 002).
 - Los 12 colores BASICO y las 4 excepciones de la semilla inicial son los del catálogo de
   colores del sistema real que sirve de fuente del negocio.
 - Las solicitudes eliminadas, rechazadas o aprobadas se conservan y se pueden consultar.
