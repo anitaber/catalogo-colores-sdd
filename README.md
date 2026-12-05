@@ -5,6 +5,19 @@ desarrollado con **GitHub Spec Kit** siguiendo el flujo:
 
 `constitution → specify → clarify → plan → checklist → tasks → analyze → implement → converge → Change Request`
 
+## Problema
+
+| # | Problema | Ejemplo | Cómo lo resuelve el proyecto |
+|---|---|---|---|
+| 1 | Catálogo limitado, sin estándares técnicos | No se distingue un «rojo» de un RAL 3020 | 8 grupos de color con su formato |
+| 2 | Valores que no respetan su estándar | CMYK `0,120,0,0` | Validación del valor según el grupo |
+| 3 | Colores sin jerarquía clara | «Verde mar» sin «verde» | Color padre BASICO |
+| 4 | Altas y cambios sin revisión ni rastro | Nadie aprueba, no se sabe quién ni cuándo | Flujo de solicitud e historial |
+
+**Alcance v1:** 1 feature · 3 historias (P1 y P2 obligatorias; la consulta, si alcanza el tiempo)
+· 2 roles · 8 grupos de color. **Fuera:** login real, frontend, nube, modificar o inactivar
+colores (feature 002, propuesta).
+
 ## Caso de negocio
 
 Una entidad pública necesita un **catálogo maestro de colores** para describir los bienes
@@ -19,9 +32,9 @@ aprobarse, el color entra al catálogo con su código y vigencia.
 
 | Feature | Estado | Qué resuelve |
 |---|---|---|
-| `001-registro-aprobacion-colores` | Se implementa | Registro de colores con reglas por grupo y color padre, flujo ELABORADO → VERIFICADO → APROBADO / OBSERVADO / RECHAZADO, y consulta del catálogo |
-| `002-modificacion-vigencia-colores` | Propuesta (solo especificada) | Modificar o inactivar colores aprobados |
-| `CR-001` | Change Request | Nuevo rol Evaluador (estado VALIDADO) antes del Aprobador |
+| `001-registro-aprobacion-colores` | En especificación (se implementará) | Registro de colores con reglas por grupo y color padre, flujo ELABORADO → VERIFICADO → APROBADO / OBSERVADO / RECHAZADO, y consulta del catálogo |
+| `002-modificacion-vigencia-colores` | Planificada como propuesta (solo especificación) | Modificar o inactivar colores aprobados |
+| `CR-001` | Planificado: se hará al cerrar la 001, en su propia rama | Nuevo rol Evaluador (estado VALIDADO) antes del Aprobador |
 
 ## Estado
 

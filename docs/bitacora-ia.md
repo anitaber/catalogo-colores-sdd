@@ -99,6 +99,37 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   constitución. Hay que contrastar cada propuesta con el sistema real y con lo que pide el
   profesor, y separar principios (constitución) de reglas (spec).
 
+## 2026-12-03 · /speckit-specify (feature 001)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/01-specify.md` (formato del
+  profesor, contenido del catálogo de colores). Se agregó el problema y, por indicación del
+  profesor en clase, DoR/DoD por historia y criterios de aceptación codificados.
+- Generado: `specs/001-registro-aprobacion-colores/spec.md` (3 historias, 18 FR, 12 RN, 6 SC,
+  13 casos límite) y `checklists/requirements.md` (todo en verde salvo 3 preguntas abiertas).
+- Prioridades propuestas por la IA: US1 y US2 en P1 (juntas forman el MVP, como en el proyecto
+  del profesor) y US3 en P2.
+- Aceptado: la spec completa (aprobada por mí el 2026-12-05), con la semilla como requisito
+  (FR-017) y sus datos en una tabla de referencia, y las prioridades propuestas.
+- Corregido: … (pendiente de mi revisión)
+  - 2026-12-05, tras la revisión de una segunda sesión de IA como segundo revisor (aprobado por
+    mí): la semilla pasa de una lista dentro de FR-017 a la sección «Datos iniciales (semilla)»
+    con tabla; los ejemplos de US1-CA01 y US2-CA01 usan «Turquesa» `#40E0D0` porque «Rojo» ya
+    está en la semilla; RN-12 queda marcada para clarify (ligada a D7). El revisor también
+    detectó vacíos de negocio (semilla frente a SC-005, vigente frente a Activo, unicidad al
+    editar e historial de la edición) que paso a clarify como D8–D11.
+- Preguntas abiertas para clarify: padre no vigente al aprobar, denominaciones iguales
+  verificadas a la vez y valor repetido.
+
+## 2026-12-05 · Corrección de orden: prompt del CR-001
+
+- Rechazado: la IA había subido el prompt del CR-001 (Change Request: rol Evaluador) junto con
+  los prompts de specify (commit b16567f), adelantando una fase. El CR va al final, en su propia
+  rama, después de cerrar la feature 001.
+- Corregido: commit 68f5eff lo retira sin reescribir el historial; se volverá a agregar en la
+  rama del CR.
+- Aprendí: la IA tiende a adelantar artefactos; hay que seguir el orden de fases de Spec Kit y
+  revisar qué entra en cada commit.
+
 <!-- Plantilla para las siguientes entradas:
 
 ## AAAA-MM-DD · /speckit-<fase>
