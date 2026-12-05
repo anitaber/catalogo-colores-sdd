@@ -79,7 +79,7 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   solicitud de modificación puede inactivar un color actualizando su vigencia), no «dar de
   baja».
 - Corregido (por mí): el Creador no deja comentario al corregir una solicitud observada; solo el
-  Aprobador comenta, al observar y al rechazar. (El código de siaf-rp exige un comentario de
+  Aprobador comenta, al observar y al rechazar. (El sistema real exige un comentario de
   subsanación; en mi proyecto se define sin comentario.)
 - Corregido: el glosario tenía dos nombres para el mismo concepto (Color y ColorRecord); quedó
   uno solo, y se agregaron vigencia, estado del registro y comentario.
@@ -136,6 +136,16 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   documentación y el código del sistema fuente evitó inventar reglas más estrictas que las reales.
   Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
   prompt se aplicaron las 11 sin preguntas.
+
+## 2026-12-05 · Corrección de clarify: editar en OBSERVADO
+
+- Detectado por: el segundo revisor señaló que D11 hablaba de editar en OBSERVADO y FR-003 solo
+  lo permitía en ELABORADO.
+- Decidido por mí (D12 y D13): sí se edita en OBSERVADO, y esa edición deja una sola entrada en
+  el historial (OBSERVADO → ELABORADO); editarla es corregirla y vuelve a ELABORADO (como el
+  sistema real). Corregidos FR-003, FR-010, US2-CA06, la US1, la US2, el diagrama y el texto de D11.
+- Aprendí: el segundo revisor propuso corregir el prompt, pero la regla correcta era la del
+  negocio; la decisión final es de la dueña del producto.
 
 ## 2026-12-05 · Corrección de clarify: D2 frente a RN-04
 

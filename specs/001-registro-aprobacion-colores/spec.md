@@ -42,7 +42,7 @@ stateDiagram-v2
     VERIFICADO --> APROBADO: Aprobar (Aprobador)
     VERIFICADO --> OBSERVADO: Observar (Aprobador)
     VERIFICADO --> RECHAZADO: Rechazar (Aprobador)
-    OBSERVADO --> ELABORADO: Corregir (Creador)
+    OBSERVADO --> ELABORADO: Corregir = editar (Creador)
     OBSERVADO --> ELIMINADO: Eliminar (Creador)
     APROBADO --> [*]
     RECHAZADO --> [*]
@@ -54,7 +54,7 @@ stateDiagram-v2
 ### Session 2026-12-05
 
 Decisiones de la dueña del producto, tomadas de la documentación del sistema real
-(`docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, D1–D11):
+(`docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, D1–D13):
 
 - Q: Si el color padre deja de estar vigente entre la verificación y la aprobación, ¿qué pasa al aprobar? → A: Se aprueba igual; el color padre no se vuelve a comprobar al aprobar (D1).
 - Q: Si dos solicitudes con la misma denominación se verifican a la vez, ¿cómo se evita que ambas queden aprobadas? → A: Al aprobar se vuelve a comprobar la denominación única; si ya existe un color Activo con esa denominación, la aprobación se rechaza y la solicitud sigue en VERIFICADO (D2, corregida el 2026-12-05 por chocar con RN-04).
@@ -67,6 +67,8 @@ Decisiones de la dueña del producto, tomadas de la documentación del sistema r
 - Q: «Vigente» y «Activo», ¿son lo mismo? → A: No; vigente es Activo y con la fecha de vigencia hasta vacía o no vencida (D9).
 - Q: Si el Creador edita la denominación, ¿se vuelve a comprobar que sea única? → A: Sí, al registrar y al editar (D10).
 - Q: Editar una solicitud, ¿deja una entrada en el historial? → A: Sí (D11).
+- Q: ¿El Creador puede editar una solicitud OBSERVADO? → A: Sí; editarla es corregirla: cambia sus datos y la solicitud vuelve a ELABORADO (D12).
+- Q: Editar una solicitud OBSERVADO (edición y cambio de estado a la vez), ¿deja una o dos entradas en el historial? → A: Una sola entrada, con estado anterior OBSERVADO y estado nuevo ELABORADO (D13).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -74,7 +76,7 @@ Decisiones de la dueña del producto, tomadas de la documentación del sistema r
 
 El Creador registra una solicitud con un color nuevo (denominación, grupo de color, valor y
 color padre cuando corresponde), la puede editar mientras está
-ELABORADO y, cuando está lista, la verifica. Al verificar, se comprueba que el color cumpla las
+ELABORADO u OBSERVADO y, cuando está lista, la verifica. Al verificar, se comprueba que el color cumpla las
 reglas de su grupo de color y de color padre; si cumple, la solicitud pasa a VERIFICADO y queda
 lista para el Aprobador. El Creador también puede eliminar una solicitud que todavía no fue
 verificada.
@@ -138,8 +140,8 @@ El Aprobador revisa las solicitudes VERIFICADAS y decide: **aprobar** (sin comen
 que el color pasa al catálogo como registro Activo con su código y vigencia; **observar** con un
 comentario, con lo que la solicitud regresa al Creador para corregirla; o **rechazar** con un
 comentario, con lo que la solicitud se cierra sin cambiar el catálogo. El Creador corrige una
-solicitud observada (sin comentario), que vuelve a ELABORADO y debe verificarse de nuevo, o la
-elimina.
+solicitud observada editando sus datos (sin comentario), con lo que vuelve a ELABORADO y debe
+verificarse de nuevo, o la elimina.
 
 **Why this priority**: Es la única forma de que un color entre al catálogo. Sin esta historia
 la historia 1 no entrega valor al negocio; juntas forman el MVP.
@@ -171,8 +173,9 @@ rechazar y corregir; tareas marcadas y commits que las citan.
 5. **US2-CA05** — **Given** una solicitud VERIFICADO, **When** el Aprobador la rechaza con un
    comentario, **Then** pasa a RECHAZADO, el catálogo no cambia y la solicitud deja de admitir
    acciones.
-6. **US2-CA06** — **Given** una solicitud OBSERVADO, **When** su Creador la corrige, **Then**
-   vuelve a ELABORADO y debe verificarse de nuevo antes de llegar al Aprobador.
+6. **US2-CA06** — **Given** una solicitud OBSERVADO con el comentario «Corregir el valor del
+   color», **When** su Creador la edita y cambia el valor, **Then** vuelve a ELABORADO con el
+   valor nuevo y debe verificarse de nuevo antes de llegar al Aprobador.
 7. **US2-CA07** — **Given** una solicitud OBSERVADO, **When** su Creador la elimina, **Then**
    pasa a ELIMINADO.
 8. **US2-CA08** — **Given** una solicitud ELABORADO, **When** el Aprobador intenta aprobarla,
@@ -227,8 +230,9 @@ paginadas; tareas marcadas y commits que las citan.
 6. **US3-CA06** — **Given** solicitudes en distintos estados, **When** el Aprobador consulta las
    pendientes, **Then** solo ve las VERIFICADAS.
 7. **US3-CA07** — **Given** una solicitud que pasó por ELABORADO, VERIFICADO, OBSERVADO,
-   ELABORADO, VERIFICADO y APROBADO, **When** se consulta su historial, **Then** se muestran las
-   transiciones en orden, cada una con usuario, rol, fecha y hora, estado anterior, estado nuevo
+   ELABORADO (al editarla), VERIFICADO y APROBADO, **When** se consulta su historial, **Then** se
+   muestran las entradas en orden, una por acción (la edición de la OBSERVADO es una sola entrada
+   OBSERVADO → ELABORADO), cada una con usuario, rol, fecha y hora, estado anterior, estado nuevo
    y comentario cuando corresponde.
 
 ---
@@ -268,7 +272,8 @@ paginadas; tareas marcadas y commits que las citan.
 - **FR-002**: El sistema MUST rechazar el registro de una solicitud cuya denominación ya exista
   en un color vigente del catálogo (RN-04).
 - **FR-003**: El sistema MUST permitir al Creador de la solicitud editarla solo mientras está en
-  ELABORADO; al editar se vuelve a comprobar la denominación única (RN-04).
+  ELABORADO u OBSERVADO; al editar se vuelve a comprobar la denominación única (RN-04). Editar
+  una solicitud OBSERVADO es corregirla (FR-010).
 - **FR-004**: El sistema MUST permitir al Creador de la solicitud eliminarla solo en estado
   ELABORADO u OBSERVADO; la solicitud queda en ELIMINADO.
 - **FR-005**: El sistema MUST permitir al Creador de la solicitud verificarla solo en estado
@@ -285,13 +290,14 @@ paginadas; tareas marcadas y commits que las citan.
   comentario obligatorio; la solicitud pasa a OBSERVADO y regresa al Creador.
 - **FR-009**: El sistema MUST permitir al Aprobador rechazar una solicitud VERIFICADO con un
   comentario obligatorio; la solicitud pasa a RECHAZADO y el catálogo no cambia.
-- **FR-010**: El sistema MUST permitir al Creador corregir su solicitud OBSERVADO, sin
-  comentario; la solicitud vuelve a ELABORADO y debe verificarse de nuevo.
+- **FR-010**: El sistema MUST permitir al Creador corregir su solicitud OBSERVADO editando sus
+  datos, sin comentario; la solicitud vuelve a ELABORADO y debe verificarse de nuevo.
 - **FR-011**: El sistema MUST rechazar con un mensaje de negocio toda acción que no corresponda
   al estado de la solicitud o al rol y la identidad del usuario (RN-06, RN-07, RN-10, RN-11).
 - **FR-012**: El sistema MUST registrar en el historial cada cambio de estado y cada edición de
   una solicitud: usuario, rol, fecha y hora, estado anterior, estado nuevo y comentario cuando
-  corresponda. El
+  corresponda. Cada acción del usuario deja una sola entrada: editar una solicitud OBSERVADO deja
+  una entrada «Editado» con estado anterior OBSERVADO y estado nuevo ELABORADO (D13). El
   historial no se modifica ni se borra.
 - **FR-013**: El sistema MUST permitir consultar los registros del catálogo filtrando por grupo
   de color, color padre, estado del registro y texto (código o denominación), con resultados
@@ -386,7 +392,7 @@ llevan códigos propios, distintos del correlativo de los colores aprobados (D8)
   **vigente** cuando está Activo y su fecha de vigencia hasta está vacía o no ha vencido.
 - **Grupo de color**: clasificación que define el formato del valor y la regla de color padre
   (8 grupos fijos).
-- **Historial de la solicitud**: una entrada por cada cambio de estado y por cada edición, con
+- **Historial de la solicitud**: una entrada por cada acción (cambio de estado o edición), con
   usuario, rol, fecha y hora, estado anterior, estado nuevo y comentario.
 
 ## Success Criteria *(mandatory)*
