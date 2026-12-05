@@ -437,3 +437,21 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   RN-07 y D17 permiten que un usuario con los dos roles decida sobre sus solicitudes; se
   reescribió según RN-06 y RN-07.
 - Aceptado: el CHANGELOG `[0.1.0]` con la corrección de RN-07, y el README con 260 pruebas.
+
+## 2026-12-05 · /speckit-specify — feature 002 (propuesta): modificación y vigencia de colores
+
+- Rama `002-modificacion-vigencia-colores` desde `main` (v0.1.0). Spec en
+  `specs/002-modificacion-vigencia-colores/spec.md`: 3 historias (P1 modificar, P2 inactivar,
+  P3 evolución), FR-101 a FR-110, RN-101 a RN-110 y SC-101 a SC-106. Se numera desde 101 y se
+  cita la 001 con «de la 001», como en la 002 del profesor.
+- Incluye el escenario US2-CA11 de la 001 que se pasó a esta feature (D29), ahora US2-CA06.
+- Decisiones mías sobre los 3 marcadores [NEEDS CLARIFICATION]: un BASICO con hijos vigentes no
+  se da de baja (RN-109); con fecha hasta futura el color sigue Activo y deja de estar vigente
+  al vencer, y solo pasa a Inactivo al aprobar si la fecha ya pasó (RN-108); se permiten varias
+  modificaciones en curso y al aprobar se rechaza la que tiene datos actuales desactualizados
+  (RN-110).
+- Ajustes propios antes de mostrarla: quité un FR inventado (filtrar solicitudes por tipo de
+  acción, que el prompt no pide) y reescribí SC-106, que prometía más de lo que asegura RN-109.
+- Checklist de calidad 16/16. Para clarify quedan 3 supuestos: solo se modifican colores
+  Activos, una modificación sin cambios se rechaza y si RN-109 se vuelve a comprobar al aprobar.
+- Aceptado: la spec 002 con las 3 decisiones y los ajustes; los 3 supuestos van a clarify.
