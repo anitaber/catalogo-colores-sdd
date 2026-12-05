@@ -298,3 +298,24 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Rechazado: ...
 - Aprendí: ...
 -->
+
+## 2026-12-05 · /speckit-implement — Fase 1 (Setup) y Fase 2 (Fundacional)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/06-implement.md`.
+- Generado: proyecto Gradle de un solo módulo (wrapper Gradle 9.1.0 tomado del proyecto del
+  profesor), generación de interfaces desde `api/openapi.yaml`, `Dockerfile`,
+  `docker-compose.yml`, `.env.example`; dominio base (estados y transiciones, roles, grupos,
+  `Actor`, historial, excepciones, puertos), migraciones `V1` (esquema) y `V2` (datos
+  iniciales), identidad por cabeceras, errores RFC 9457, idempotencia, entidades JPA y contador
+  sin huecos.
+- Test-First: las pruebas T010–T016 se escribieron primero. Rojo 1: no compilaban (no existía el
+  código). Rojo 2: `SeedDataIT` fallaba porque no existían las tablas. Verde: 43 pruebas.
+- Desviaciones propuestas por la IA (pendientes de mi revisión): `ColorRequestRepositoryPort`,
+  `ColorRepositoryPort` y sus adaptadores (parte de T020 y T026) necesitan el agregado
+  `ColorRequest` y el `Color` de la US1, así que se dejan para la US1; `IdentityIT` usa un
+  controlador de prueba; la base de datos no publica el puerto 3306 en el equipo (chocaba con un
+  MySQL local); JaCoCo queda en 30,6 % hasta que las historias usen la persistencia.
+- Aceptado: las fases 1 y 2 y sus desviaciones. Los dos puertos y sus adaptadores pasan a la
+  US1 (T045 y T047, `tasks.md` ajustado); la cobertura del 80 % se comprueba al cerrar la US1,
+  sin agregar pruebas fuera de `tasks.md`.
+

@@ -1,0 +1,27 @@
+# Configuración de la aplicación (research R-08, R-14). Credenciales solo por variables de
+# entorno; los valores por defecto son de desarrollo local (sin secretos reales).
+spring:
+  application:
+    name: catalogo-colores
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/catalogo_colores}
+    username: ${SPRING_DATASOURCE_USERNAME:catalogo}
+    password: ${SPRING_DATASOURCE_PASSWORD:catalogo}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: false
+
+app:
+  time-zone: ${APP_TIME_ZONE:America/Lima}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
