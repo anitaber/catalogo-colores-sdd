@@ -563,3 +563,32 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - T104: Javadoc actualizado. T105: prueba nueva, que pasa sin cambiar código.
 - `check` en verde: 297 pruebas. Al volver a revisar el converge, no quedan brechas.
 - Aceptado: T104 y T105; el CR-001 queda cerrado.
+
+## 2026-12-05 · Presentación — guion de la demo
+
+- Propuse `docs/guion-demo.md`: preparación previa, recorrido de 4 minutos con tiempos y lo que
+  se dice en cada paso, qué hacer si algo falla y la lista de capturas para el plan B. Sigue las
+  indicaciones del profesor: demo con Postman, un caso límite y las pruebas en verde con ArchUnit.
+- Cambio respecto del quickstart: el momento del CR-001 se muestra intentando aprobar antes de
+  validar (409), y después se valida y se aprueba. Probé con la app arriba las respuestas 409 y
+  422 que aparecen en el guion.
+- Corrección mía: había dicho que la colección fallaba si se corría dos veces. No es así: cada
+  corrida usa una «Turquesa» con un sufijo distinto.
+- Aceptado: el guion de la demo de 4 minutos, con el plan B.
+
+## 2026-12-05 · Presentación — diapositivas con notas del orador
+
+- Propuse `docs/presentacion/catalogo-colores-presentacion.pptx`: 14 diapositivas para los
+  12 minutos (problema, flujo de Spec Kit, constitución, especificación, clarificaciones, plan,
+  demo, pruebas, trazabilidad, CR-001, uso de IA, lecciones y cierre) y un anexo con los criterios
+  de las dos rúbricas del curso (sesión 09 y paso 10) y 3 diapositivas de plan B.
+- Cada diapositiva tiene en las notas del orador el texto que puedo decir y su tiempo. La demo
+  sigue `docs/guion-demo.md`.
+- Las cifras se tomaron del repositorio, no de memoria: 297 pruebas por capa (`./gradlew test`),
+  44 commits y los ejemplos de corrección de la IA, contrastados con esta bitácora.
+- El plan B usa respuestas reales de la API, tomadas con la base limpia; se pueden reemplazar por
+  las capturas de Postman del ensayo.
+- Corrección mía: el primer borrador decía que la IA escribió en el CHANGELOG «nadie aprueba lo
+  que registró». Ese error lo corregí yo antes de mostrarlo, así que no era un ejemplo válido de
+  corrección a la IA. Lo cambié por el flujo BORRADOR → ENVIADA, que sí está en la bitácora.
+- Aceptado: la presentación con notas del orador y el anexo de criterios y plan B.
