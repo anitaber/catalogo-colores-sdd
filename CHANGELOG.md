@@ -5,6 +5,28 @@ Todos los cambios relevantes de este proyecto. Formato basado en
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
+### Changed — CR-001: validación del Evaluador
+
+Cambio sobre la feature 001: `specs/001-registro-aprobacion-colores/` (sesión de clarificación
+CR-001; research R-16 a R-20). Solicitud: `docs/prompts/change-requests/CR-001-validacion-evaluador.md`.
+
+- Nuevo rol **Evaluador** (`EVALUATOR`) y nuevo estado **VALIDADO** (`VALIDATED`). Flujo:
+  ELABORADO → VERIFICADO → VALIDADO → APROBADO.
+- El Evaluador valida, observa o rechaza las solicitudes verificadas (RN-13); el Aprobador
+  aprueba, observa o rechaza solo las validadas (RN-07). Observar y rechazar piden el mismo
+  comentario que antes (RN-08).
+- Nueva operación `POST /api/v1/color-requests/{id}/validation`, idempotente. Aprobar una
+  solicitud verificada responde 409 `TRANSITION_NOT_ALLOWED`; un rol que no corresponde al
+  estado responde 403 `ROLE_NOT_ALLOWED` con la regla RN-13 o RN-07.
+- El historial registra la validación (acción `VALIDATED`) con el usuario y el rol.
+- Contrato `api/openapi.yaml` 1.1.0, compatible y en `/api/v1`. Sin migración de base de datos:
+  las solicitudes verificadas que ya existían esperan al Evaluador.
+- Regresión: las pruebas del Aprobador ahora parten de una solicitud validada; el resto de la
+  001 sigue igual. Colección Postman con el paso «Validar». 296 pruebas y cobertura de líneas de
+  96,4 %.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added — Feature 001: registro y aprobación de colores
@@ -37,5 +59,6 @@ Especificación: `specs/001-registro-aprobacion-colores/`. Contrato: `api/openap
 - Calidad: 260 pruebas (unitarias, de contrato, de integración con Testcontainers y de
   arquitectura con ArchUnit) y cobertura de líneas de 96,3 %.
 
-[Unreleased]: https://github.com/anitaber/catalogo-colores-sdd/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/anitaber/catalogo-colores-sdd/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/anitaber/catalogo-colores-sdd/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/anitaber/catalogo-colores-sdd/releases/tag/v0.1.0

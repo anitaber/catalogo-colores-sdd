@@ -247,3 +247,75 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
   - **BMAD**: los agentes con roles separados (analista, arquitecto, scrum master).
 - **Alternativas**: adoptar Kiro, OpenSpec o BMAD como herramienta principal — rechazada: el
   curso y la evaluación se basan en Spec Kit.
+
+---
+
+# CR-001 (2026-12-05): validación del Evaluador
+
+Decisiones técnicas del Change Request. Las de negocio están en la sesión «CR-001» de
+`spec.md`. Se adapta el diseño de la feature 001 sin rediseñarlo: mismo stack, misma
+arquitectura y los mismos casos de uso de una operación.
+
+## R-16. Rol `EVALUATOR`, estado `VALIDATED` y acción de historial `VALIDATED`
+
+- **Decisión**: se agregan `Role.EVALUATOR`, `RequestStatus.VALIDATED` y
+  `HistoryAction.VALIDATED`. La tabla de transiciones de `RequestStatus` queda así: `VERIFIED`
+  pasa a `VALIDATED`, `RETURNED` o `REJECTED`; `VALIDATED` pasa a `APPROVED`, `RETURNED` o
+  `REJECTED`. `ColorRequest` gana `validate(actor, now)`. Observar y rechazar siguen siendo
+  `returnWithComment` y `reject`: el rol exigido depende del estado de origen (`VERIFIED` →
+  `EVALUATOR`, RN-13; `VALIDATED` → `APPROVER`, RN-07).
+- **Razón**: las reglas viven en el dominio (Principio IV). Observar y rechazar tienen el mismo
+  efecto sea quien sea el que decide, así que una sola operación con el rol según el estado evita
+  duplicar casos de uso (SRP).
+- **Alternativas**: operaciones separadas para el Evaluador (`…/evaluator-return`) — rechazada:
+  duplica dos casos de uso, dos rutas y sus pruebas sin cambiar el comportamiento.
+
+## R-17. Sin migración de base de datos
+
+- **Decisión**: no se agrega una migración V3. `color_request.status`, `request_history.role`,
+  `request_history.action` y `from_status`/`to_status` son `VARCHAR(20)` sin `CHECK`, así que
+  admiten `VALIDATED` y `EVALUATOR` tal como están. Quién validó y cuándo queda en el historial
+  (FR-012), sin columnas nuevas en `color_request`. Las solicitudes `VERIFIED` existentes no se
+  tocan: siguen en `VERIFIED` y esperan al Evaluador (decisión de la sesión CR-001).
+- **Razón**: Simplicidad (Principio VII): no hay ninguna consulta ni requisito que necesite
+  `validated_at` o `validator_id` en la solicitud.
+- **Alternativas**: V3 con `validated_at` y `validator_id`, como `verified_at` — rechazada por
+  YAGNI; se puede agregar con otra migración aditiva si una consulta lo necesita.
+  `approver_id` y `decided_at` mantienen su significado de la 001: quién decidió y cuándo. Si
+  el Evaluador observa o rechaza, ahí queda el Evaluador.
+
+## R-18. Contrato 1.1.0, compatible y en `/api/v1`
+
+- **Decisión**: `api/openapi.yaml` pasa a la versión 1.1.0. Se agrega la operación
+  `validateColorRequest`, `POST /api/v1/color-requests/{id}/validation`, con `X-Usuario`,
+  `X-Rol` e `Idempotency-Key`, sin cuerpo, que responde 200 con `ColorRequest`. Los enums `Role`,
+  `RequestStatus` y `HistoryAction` agregan `EVALUATOR`, `VALIDATED` y `VALIDATED`. Se actualizan
+  los resúmenes de `approval`, `return` y `rejection`.
+- **Razón**: API-First (Principio II): el contrato cambia antes que el código. Agregar una
+  operación y valores de enum no quita nada, así que se mantiene `/api/v1`.
+- **Riesgo conocido**: un cliente que valide los enums de forma estricta vería valores nuevos, y
+  aprobar una solicitud `VERIFIED` pasa de 200 a 409. Es el cambio de comportamiento que pide el
+  CR, no un error.
+- **Alternativas**: `/api/v2` — rechazada: no se elimina ni se renombra nada.
+
+## R-19. Errores sin códigos nuevos
+
+- **Decisión**: se reutilizan los códigos del catálogo de la 001. Una acción que el estado no
+  admite responde 409 `TRANSITION_NOT_ALLOWED` (RN-11). Un rol que no corresponde al estado
+  responde 403 `ROLE_NOT_ALLOWED`, con `rule` RN-13 si se esperaba un Evaluador o RN-07 si se
+  esperaba un Aprobador. Ejemplos: el Aprobador aprueba una `VERIFIED` → 409, porque
+  `VERIFIED` → `APPROVED` ya no existe; el Evaluador observa una `VALIDATED` → 403 RN-07; el
+  Creador valida → 403 RN-13.
+- **Razón**: mantener estable el catálogo de errores; `rule` ya distingue qué regla se incumplió.
+- **Alternativas**: un código nuevo `NOT_VALIDATED` — rechazada: es un caso de
+  `TRANSITION_NOT_ALLOWED`.
+
+## R-20. Pruebas de regresión del CR
+
+- **Decisión**: las pruebas de integración que hoy aprueban, observan o rechazan una solicitud
+  `VERIFIED` pasan antes por la validación: el helper de `AbstractIntegrationTest` agrega el paso
+  `validate`. Son cambios intencionales que corresponden a los escenarios marcados «modificado
+  por CR-001». Las pruebas de US1, US3, la semilla, la idempotencia y la arquitectura siguen sin
+  cambios como regresión. La colección Postman agrega el paso de validar antes de aprobar.
+- **Razón**: Test-First (Principio III); cada escenario nuevo (US2-CA13 a CA20) tiene su prueba,
+  y las que cambian lo hacen por un escenario modificado, no para que pasen.

@@ -1,9 +1,11 @@
 openapi: 3.1.0
 info:
   title: Catálogo de Colores del Bien – API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Feature 001: registro y aprobación de colores del bien (US1, US2, US3).
+    1.1.0 (CR-001): rol EVALUATOR, estado VALIDATED y operación validateColorRequest; el
+    Aprobador decide solo sobre solicitudes VALIDATED (research R-16 a R-19).
     Fuente: specs/001-registro-aprobacion-colores/spec.md (FR, RN, D1–D31) y research.md.
     Identidad: cabeceras X-Usuario y X-Rol (R-04). Idempotencia: Idempotency-Key en los POST
     que crean o cambian de estado una solicitud (R-05). Errores en RFC 9457 (R-11).
@@ -152,11 +154,34 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /api/v1/color-requests/{id}/validation:
+    post:
+      tags: [ColorRequests]
+      operationId: validateColorRequest
+      summary: Validar una solicitud VERIFIED, sin comentario (CR-001, FR-019, RN-13)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Solicitud en VALIDATED, lista para el Aprobador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
   /api/v1/color-requests/{id}/approval:
     post:
       tags: [ColorRequests]
       operationId: approveColorRequest
-      summary: Aprobar una solicitud VERIFIED, sin comentario (FR-007, RN-09, D1, D2)
+      summary: Aprobar una solicitud VALIDATED, sin comentario (FR-007, RN-07, RN-09, D1, D2)
       parameters:
         - $ref: '#/components/parameters/RequestId'
         - $ref: '#/components/parameters/XUsuario'
@@ -179,7 +204,7 @@ paths:
     post:
       tags: [ColorRequests]
       operationId: returnColorRequest
-      summary: Observar una solicitud VERIFIED con comentario obligatorio (FR-008, RN-08)
+      summary: Observar con comentario obligatorio una solicitud VERIFIED (Evaluador) o VALIDATED (Aprobador) (FR-008, RN-07, RN-08, RN-13)
       parameters:
         - $ref: '#/components/parameters/RequestId'
         - $ref: '#/components/parameters/XUsuario'
@@ -207,7 +232,7 @@ paths:
     post:
       tags: [ColorRequests]
       operationId: rejectColorRequest
-      summary: Rechazar una solicitud VERIFIED con comentario obligatorio (FR-009, RN-08)
+      summary: Rechazar con comentario obligatorio una solicitud VERIFIED (Evaluador) o VALIDATED (Aprobador) (FR-009, RN-07, RN-08, RN-13)
       parameters:
         - $ref: '#/components/parameters/RequestId'
         - $ref: '#/components/parameters/XUsuario'
@@ -372,10 +397,10 @@ components:
   schemas:
     Role:
       type: string
-      enum: [CREATOR, APPROVER]
+      enum: [CREATOR, EVALUATOR, APPROVER]
     RequestStatus:
       type: string
-      enum: [DRAFTED, VERIFIED, RETURNED, APPROVED, REJECTED, DELETED]
+      enum: [DRAFTED, VERIFIED, VALIDATED, RETURNED, APPROVED, REJECTED, DELETED]
     RecordStatus:
       type: string
       enum: [ACTIVE, INACTIVE]
@@ -384,7 +409,7 @@ components:
       enum: [BASIC, HEXADECIMAL, RAL, PANTONE, VITA, CMYK, COLOR_INDEX, EXCEPTION]
     HistoryAction:
       type: string
-      enum: [REGISTERED, EDITED, VERIFIED, DELETED, APPROVED, RETURNED, REJECTED]
+      enum: [REGISTERED, EDITED, VERIFIED, VALIDATED, DELETED, APPROVED, RETURNED, REJECTED]
 
     ColorProposal:
       type: object

@@ -36,6 +36,7 @@ import pe.sdd.colorcatalog.application.usecase.RejectColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.ReturnColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.EditColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.RegisterColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.ValidateColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.VerifyColorRequestUseCase;
 import pe.sdd.colorcatalog.domain.exception.BusinessRuleException;
 import pe.sdd.colorcatalog.domain.exception.Violation;
@@ -79,6 +80,7 @@ class ColorRequestsUS1ContractTest {
   @MockitoBean private ApproveColorRequestUseCase approve;
   @MockitoBean private ReturnColorRequestUseCase returnRequest;
   @MockitoBean private RejectColorRequestUseCase reject;
+  @MockitoBean private ValidateColorRequestUseCase validate; // CR-001
 
   @BeforeEach
   @SuppressWarnings("unchecked")

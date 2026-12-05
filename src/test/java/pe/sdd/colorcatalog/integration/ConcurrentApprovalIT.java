@@ -37,8 +37,8 @@ class ConcurrentApprovalIT extends AbstractIntegrationTest {
   @Test
   void R07_sameNameAtOnce_leavesOneActiveColor() throws Exception {
     String name = uniqueName("Turquesa");
-    long first = verifiedId("ana", proposal(name, "BASIC", "#40E0D0", null));
-    long second = verifiedId("eva", proposal(name, "BASIC", "#40E0D1", null));
+    long first = validatedId("ana", proposal(name, "BASIC", "#40E0D0", null));
+    long second = validatedId("eva", proposal(name, "BASIC", "#40E0D1", null));
 
     List<MockHttpServletResponse> responses = approveAtOnce(first, second);
 
@@ -47,13 +47,13 @@ class ConcurrentApprovalIT extends AbstractIntegrationTest {
     assertThat((String) JsonPath.read(rejected.getContentAsString(), "$.code")).isEqualTo("NAME_ALREADY_EXISTS");
     assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM color WHERE name = ? AND status = 'ACTIVE'", Long.class, name))
         .isEqualTo(1L);
-    assertThat(List.of(statusOf(first), statusOf(second))).containsExactlyInAnyOrder("APPROVED", "VERIFIED");
+    assertThat(List.of(statusOf(first), statusOf(second))).containsExactlyInAnyOrder("APPROVED", "VALIDATED");
   }
 
   @Test
   void R06_twoApprovalsAtOnce_getDistinctConsecutiveCodes() throws Exception {
-    long first = verifiedId("ana", proposal(uniqueName("Coral"), "BASIC", "#FF7F50", null));
-    long second = verifiedId("ana", proposal(uniqueName("Salmón"), "BASIC", "#FA8072", null));
+    long first = validatedId("ana", proposal(uniqueName("Coral"), "BASIC", "#FF7F50", null));
+    long second = validatedId("ana", proposal(uniqueName("Salmón"), "BASIC", "#FA8072", null));
 
     List<MockHttpServletResponse> responses = approveAtOnce(first, second);
 

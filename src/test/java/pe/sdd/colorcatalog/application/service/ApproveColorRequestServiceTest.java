@@ -36,17 +36,18 @@ class ApproveColorRequestServiceTest {
     service = new ApproveColorRequestService(requests, colors, codes, InMemoryPorts.CLOCK);
   }
 
-  private void verified(long id, String name) {
+  private void validated(long id, String name) {
     OffsetDateTime now = OffsetDateTime.now(InMemoryPorts.CLOCK);
     ColorRequest request =
         ColorRequest.register(id, ANA, ProposedColor.of(name, ColorGroup.BASIC, "#40E0D0", null), false, now);
     request.verify(ANA, Optional.empty(), false, LocalDate.now(InMemoryPorts.CLOCK), now);
+    request.validate(new Actor("eva", Role.EVALUATOR), now); // CR-001 (T090)
     requests.save(request);
   }
 
   @Test
   void approve_takesTheCode_andSavesColorAndRequest() {
-    verified(1L, "Turquesa");
+    validated(1L, "Turquesa");
 
     ApprovalOutcome outcome = service.approve(LUIS, 1L);
 
@@ -57,15 +58,15 @@ class ApproveColorRequestServiceTest {
   }
 
   @Test
-  void US2_CA12_D2_secondApprovalWithSameName_isRejected_andStaysVerified() {
-    verified(1L, "Turquesa");
-    verified(2L, "  turquesa ");
+  void US2_CA12_D2_secondApprovalWithSameName_isRejected_andStaysValidated() {
+    validated(1L, "Turquesa");
+    validated(2L, "  turquesa ");
     service.approve(LUIS, 1L);
 
     assertThatThrownBy(() -> service.approve(LUIS, 2L))
         .isInstanceOf(BusinessRuleException.class)
         .hasFieldOrPropertyWithValue("code", "NAME_ALREADY_EXISTS");
-    assertThat(requests.byId.get(2L).status()).isEqualTo(RequestStatus.VERIFIED);
+    assertThat(requests.byId.get(2L).status()).isEqualTo(RequestStatus.VALIDATED);
     assertThat(codes.next).isEqualTo(2);
   }
 }

@@ -2,6 +2,8 @@
 
 **Feature**: `001-registro-aprobacion-colores` | **Fecha**: 2026-12-05
 Fuente de las reglas: `spec.md` (FR, RN, D1–D31). Decisiones técnicas: `research.md` (R-xx).
+**Revisión CR-001 (2026-12-05)**: rol Evaluador y estado VALIDATED (R-16 a R-19); sin cambios en
+el esquema (R-17) ni en el catálogo de errores (R-19).
 
 ## 1. Glosario spec → código
 
@@ -19,12 +21,12 @@ Base: glosario de la constitución v1.0.1, ampliado con los términos de esta fe
 | Estado del registro: Activo / Inactivo | `RecordStatus.ACTIVE` / `INACTIVE` |
 | Vigente | `Color.isCurrent(today)` (Activo y `validTo` vacía o ≥ hoy, D9, D16) |
 | Protegido (excepción del sistema) | `Color.protectedRecord` |
-| Estados de la solicitud | `RequestStatus`: `DRAFTED` (ELABORADO), `VERIFIED` (VERIFICADO), `RETURNED` (OBSERVADO), `APPROVED` (APROBADO), `REJECTED` (RECHAZADO), `DELETED` (ELIMINADO) |
-| Creador / Aprobador | `Role.CREATOR` / `Role.APPROVER` |
+| Estados de la solicitud | `RequestStatus`: `DRAFTED` (ELABORADO), `VERIFIED` (VERIFICADO), `VALIDATED` (VALIDADO, CR-001), `RETURNED` (OBSERVADO), `APPROVED` (APROBADO), `REJECTED` (RECHAZADO), `DELETED` (ELIMINADO) |
+| Creador / Evaluador (CR-001) / Aprobador | `Role.CREATOR` / `Role.EVALUATOR` / `Role.APPROVER` |
 | Usuario que actúa | `Actor(userId, role)` |
 | Comentario | `Comment` |
 | Historial de la solicitud | `RequestHistory` (entradas `HistoryEntry`) |
-| Acciones del historial | `HistoryAction`: `REGISTERED`, `EDITED`, `VERIFIED`, `DELETED`, `APPROVED`, `RETURNED`, `REJECTED` |
+| Acciones del historial | `HistoryAction`: `REGISTERED`, `EDITED`, `VERIFIED`, `VALIDATED` (CR-001), `DELETED`, `APPROVED`, `RETURNED`, `REJECTED` |
 | Advertencia (color sin padre, FR-006) | `Warning` `PARENT_RECOMMENDED` |
 
 ## 2. Modelo de dominio (`pe.sdd.colorcatalog.domain`)
@@ -46,7 +48,10 @@ Java puro (sin Spring, JPA ni Jackson). Records y `sealed interface` donde aport
 | `history` | `List<HistoryEntry>` | Una entrada por acción (D13) |
 
 Operaciones (cada una valida estado, rol y pertenencia, y agrega su entrada de historial):
-`register`, `edit`, `verify`, `delete`, `approve`, `returnWithComment`, `reject`.
+`register`, `edit`, `verify`, `validate` (CR-001), `delete`, `approve`, `returnWithComment`,
+`reject`. Desde el CR-001, `returnWithComment` y `reject` exigen el rol según el estado de origen
+(`VERIFIED` → `EVALUATOR`, `VALIDATED` → `APPROVER`) y comprueban primero la transición (R-16,
+R-19).
 
 ### 2.2 `ProposedColor` (objeto de valor)
 
@@ -111,9 +116,12 @@ stateDiagram-v2
     DRAFTED --> DRAFTED: edit (creator)
     DRAFTED --> VERIFIED: verify (creator)
     DRAFTED --> DELETED: delete (creator)
-    VERIFIED --> APPROVED: approve (APPROVER)
-    VERIFIED --> RETURNED: returnWithComment (APPROVER)
-    VERIFIED --> REJECTED: reject (APPROVER)
+    VERIFIED --> VALIDATED: validate (EVALUATOR, CR-001)
+    VERIFIED --> RETURNED: returnWithComment (EVALUATOR, CR-001)
+    VERIFIED --> REJECTED: reject (EVALUATOR, CR-001)
+    VALIDATED --> APPROVED: approve (APPROVER)
+    VALIDATED --> RETURNED: returnWithComment (APPROVER)
+    VALIDATED --> REJECTED: reject (APPROVER)
     RETURNED --> DRAFTED: edit (creator, D12)
     RETURNED --> DELETED: delete (creator)
     APPROVED --> [*]
@@ -121,7 +129,9 @@ stateDiagram-v2
     DELETED --> [*]
 ```
 
-`creator` = el Creador **dueño** de la solicitud (RN-06); `CREATOR`/`APPROVER` = el rol.
+`creator` = el Creador **dueño** de la solicitud (RN-06); `CREATOR`/`EVALUATOR`/`APPROVER` = el
+rol. Observar y rechazar exigen `EVALUATOR` desde `VERIFIED` (RN-13) y `APPROVER` desde
+`VALIDATED` (RN-07); con otro rol → `RoleNotAllowedException` (403, R-19).
 Editar una solicitud `RETURNED` es corregirla (D12). Equivalencias en español: glosario §1.
 
 Cualquier otra transición → `TransitionNotAllowedException` (409, RN-11); toda acción sobre
@@ -229,6 +239,10 @@ erDiagram
 - `request_history` solo recibe `INSERT` (R-09).
 - Fechas: `datetime` en la zona `app.time-zone` (R-08).
 
+**CR-001**: sin cambios en el esquema. `status`, `role`, `action`, `from_status` y `to_status`
+son `VARCHAR(20)` sin `CHECK` y admiten `VALIDATED` y `EVALUATOR`; quién validó queda en
+`request_history` (R-17).
+
 ## 6. Migraciones Flyway y datos iniciales
 
 | Migración | Contenido |
@@ -249,7 +263,7 @@ tiene solicitud de origen.
 | `MALFORMED_REQUEST`, `REQUIRED_FIELD` | 400 | Contrato |
 | `IDEMPOTENCY_KEY_MISSING` | 400 | R-05 |
 | `IDENTITY_MISSING` | 401 | R-04 |
-| `ROLE_NOT_ALLOWED`, `NOT_REQUEST_OWNER` | 403 | RN-06, RN-07 |
+| `ROLE_NOT_ALLOWED`, `NOT_REQUEST_OWNER` | 403 | RN-06, RN-07, RN-13 (CR-001) |
 | `REQUEST_NOT_FOUND`, `COLOR_NOT_FOUND` | 404 | — |
 | `TRANSITION_NOT_ALLOWED`, `FINAL_STATE` | 409 | RN-10, RN-11 |
 | `INVALID_VALUE_FORMAT`, `PARENT_NOT_ALLOWED`, `PARENT_REQUIRED`, `INVALID_PARENT` | 422 | RN-01, RN-02, RN-03 |

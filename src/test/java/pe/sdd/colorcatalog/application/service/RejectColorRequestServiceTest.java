@@ -26,6 +26,7 @@ class RejectColorRequestServiceTest {
     ColorRequest request =
         ColorRequest.register(1L, ana, ProposedColor.of("Turquesa", ColorGroup.BASIC, "#40E0D0", null), false, now);
     request.verify(ana, Optional.empty(), false, LocalDate.now(InMemoryPorts.CLOCK), now);
+    request.validate(new Actor("eva", Role.EVALUATOR), now); // CR-001 (T090)
     requests.save(request);
 
     ColorRequest rejected =

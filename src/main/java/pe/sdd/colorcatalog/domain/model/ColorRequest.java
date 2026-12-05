@@ -147,24 +147,37 @@ public final class ColorRequest {
   }
 
   /**
-   * Aprueba la solicitud VERIFIED: el color entra al catálogo Activo, con el código recibido,
+   * Valida la solicitud VERIFIED: queda VALIDATED, lista para el Aprobador (CR-001, FR-019). Solo
+   * valida un Evaluador (RN-13); si es también el Creador, puede validar la suya (D17). No
+   * comprueba la denominación: se comprueba al aprobar (D2). No cambia quién decidió ni cuándo:
+   * quién validó queda en el historial (research R-17).
+   */
+  public void validate(Actor actor, OffsetDateTime now) {
+    status.checkTransitionTo(RequestStatus.VALIDATED);
+    checkRole(actor, Role.EVALUATOR);
+    status = RequestStatus.VALIDATED;
+    record(HistoryAction.VALIDATED, actor, now, RequestStatus.VERIFIED, status, null);
+  }
+
+  /**
+   * Aprueba la solicitud VALIDATED: el color entra al catálogo Activo, con el código recibido,
    * vigencia desde hoy y la solicitud de origen (FR-007, RN-09). Solo decide un Aprobador (RN-07);
    * si es también el Creador, puede aprobar la suya (D17). Vuelve a comprobar la denominación (D2),
    * pero no el color padre (D1). El código se pide solo si todo lo anterior se cumple, para no
-   * dejar huecos (D18).
+   * dejar huecos (D18). Primero la transición (409) y después el rol (403), como en R-19.
    *
    * @param codes entrega el siguiente código {@code COL-}
    */
   public Color approve(
       Actor actor, Supplier<String> codes, boolean nameInUse, LocalDate today, OffsetDateTime now) {
-    checkApprover(actor);
     status.checkTransitionTo(RequestStatus.APPROVED);
+    checkRole(actor, Role.APPROVER);
     checkNameNotInUse(nameInUse);
     colorCode = codes.get();
     approverId = actor.userId();
     decidedAt = now;
     status = RequestStatus.APPROVED;
-    record(HistoryAction.APPROVED, actor, now, RequestStatus.VERIFIED, status, null);
+    record(HistoryAction.APPROVED, actor, now, RequestStatus.VALIDATED, status, null);
     return new Color(
         colorCode,
         proposal.name().value(),
@@ -178,31 +191,48 @@ public final class ColorRequest {
         id);
   }
 
-  /** Observa la solicitud VERIFIED: vuelve al Creador con un comentario (FR-008, RN-08). */
+  /**
+   * Observa la solicitud: vuelve al Creador con un comentario (FR-008, RN-08). Sobre una VERIFIED
+   * observa el Evaluador (RN-13); sobre una VALIDATED, el Aprobador (RN-07) (CR-001, R-16).
+   */
   public void returnWithComment(Actor actor, String comment, OffsetDateTime now) {
     decide(actor, comment, now, RequestStatus.RETURNED, HistoryAction.RETURNED);
   }
 
-  /** Rechaza la solicitud VERIFIED con un comentario; es un estado final (FR-009, RN-08, RN-10). */
+  /**
+   * Rechaza la solicitud con un comentario; es un estado final (FR-009, RN-08, RN-10). Sobre una
+   * VERIFIED rechaza el Evaluador (RN-13); sobre una VALIDATED, el Aprobador (RN-07) (CR-001).
+   */
   public void reject(Actor actor, String comment, OffsetDateTime now) {
     decide(actor, comment, now, RequestStatus.REJECTED, HistoryAction.REJECTED);
   }
 
   private void decide(
       Actor actor, String comment, OffsetDateTime now, RequestStatus target, HistoryAction action) {
-    checkApprover(actor);
     status.checkTransitionTo(target);
+    checkRole(actor, status == RequestStatus.VERIFIED ? Role.EVALUATOR : Role.APPROVER);
     checkComment(comment);
+    RequestStatus from = status;
     approverId = actor.userId();
     decidedAt = now;
     status = target;
-    record(action, actor, now, RequestStatus.VERIFIED, target, comment);
+    record(action, actor, now, from, target, comment);
   }
 
-  private static void checkApprover(Actor actor) {
-    if (actor.role() != Role.APPROVER) {
-      throw new RoleNotAllowedException("RN-07", "Solo un Aprobador puede aprobar, observar o rechazar.");
+  /**
+   * Exige el rol que decide en el estado actual: el Evaluador sobre VERIFIED (RN-13) y el
+   * Aprobador sobre VALIDATED (RN-07) (CR-001, research R-19).
+   */
+  private static void checkRole(Actor actor, Role required) {
+    if (actor.role() == required) {
+      return;
     }
+    if (required == Role.EVALUATOR) {
+      throw new RoleNotAllowedException(
+          "RN-13", "Solo un Evaluador puede validar, observar o rechazar una solicitud verificada.");
+    }
+    throw new RoleNotAllowedException(
+        "RN-07", "Solo un Aprobador puede aprobar, observar o rechazar una solicitud validada.");
   }
 
   /** De 1 a 1000 caracteres contando todo lo escrito; vacío o solo espacios no vale (RN-08, D26). */

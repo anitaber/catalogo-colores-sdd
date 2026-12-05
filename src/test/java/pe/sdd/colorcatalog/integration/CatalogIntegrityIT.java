@@ -13,7 +13,7 @@ class CatalogIntegrityIT extends AbstractIntegrationTest {
 
   @Test
   void SC005_everyApprovedColor_hasAnApprovedOriginRequest() throws Exception {
-    approve("luis", verifiedId("ana", proposal(uniqueName("Turquesa"), "BASIC", "#40E0D0", null)))
+    approve("luis", validatedId("ana", proposal(uniqueName("Turquesa"), "BASIC", "#40E0D0", null)))
         .andExpect(status().isOk());
 
     Long withoutApprovedOrigin =

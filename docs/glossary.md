@@ -28,12 +28,13 @@ constitución.
 | Negocio (spec) | Código | Notas |
 |---|---|---|
 | ELABORADO / VERIFICADO / OBSERVADO | `DRAFTED` / `VERIFIED` / `RETURNED` | `RequestStatus` |
+| VALIDADO (CR-001) | `VALIDATED` | `RequestStatus`: el Evaluador la validó y espera al Aprobador (FR-019) |
 | APROBADO / RECHAZADO / ELIMINADO | `APPROVED` / `REJECTED` / `DELETED` | `RequestStatus`; los tres son finales (RN-10) |
-| Creador / Aprobador | `Creator` / `Approver` | En el código, `Role.CREATOR` / `Role.APPROVER`; cabecera `X-Rol` |
+| Creador / Evaluador (CR-001) / Aprobador | `Creator` / `Evaluator` / `Approver` | En el código, `Role.CREATOR` / `Role.EVALUATOR` / `Role.APPROVER`; cabecera `X-Rol`. El Evaluador decide sobre VERIFICADO (RN-13) y el Aprobador sobre VALIDADO (RN-07) |
 | Usuario que actúa ★ | `Actor(userId, role)` | Sale de las cabeceras `X-Usuario` y `X-Rol` (R-04) |
 | Comentario (al observar o rechazar) | `Comment` | En el código es el campo `comment` (texto) de `HistoryEntry` y de `DecisionComment` en la API; lo valida `ColorRequest` (RN-08, D26) |
 | Historial de la solicitud | `RequestHistory` | En el código, `ColorRequest.history()` con entradas `HistoryEntry`; tabla `request_history` (`RequestHistoryEntity`), solo inserción (FR-012) |
-| Acciones del historial ★ | `HistoryAction` | `REGISTERED`, `EDITED`, `VERIFIED`, `DELETED`, `APPROVED`, `RETURNED`, `REJECTED` |
+| Acciones del historial ★ | `HistoryAction` | `REGISTERED`, `EDITED`, `VERIFIED`, `VALIDATED` (CR-001), `DELETED`, `APPROVED`, `RETURNED`, `REJECTED` |
 | Advertencia ★ | `Warning` | `PARENT_RECOMMENDED`: el color no tiene color padre BASICO (FR-006) |
 
 ## Consultas ★

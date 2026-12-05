@@ -14,7 +14,7 @@ class CorrectReturnedRequestIT extends AbstractIntegrationTest {
   @Test
   void US2_CA06_D12_D13_editReturned_leavesDrafted_withOneEditedEntry() throws Exception {
     String name = uniqueName("Turquesa");
-    long id = verifiedId("ana", proposal(name, "BASIC", "#40E0D0", null));
+    long id = validatedId("ana", proposal(name, "BASIC", "#40E0D0", null));
     decide("luis", "APPROVER", id, "return", "Corregir el valor del color").andExpect(status().isOk());
 
     edit("ana", id, proposal(name, "BASIC", "#40E0D1", null))
@@ -25,21 +25,23 @@ class CorrectReturnedRequestIT extends AbstractIntegrationTest {
     List<Map<String, Object>> history =
         jdbc.queryForList(
             "SELECT action, from_status, to_status FROM request_history WHERE request_id = ? ORDER BY id", id);
-    assertThat(history).hasSize(4);
+    assertThat(history).hasSize(5); // CR-001: incluye la entrada VALIDATED
     assertThat(history.getLast())
         .containsEntry("action", "EDITED")
         .containsEntry("from_status", "RETURNED")
         .containsEntry("to_status", "DRAFTED");
 
-    // Para volver al Aprobador debe verificarse otra vez.
+    // Para volver al Aprobador debe verificarse y validarse otra vez (CR-001).
     approve("luis", id).andExpect(status().isConflict());
     verify("ana", id).andExpect(status().isOk());
+    approve("luis", id).andExpect(status().isConflict());
+    validate("eva", id).andExpect(status().isOk());
     approve("luis", id).andExpect(status().isOk());
   }
 
   @Test
   void US2_CA07_deleteReturned_leavesDeleted() throws Exception {
-    long id = verifiedId("ana", proposal(uniqueName("Coral"), "BASIC", "#FF7F50", null));
+    long id = validatedId("ana", proposal(uniqueName("Coral"), "BASIC", "#FF7F50", null));
     decide("luis", "APPROVER", id, "return", "No se necesita").andExpect(status().isOk());
 
     delete("ana", id).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DELETED"));

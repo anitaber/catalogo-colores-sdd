@@ -107,6 +107,21 @@ public abstract class AbstractIntegrationTest {
     return id;
   }
 
+  /** El Evaluador valida la solicitud (CR-001, FR-019). */
+  protected ResultActions validate(String user, long id) throws Exception {
+    return action(user, "EVALUATOR", id, "validation");
+  }
+
+  /**
+   * Registra y verifica una solicitud de {@code user} y la valida {@code eva} como Evaluadora
+   * (CR-001, R-20); devuelve su número, listo para el Aprobador.
+   */
+  protected long validatedId(String user, String body) throws Exception {
+    long id = verifiedId(user, body);
+    validate("eva", id);
+    return id;
+  }
+
   protected ResultActions approve(String user, long id) throws Exception {
     return action(user, "APPROVER", id, "approval");
   }
@@ -131,7 +146,7 @@ public abstract class AbstractIntegrationTest {
   /** Aprueba un color nuevo y devuelve su código {@code COL-}. */
   protected String approvedCode(String name, String group, String value, String parentCode) throws Exception {
     String json =
-        approve("luis", verifiedId("ana", proposal(name, group, value, parentCode)))
+        approve("luis", validatedId("ana", proposal(name, group, value, parentCode)))
             .andReturn()
             .getResponse()
             .getContentAsString();

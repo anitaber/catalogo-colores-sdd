@@ -17,6 +17,7 @@ import pe.sdd.colorcatalog.application.usecase.EditColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.GetColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.GetRequestHistoryUseCase;
 import pe.sdd.colorcatalog.application.usecase.RegisterColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.ValidateColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.VerifyColorRequestUseCase;
 import pe.sdd.colorcatalog.domain.model.Actor;
 import pe.sdd.colorcatalog.domain.model.ProposedColor;
@@ -47,6 +48,7 @@ public class ColorRequestController implements ColorRequestsApi {
   private final EditColorRequestUseCase edit;
   private final VerifyColorRequestUseCase verify;
   private final DeleteColorRequestUseCase delete;
+  private final ValidateColorRequestUseCase validate;
   private final ApproveColorRequestUseCase approve;
   private final ReturnColorRequestUseCase returnRequest;
   private final RejectColorRequestUseCase reject;
@@ -63,6 +65,7 @@ public class ColorRequestController implements ColorRequestsApi {
       EditColorRequestUseCase edit,
       VerifyColorRequestUseCase verify,
       DeleteColorRequestUseCase delete,
+      ValidateColorRequestUseCase validate,
       ApproveColorRequestUseCase approve,
       ReturnColorRequestUseCase returnRequest,
       RejectColorRequestUseCase reject,
@@ -77,6 +80,7 @@ public class ColorRequestController implements ColorRequestsApi {
     this.edit = edit;
     this.verify = verify;
     this.delete = delete;
+    this.validate = validate;
     this.approve = approve;
     this.returnRequest = returnRequest;
     this.reject = reject;
@@ -136,6 +140,21 @@ public class ColorRequestController implements ColorRequestsApi {
         "",
         HttpStatus.OK,
         () -> mapper.toDto(delete.delete(actor, id)),
+        ColorRequest.class);
+  }
+
+  /** El Evaluador valida una solicitud VERIFIED (CR-001, FR-019). */
+  @Override
+  public ResponseEntity<ColorRequest> validateColorRequest(
+      Long id, String xUsuario, Role xRol, String idempotencyKey) {
+    Actor actor = actorResolver.resolve(xUsuario, xRol);
+    return idempotent(
+        actor,
+        "POST " + REQUESTS + "/" + id + "/validation",
+        idempotencyKey,
+        "",
+        HttpStatus.OK,
+        () -> mapper.toDto(validate.validate(actor, id)),
         ColorRequest.class);
   }
 

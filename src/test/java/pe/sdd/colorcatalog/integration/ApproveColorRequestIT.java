@@ -9,7 +9,10 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 
-/** Aprobar una solicitud contra MySQL (US2, FR-007, RN-07, RN-09, D2, D3, D17). T054. */
+/**
+ * Aprobar una solicitud contra MySQL (US2, FR-007, RN-07, RN-09, D2, D3, D17). T054. CR-001
+ * (T096): el Aprobador decide sobre solicitudes VALIDATED.
+ */
 class ApproveColorRequestIT extends AbstractIntegrationTest {
 
   private static final LocalDate TODAY = LocalDate.now(ZoneId.of("America/Lima"));
@@ -21,7 +24,7 @@ class ApproveColorRequestIT extends AbstractIntegrationTest {
   @Test
   void US2_CA01_approve_createsActiveColorWithCode() throws Exception {
     String name = uniqueName("Turquesa");
-    long id = verifiedId("ana", proposal(name, "BASIC", "#40E0D0", null));
+    long id = validatedId("ana", proposal(name, "BASIC", "#40E0D0", null));
 
     String json =
         approve("luis", id)
@@ -50,8 +53,8 @@ class ApproveColorRequestIT extends AbstractIntegrationTest {
 
   @Test
   void US2_CA10_twoApprovals_getConsecutiveCodes() throws Exception {
-    long first = verifiedId("ana", proposal(uniqueName("Coral"), "BASIC", "#FF7F50", null));
-    long second = verifiedId("ana", proposal(uniqueName("Salmón"), "BASIC", "#FA8072", null));
+    long first = validatedId("ana", proposal(uniqueName("Coral"), "BASIC", "#FF7F50", null));
+    long second = validatedId("ana", proposal(uniqueName("Salmón"), "BASIC", "#FA8072", null));
 
     String a = JsonPath.read(approve("luis", first).andReturn().getResponse().getContentAsString(), "$.color.code");
     String b = JsonPath.read(approve("luis", second).andReturn().getResponse().getContentAsString(), "$.color.code");
@@ -69,20 +72,20 @@ class ApproveColorRequestIT extends AbstractIntegrationTest {
 
   @Test
   void US2_CA09_approveAsCreator_returns403() throws Exception {
-    long id = verifiedId("ana", proposal(uniqueName("Ámbar"), "BASIC", "#FFBF00", null));
+    long id = validatedId("ana", proposal(uniqueName("Ámbar"), "BASIC", "#FFBF00", null));
 
     action("ana", "CREATOR", id, "approval")
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("ROLE_NOT_ALLOWED"))
         .andExpect(jsonPath("$.rule").value("RN-07"));
-    assertThat(statusOf(id)).isEqualTo("VERIFIED");
+    assertThat(statusOf(id)).isEqualTo("VALIDATED");
   }
 
   @Test
-  void US2_CA12_D2_secondSameName_returns422_andStaysVerified() throws Exception {
+  void US2_CA12_D2_secondSameName_returns422_andStaysValidated() throws Exception {
     String name = uniqueName("Turquesa");
-    long first = verifiedId("ana", proposal(name, "BASIC", "#40E0D0", null));
-    long second = verifiedId("eva", proposal(name.toUpperCase(), "BASIC", "#40E0D1", null));
+    long first = validatedId("ana", proposal(name, "BASIC", "#40E0D0", null));
+    long second = validatedId("eva", proposal(name.toUpperCase(), "BASIC", "#40E0D1", null));
     approve("luis", first).andExpect(status().isOk());
     Long codesBefore = jdbc.queryForObject("SELECT next_value FROM sequence_counter WHERE name = 'COLOR'", Long.class);
 
@@ -90,24 +93,24 @@ class ApproveColorRequestIT extends AbstractIntegrationTest {
         .andExpect(status().isUnprocessableContent())
         .andExpect(jsonPath("$.code").value("NAME_ALREADY_EXISTS"))
         .andExpect(jsonPath("$.rule").value("RN-04"));
-    assertThat(statusOf(second)).isEqualTo("VERIFIED");
+    assertThat(statusOf(second)).isEqualTo("VALIDATED");
     assertThat(jdbc.queryForObject("SELECT next_value FROM sequence_counter WHERE name = 'COLOR'", Long.class))
         .isEqualTo(codesBefore);
   }
 
   @Test
   void D17_userWithBothRoles_approvesOwnRequest() throws Exception {
-    long id = verifiedId("rosa", proposal(uniqueName("Lavanda"), "BASIC", "#E6E6FA", null));
+    long id = validatedId("rosa", proposal(uniqueName("Lavanda"), "BASIC", "#E6E6FA", null));
 
     approve("rosa", id).andExpect(status().isOk()).andExpect(jsonPath("$.request.approverId").value("rosa"));
   }
 
   @Test
   void D3_sameValueDifferentName_isApproved() throws Exception {
-    approve("luis", verifiedId("ana", proposal(uniqueName("Negro carbón"), "BASIC", "#000001", null)))
+    approve("luis", validatedId("ana", proposal(uniqueName("Negro carbón"), "BASIC", "#000001", null)))
         .andExpect(status().isOk());
 
-    approve("luis", verifiedId("ana", proposal(uniqueName("Negro tinta"), "BASIC", "#000001", null)))
+    approve("luis", validatedId("ana", proposal(uniqueName("Negro tinta"), "BASIC", "#000001", null)))
         .andExpect(status().isOk());
   }
 }

@@ -5,12 +5,14 @@ import java.util.Set;
 import pe.sdd.colorcatalog.domain.exception.FinalStateException;
 import pe.sdd.colorcatalog.domain.exception.TransitionNotAllowedException;
 
-/** Estados de la solicitud y su ciclo de vida (spec, RN-10 y RN-11; data-model §3). */
+/** Estados de la solicitud y su ciclo de vida (spec, RN-10 y RN-11; data-model §3; CR-001, R-16). */
 public enum RequestStatus {
   /** ELABORADO. */
   DRAFTED,
   /** VERIFICADO. */
   VERIFIED,
+  /** VALIDADO: el Evaluador la validó (CR-001, FR-019). */
+  VALIDATED,
   /** OBSERVADO. */
   RETURNED,
   /** APROBADO. */
@@ -24,7 +26,8 @@ public enum RequestStatus {
   public Set<RequestStatus> allowedTargets() {
     return switch (this) {
       case DRAFTED -> EnumSet.of(DRAFTED, VERIFIED, DELETED);
-      case VERIFIED -> EnumSet.of(APPROVED, RETURNED, REJECTED);
+      case VERIFIED -> EnumSet.of(VALIDATED, RETURNED, REJECTED);
+      case VALIDATED -> EnumSet.of(APPROVED, RETURNED, REJECTED);
       case RETURNED -> EnumSet.of(DRAFTED, DELETED);
       case APPROVED, REJECTED, DELETED -> EnumSet.noneOf(RequestStatus.class);
     };

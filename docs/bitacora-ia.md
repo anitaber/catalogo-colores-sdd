@@ -437,3 +437,129 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   RN-07 y D17 permiten que un usuario con los dos roles decida sobre sus solicitudes; se
   reescribió según RN-06 y RN-07.
 - Aceptado: el CHANGELOG `[0.1.0]` con la corrección de RN-07, y el README con 260 pruebas.
+
+## 2026-12-05 · CR-001 (validación del Evaluador) — pasos 1 y 2: constitución y especificación
+
+- Rama `cr/001-validacion-evaluador` desde `main` (v0.1.0), con el mismo formato de nombre que
+  la rama del CR del profesor (`cr/001-nivel-gerente-general`). Recuperé el prompt del CR en
+  `docs/prompts/change-requests/` desde la copia guardada, que es idéntica a la versión
+  retirada.
+- Paso 1 (constitución): sin impacto en la v1.1.0, porque el contexto permite agregar roles y
+  estados entre VERIFICADO y la decisión del Aprobador.
+- Paso 2 (spec viva, como el profesor): edité `specs/001-.../spec.md` sin renumerar nada. Lo
+  nuevo lleva «(CR-001)» (FR-019, RN-13, SC-007, US2-CA13 a CA20) y lo cambiado lleva
+  «(modificado por CR-001)» (RN-07, RN-08, FR-007 a FR-009, FR-015, SC-001, US2-CA01 a CA05,
+  CA08, CA09 y CA12). Agregué una subsección «CR-001» en Clarifications y la línea de estado
+  dice que la spec fue enmendada.
+- No usé `/speckit-specify` tal cual porque crearía una carpeta de feature nueva; el profesor
+  también editó la spec existente.
+- Decisiones mías sobre los 3 puntos abiertos: las VERIFICADO anteriores al cambio también pasan
+  por el Evaluador (el profesor, en su CR, dejó las reglas anteriores para los pedidos ya
+  enviados); un mismo usuario actúa según sus roles, como D17; al validar no se comprueba la
+  denominación única, que se comprueba otra vez al aprobar.
+- Aceptado: el delta del CR-001 en la spec 001 con las 3 decisiones.
+
+## 2026-12-05 · CR-001 — paso 3: /speckit-clarify
+
+- Revisé solo lo que cambió con el CR. Resultado: «No critical ambiguities detected worth formal
+  clarification»; las 3 dudas que tenía el CR ya se resolvieron en la especificación.
+- Sin cambios en la spec. El checklist de calidad de la 001 sigue en 16/16.
+- Aceptado: sin preguntas; se sigue con el plan.
+
+## 2026-12-05 · CR-001 — paso 4: plan
+
+- Seguí el formato del commit de plan del CR del profesor: la revisión del CR en `plan.md`, la
+  constitución evaluada de nuevo, decisiones R-xx en `research.md`, `data-model.md`, el contrato
+  1.1.0, `contracts/README.md` y `quickstart.md`. Lo adapté sin rediseñar nada.
+- Decisiones técnicas propuestas: R-16 (enums y rol exigido según el estado; observar y rechazar
+  se reutilizan), R-17 (sin migración: las columnas son VARCHAR sin CHECK), R-18 (contrato 1.1.0
+  compatible en `/api/v1` con `validateColorRequest`), R-19 (sin códigos de error nuevos), R-20
+  (pruebas de regresión y helper de validar).
+- Análisis de impacto al final de `plan.md`: qué cambia, qué no, datos existentes y reversión.
+- `./gradlew check` en verde con el contrato 1.1.0. Mientras no se implemente el CR, la
+  operación nueva usa la implementación por defecto del código generado y responde 501.
+- Aceptado: el plan del CR-001 con R-16 a R-20 y el contrato 1.1.0.
+
+## 2026-12-05 · CR-001 — paso 5: /speckit-checklist
+
+- Agregué al checklist `catalogo.md` la sección 7 «CR-001» (CHK041 a CHK055), con las dimensiones
+  del paso 5 del flujo de CR: completitud del delta, claridad, consistencia, datos existentes,
+  compatibilidad, regresión y criterios medibles. Los 40 ítems de la 001 no se tocaron.
+- Mi pre-evaluación: 11/15. Fallaron CHK041, CHK042, CHK050 y CHK051 por marcas faltantes, la
+  bandeja de US3 sin actualizar, una coma faltante en FR-015 y la falta de una lista de «lo que
+  no cambia» en la spec.
+- Correcciones aprobadas y aplicadas en la spec, sin reglas nuevas: marcas en US2-CA06 y FR-011,
+  US3 y US3-CA06 con la bandeja del Evaluador y del Aprobador, la coma de FR-015 y el párrafo
+  «Lo que no cambia con el CR-001».
+- Evaluación 2: 15/15.
+- Aceptado: los 15 ítems marcados [x] y las 3 correcciones.
+
+## 2026-12-05 · CR-001 — paso 6: tareas
+
+- Agregué al final de `tasks.md` de la 001 la «Phase 8: CR-001», con T082 a T103 y cinco
+  bloques: fundacional, dominio, caso de uso y API, integración y regresión, y pulido y cierre.
+  Igual que el profesor (Phase 13, T213–T246), no regeneré el archivo: correr `/speckit-tasks`
+  tal cual habría perdido T001–T081.
+- Primera tarea: línea base de regresión (T082). Test-first: cada prueba antes de su código, con
+  el ROJO esperado. Las pruebas que cambian lo hacen solo por un escenario «modificado por
+  CR-001» (R-20). Al final, una tabla de trazabilidad del CR.
+- Aceptado: la Phase 8 con T082 a T103.
+
+## 2026-12-05 · CR-001 — paso 7: /speckit-analyze
+
+- Analicé solo el CR (Phase 8). Resultado: 0 CRITICAL, 0 HIGH, 2 MEDIUM y 3 LOW; cobertura del
+  100 % (11 requisitos del CR, 22 tareas).
+- Correcciones aprobadas y aplicadas, como en el commit de análisis del CR del profesor:
+  - I1: el caso «Rol equivocado» del quickstart ahora dice que se aprueba una solicitud
+    VALIDATED, porque con R-19 una VERIFIED responde 409.
+  - U1: `validate` agregado a las operaciones de `ColorRequest` en `data-model.md` §2.1.
+  - A1: T082 corre la línea base en la rama del CR, antes de T083.
+- C1 (el motivo del rechazo en US2-CA17) y T1 (el glosario base de la constitución) quedan sin
+  cambios, con su justificación.
+- Aceptado: las correcciones de I1, U1 y A1.
+
+## 2026-12-05 · CR-001 — paso 8: /speckit-implement (T082 a T098)
+
+- T082, línea base: 260 pruebas en verde, con cobertura de 96,3 % en líneas y 88,9 % en ramas.
+- Test-first, con el ROJO de cada prueba visto antes de su código:
+  - T083: no compila (falta `VALIDATED`).
+  - T086 y T089: no compilan (faltan `validate` y el servicio).
+  - T092: responde 501.
+- Código:
+  - T084: `Role.EVALUATOR`, `RequestStatus.VALIDATED`, `HistoryAction.VALIDATED` y la tabla de
+    transiciones.
+  - T088: `ColorRequest.validate` y el rol según el estado de origen; primero la transición
+    (409) y después el rol (403).
+  - T091: `ValidateColorRequestService`.
+  - T093: `validateColorRequest` en el controlador.
+  - Sin migración.
+- Desvíos respecto de las tareas (anotados en `tasks.md`):
+  - El checkpoint 8.1 no pudo quedar en verde, porque 23 pruebas aprueban desde `VERIFIED`.
+    Por eso un solo commit para T082 a T098.
+  - Dos pruebas no listadas cambian: `ActorTest` y `ColorRequestsUS2ContractTest`.
+  - T085 usa el controlador de prueba de `IdentityIT`.
+- Resultado: 296 pruebas en verde (36 nuevas), con cobertura de 96,4 % en líneas y 89,1 % en
+  ramas.
+- Aceptado: T082 a T098 y los desvíos anotados, en un solo commit.
+
+## 2026-12-05 · CR-001 — paso 8: /speckit-implement (T099 a T103, pulido y cierre)
+
+- T099, Postman: paso «3b. Validar» en la demo y en la preparación de los casos del Aprobador.
+  Dos casos nuevos: aprobar sin validar (409) y validar con otro rol (403 RN-13). Newman: 22/22.
+- T100: el glosario incluye el Evaluador, VALIDADO y la acción `VALIDATED`. El README incluye el
+  flujo, los roles y el paso 3b.
+- T101, quickstart con `docker compose` y la base limpia: todos los pasos y casos límite salen
+  como se espera. Mi primer intento falló por usar zsh; lo corrí con bash.
+- T102: CHANGELOG `[0.2.0]` con «Changed — CR-001». El tag `v0.2.0` se crea al integrar a `main`.
+- T103, regresión: 296 pruebas en verde contra 260 de la línea base, con cobertura de 96,4 %.
+- Aceptado: T099 a T103.
+
+## 2026-12-05 · CR-001 — paso 9: /speckit-converge e implementación de la Phase 9
+
+- Converge: 0 CRITICAL, 0 HIGH, 0 MEDIUM y 2 LOW, ambos `partial`. F1: Javadoc de los puertos
+  de aprobar, observar y rechazar con el flujo anterior. F2: faltaba la prueba del Evaluador
+  observando o rechazando una ELABORADO (US2-CA17). Agregué la Phase 9 con T104 y T105, sin
+  tocar nada más.
+- T104: Javadoc actualizado. T105: prueba nueva, que pasa sin cambiar código.
+- `check` en verde: 297 pruebas. Al volver a revisar el converge, no quedan brechas.
+- Aceptado: T104 y T105; el CR-001 queda cerrado.

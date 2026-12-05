@@ -64,6 +64,14 @@ class IdentityIT extends AbstractIntegrationTest {
         .andExpect(content().string("ana/APPROVER"));
   }
 
+  /** CR-001 (T085): el rol Evaluador es una identidad válida (R-04, R-18). */
+  @Test
+  void CR001_evaluatorRole_resolvesTheActor() throws Exception {
+    mvc.perform(get(PROBE).header("X-Usuario", "eva").header("X-Rol", "EVALUATOR"))
+        .andExpect(status().isOk())
+        .andExpect(content().string("eva/EVALUATOR"));
+  }
+
   @RestController
   static class IdentityProbeController {
 

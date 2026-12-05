@@ -177,6 +177,53 @@
           ]
         },
         {
+          "name": "3b. Validar (US2-CA13, CR-001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "eva"
+              },
+              {
+                "key": "X-Rol",
+                "value": "EVALUATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{requestId}}/validation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{requestId}}",
+                "validation"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 y VALIDATED', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('VALIDATED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "4. Aprobar (US2-CA01)",
           "request": {
             "method": "POST",
@@ -316,9 +363,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('3 entradas en orden: REGISTERED, VERIFIED, APPROVED', () => {",
+                  "pm.test('4 entradas en orden: REGISTERED, VERIFIED, VALIDATED, APPROVED (CR-001)', () => {",
                   "  pm.response.to.have.status(200);",
-                  "  pm.expect(pm.response.json().map(e => e.action)).to.eql(['REGISTERED', 'VERIFIED', 'APPROVED']);",
+                  "  pm.expect(pm.response.json().map(e => e.action)).to.eql(['REGISTERED', 'VERIFIED', 'VALIDATED', 'APPROVED']);",
                   "});"
                 ]
               }
@@ -618,6 +665,53 @@
           ]
         },
         {
+          "name": "Observar sin comentario: validar (CR-001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "eva"
+              },
+              {
+                "key": "X-Rol",
+                "value": "EVALUATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{returnId}}/validation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{returnId}}",
+                "validation"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 y VALIDATED', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('VALIDATED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Observar sin comentario (US2-CA03)",
           "request": {
             "method": "POST",
@@ -715,6 +809,196 @@
                   "  pm.response.to.have.status(403);",
                   "  pm.expect(pm.response.json().code).to.eql('ROLE_NOT_ALLOWED');",
                   "  pm.expect(pm.response.json().rule).to.eql('RN-07');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar sin validar: preparar (CR-001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Salmón {{$randomInt}}\",\"group\":\"BASIC\",\"value\":\"#FA8072\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('verifiedId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar sin validar: verificar (CR-001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{verifiedId}}/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{verifiedId}}",
+                "verification"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar sin validar (US2-CA19, CR-001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "luis"
+              },
+              {
+                "key": "X-Rol",
+                "value": "APPROVER"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{verifiedId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{verifiedId}}",
+                "approval"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 TRANSITION_NOT_ALLOWED', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().code).to.eql('TRANSITION_NOT_ALLOWED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validar con otro rol (US2-CA18, CR-001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "luis"
+              },
+              {
+                "key": "X-Rol",
+                "value": "APPROVER"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{verifiedId}}/validation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{verifiedId}}",
+                "validation"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 ROLE_NOT_ALLOWED (RN-13)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().code).to.eql('ROLE_NOT_ALLOWED');",
+                  "  pm.expect(pm.response.json().rule).to.eql('RN-13');",
                   "});"
                 ]
               }
@@ -836,6 +1120,10 @@
     },
     {
       "key": "returnId",
+      "value": ""
+    },
+    {
+      "key": "verifiedId",
       "value": ""
     }
   ]

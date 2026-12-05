@@ -5,6 +5,14 @@
 **Input**: Feature specification from `specs/001-registro-aprobacion-colores/spec.md` (clarificada,
 D1–D31) y prompt `docs/prompts/features/001-registro-aprobacion-colores/03-plan.md`.
 
+**Revisión 2026-12-05: CR-001** (rama `cr/001-validacion-evaluador`): rol Evaluador
+(`EVALUATOR`) y estado VALIDADO (`VALIDATED`) entre la verificación y la decisión del Aprobador,
+que pasa a decidir solo sobre solicitudes VALIDADO. **Sí cambia el comportamiento**: se modifican
+`spec.md` (sesión CR-001, commit `baa49fd`) y `api/openapi.yaml` (1.1.0, compatible, `/api/v1`).
+El cambio entra por los enums del dominio, la tabla de transiciones, un caso de uso nuevo
+(`ValidateColorRequestUseCase`) y la operación `validateColorRequest`, **sin migración** (R-16 a
+R-20). Análisis de impacto al final de este plan.
+
 ## Summary
 
 API REST para incorporar colores al catálogo mediante solicitudes: el Creador registra, edita
@@ -40,7 +48,8 @@ JaCoCo (≥ 80 % de líneas), Postman/Newman y `curl`
 **Constraints**: sin seguridad (identidad por cabeceras, R-04), sin bloqueo optimista ni
 `ClockPort`, sin observabilidad más allá de Actuator health, mensajes en español
 
-**Scale/Scope**: 1 feature, 3 historias (32 criterios de aceptación: 14 + 11 + 7; US2-CA11 pasó a la feature 002, D29), 12 operaciones REST,
+**Scale/Scope**: 1 feature, 3 historias (32 criterios de aceptación: 14 + 11 + 7; US2-CA11 pasó a la feature 002, D29), 12 operaciones REST
+(13 con el CR-001, que agrega 8 escenarios, US2-CA13 a CA20, y 3 roles),
 ~1000 colores
 
 ## Constitution Check
@@ -60,6 +69,19 @@ JaCoCo (≥ 80 % de líneas), Postman/Newman y `curl`
 
 **Resultado del gate**: PASS. Las excepciones a la simplicidad están en Complexity Tracking.
 
+**Re-evaluación CR-001 (2026-12-05)**, antes y después del diseño:
+
+| Principio | Resultado | Evidencia |
+|---|---|---|
+| I. Especificación como fuente de verdad | ✅ | Spec enmendada, clarificada y confirmada (`baa49fd`) antes del plan, en la rama propia del CR |
+| II. API-First | ✅ | El contrato cambia primero (`api/openapi.yaml` 1.1.0): operación nueva con `Idempotency-Key` y enums ampliados; compatible, se mantiene `/api/v1` (R-18) |
+| III. Test-First | ✅ | Una prueba por escenario nuevo (US2-CA13 a CA20) antes del código; las pruebas de los escenarios modificados cambian de forma intencional; el resto es regresión (R-20) |
+| IV. Hexagonal en un solo módulo | ✅ | Sin paquetes ni puertos nuevos: la regla queda en `ColorRequest` y `RequestStatus`, un caso de uso más en `application` y una operación más en el controlador |
+| V. Integridad del catálogo | ✅ | Transiciones y roles por estado validados en el dominio (RN-07, RN-13); la aprobación sigue comprobando la denominación única (D2) |
+| VI. Auditoría y trazabilidad | ✅ | La validación deja una entrada `VALIDATED` en el historial de solo inserción, con usuario, rol, fecha y estados |
+| VII. Simplicidad | ✅ | Sin migración ni columnas nuevas (R-17), sin códigos de error nuevos (R-19); observar y rechazar se reutilizan (R-16) |
+| VIII. SOLID | ✅ | SRP/ISP: un caso de uso nuevo de una operación; OCP: los estados y roles se agregan en los enums sin tocar los otros casos de uso |
+
 ### Trazabilidad operación → caso de uso → requisitos
 
 | Operación REST | Caso de uso (`application.usecase`) | Historia | FR | RN / D |
@@ -68,6 +90,7 @@ JaCoCo (≥ 80 % de líneas), Postman/Newman y `curl`
 | `PUT /color-requests/{id}` | `EditColorRequestUseCase` | US1, US2 | FR-003, FR-010 | RN-04, RN-06, D10, D12, D13 |
 | `POST …/verification` | `VerifyColorRequestUseCase` | US1 | FR-005, FR-006 | RN-01, RN-02, RN-03, D9 |
 | `POST …/deletion` | `DeleteColorRequestUseCase` | US1, US2 | FR-004 | RN-06, RN-10 |
+| `POST …/validation` (CR-001) | `ValidateColorRequestUseCase` | US2 | FR-019 | RN-13 |
 | `POST …/approval` | `ApproveColorRequestUseCase` | US2 | FR-007 | RN-04, RN-07, RN-09, D1, D2, D8 |
 | `POST …/return` | `ReturnColorRequestUseCase` | US2 | FR-008 | RN-07, RN-08 |
 | `POST …/rejection` | `RejectColorRequestUseCase` | US2 | FR-009 | RN-07, RN-08 |
@@ -152,3 +175,31 @@ exige el Principio II.
 |---|---|---|
 | Tabla contador `sequence_counter` con `SELECT … FOR UPDATE` para `COL-000001` y para el número de la solicitud | Correlativos sin huecos ni duplicados (RN-09, US2-CA10, D18) | `MAX(code)+1`: duplica en operaciones simultáneas; `AUTO_INCREMENT`: deja huecos cuando una transacción se revierte y no admite el formato de los datos iniciales |
 | Columna generada `active_name` con índice único | Garantiza RN-04 aunque dos aprobaciones sean simultáneas, sin bloqueo optimista (R-07) | Solo la comprobación del dominio: no protege la carrera entre dos aprobaciones |
+
+## Análisis de impacto del CR-001
+
+| Elemento | Antes | Después | Tipo de impacto |
+|---|---|---|---|
+| Flujo | VERIFICADO → decisión del Aprobador | VERIFICADO → VALIDADO (Evaluador) → decisión del Aprobador | Modificado |
+| RN-07, RN-08, FR-007 a FR-009, FR-015, SC-001 | Aprobador sobre VERIFICADO | Aprobador sobre VALIDADO; el Evaluador observa o rechaza VERIFICADO | Modificado |
+| RN-13, FR-019, SC-007, US2-CA13 a CA20 | — | Acciones del Evaluador | Nuevo |
+| US2-CA01 a CA05, CA08, CA09, CA12 | Dado VERIFICADO | Dado VALIDADO | Modificado |
+| US1, US3, RN-01 a RN-06, RN-09 a RN-12, semilla | — | Sin cambios | Regresión |
+
+- **Archivos que cambian**: `domain/model/Role`, `RequestStatus`, `HistoryAction` y
+  `ColorRequest`; un caso de uso y un servicio nuevos (`ValidateColorRequestUseCase`,
+  `ValidateColorRequestService`) con su bean en `UseCaseConfig`; `ColorRequestController`;
+  `api/openapi.yaml`; pruebas de dominio, de contrato y de integración de US2;
+  `AbstractIntegrationTest` (helper de validar); colección Postman; `docs/glossary.md`;
+  `CHANGELOG.md`; README.
+- **Archivos que NO deben cambiar**: `V1__create_schema.sql` y `V2__seed_reference_data.sql`;
+  los casos de uso de US1 y US3; los adaptadores de persistencia, salvo que una prueba demuestre
+  lo contrario; `ProblemDetailsHandler`.
+- **Migración de BD**: sin migración (R-17).
+- **Contrato**: 1.1.0, compatible, `/api/v1` (R-18).
+- **Datos existentes**: las solicitudes en `VERIFIED` siguen igual y esperan al Evaluador; las
+  que ya terminaron no cambian.
+- **Riesgos y reversión**: un cliente que aprobaba directamente una `VERIFIED` recibe 409 (es el
+  cambio que pide el CR). Para revertir, se vuelve al tag `v0.1.0`. Como no hay migración, la
+  base no necesita reversión; solo habría que resolver las solicitudes que hayan quedado en
+  `VALIDATED`.
