@@ -166,12 +166,17 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Generado: `plan.md` (Constitution Check 8/8 PASS, trazabilidad operación → FR/RN, Complexity
   Tracking), `research.md` (R-01 a R-15), `data-model.md`, `api/openapi.yaml` (12 operaciones),
   `contracts/README.md` y `quickstart.md` (guion de la demo).
-- Propuesto por la IA (pendiente de mi revisión): tabla contador para `COL-000001`, columna
+- Propuesto por la IA: tabla contador para `COL-000001`, columna
   generada con índice único para la denominación, rutas y códigos HTTP, zona horaria
   `America/Lima`, nombres de las acciones del historial.
 - Corregido por la constitución: el prompt ponía los puertos de salida en `application`; la
   constitución (Principio IV) los pone en `domain`, y prevalece.
-- Aceptado: … (pendiente de mi revisión)
+- Aceptado: revisé el plan y acepto todas las propuestas de la IA: tabla contador para
+  `COL-000001`, columna generada con índice único para la denominación, rutas y códigos HTTP
+  (400, 401, 403, 404, 409, 422), zona horaria `America/Lima` y nombres de las acciones del
+  historial. También acepto las correcciones posteriores: generación desde OpenAPI e
+  idempotencia en la constitución v1.1.0, diagrama de estados en inglés y `application` sin
+  Spring.
 
 ## 2026-12-05 · Corrección de clarify: editar en OBSERVADO
 
