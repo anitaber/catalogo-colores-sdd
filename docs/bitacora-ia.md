@@ -137,6 +137,20 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
   prompt se aplicaron las 11 sin preguntas.
 
+## 2026-12-05 · /speckit-tasks (feature 001)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/05-tasks.md` (estructura del
+  profesor; desviaciones marcadas: un solo módulo, sin seguridad, 80 % de cobertura, sin
+  ClockPort).
+- Generado: `tasks.md` con 80 tareas (Setup 9, Fundacional 19, US1 21, US2 14, US3 12, Pulido 5),
+  pruebas antes de la implementación en cada historia, Checkpoints, dependencias y matriz de
+  trazabilidad FR/RN/SC → tareas → pruebas. Los 32 criterios de aceptación de la 001 tienen prueba
+  (US2-CA11 pasó a la 002).
+- Propuesto por la IA: el detalle de cada tarea. La IA proponía empezar por la prueba de dominio;
+  corregido por mí: el orden es el del profesor (contrato → dominio → caso de uso → integración →
+  implementación), con una prueba de contrato por historia.
+- Aceptado: … (pendiente de mi revisión)
+
 ## 2026-12-05 · Evaluación 1 del checklist y decisiones D24–D30
 
 - La IA hizo una pre-evaluación de los 40 ítems (30/40 pasan) que yo revisé; marcar las casillas

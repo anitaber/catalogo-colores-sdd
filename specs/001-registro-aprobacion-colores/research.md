@@ -203,6 +203,9 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
   - **Dominio** (JUnit 5 + AssertJ, sin Spring ni mocks): una regla de valor por grupo de color
     con valores frontera (CMYK 100/101, comentario 1000/1001), color padre, vigencia, transiciones
     válidas e inválidas, permisos.
+  - **Contrato** (primero en cada historia, como el profesor): `@WebMvcTest` de cada controlador
+    con los casos de uso simulados; comprueba rutas, cabeceras, cuerpos y errores de
+    `api/openapi.yaml`.
   - **Casos de uso**: dobles en memoria de los puertos de salida (o Mockito).
   - **Integración**: `@SpringBootTest` + MockMvc + Testcontainers `mysql:8.4` (**H2 prohibido**),
     al menos una prueba por criterio de aceptación (US1-CA01…US3-CA07).

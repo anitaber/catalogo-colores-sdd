@@ -125,6 +125,7 @@ src/main/resources/
 └── db/migration/     # V1__create_schema.sql, V2__seed_reference_data.sql
 
 src/test/java/pe/sdd/colorcatalog/
+├── contract/         # @WebMvcTest por controlador contra api/openapi.yaml
 ├── domain/           # Unitarias por regla (RN-01…RN-12) y transición
 ├── application/      # Casos de uso con dobles de los puertos
 ├── integration/      # MockMvc + Testcontainers mysql:8.4, una por criterio (USx-CAyy)
