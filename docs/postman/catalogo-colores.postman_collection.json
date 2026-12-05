@@ -1,0 +1,842 @@
+{
+  "info": {
+    "_postman_id": "c0903dc5-c1b4-554b-991a-2b674ac5e25a",
+    "name": "Catálogo de Colores del Bien — demo (feature 001)",
+    "description": "Recorrido de la demo y casos límite de specs/001-registro-aprobacion-colores/quickstart.md, derivados de api/openapi.yaml. Ejecutar en orden con Newman: newman run docs/postman/catalogo-colores.postman_collection.json (el entorno docs/postman/catalogo-colores.postman_environment.json es opcional: la colección ya trae baseUrl=http://localhost:8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Recorrido de la demo",
+      "item": [
+        {
+          "name": "1. Datos iniciales (FR-017)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colors?group=BASIC&size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colors"
+              ],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "BASIC"
+                },
+                {
+                  "key": "size",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 y los 12 colores BASICO iniciales (BAS-001 a BAS-012), Activos', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const seed = pm.response.json().content.filter(c => c.code.startsWith('BAS-'));",
+                  "  pm.expect(seed.map(c => c.code)).to.eql(Array.from({ length: 12 }, (_, i) => 'BAS-' + String(i + 1).padStart(3, '0')));",
+                  "  seed.forEach(c => pm.expect(c.status).to.eql('ACTIVE'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Registrar Turquesa (US1-CA01)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{registerKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"{{turquesa}}\",\"group\":\"BASIC\",\"value\":\"#40E0D0\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Denominación única por corrida: así la colección se puede repetir sin reiniciar la base.",
+                  "const letters = 'abcdefghij';",
+                  "const suffix = Array.from({ length: 6 }, () => letters[Math.floor(Math.random() * 10)]).join('');",
+                  "pm.collectionVariables.set('turquesa', 'Turquesa ' + suffix);",
+                  "pm.collectionVariables.set('registerKey', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 y DRAFTED', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().status).to.eql('DRAFTED');",
+                  "});",
+                  "pm.collectionVariables.set('requestId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Verificar (US1-CA02)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{requestId}}/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{requestId}}",
+                "verification"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 y VERIFIED', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().request.status).to.eql('VERIFIED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Aprobar (US2-CA01)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "luis"
+              },
+              {
+                "key": "X-Rol",
+                "value": "APPROVER"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{requestId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{requestId}}",
+                "approval"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, APPROVED y color Activo con código COL- y vigencia desde hoy', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.request.status).to.eql('APPROVED');",
+                  "  pm.expect(body.color.code).to.match(/^COL-\\d{6}$/);",
+                  "  pm.expect(body.color.status).to.eql('ACTIVE');",
+                  "  const d = new Date(), pad = n => String(n).padStart(2, '0');",
+                  "  pm.expect(body.color.validFrom).to.eql(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);",
+                  "  pm.expect(body.color.validTo).to.be.oneOf([null, undefined]);",
+                  "  pm.collectionVariables.set('colorCode', body.color.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Consultar el catálogo (US3-CA03)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colors?text=turquesa&size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colors"
+              ],
+              "query": [
+                {
+                  "key": "text",
+                  "value": "turquesa"
+                },
+                {
+                  "key": "size",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('aparece el color aprobado', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const codes = pm.response.json().content.map(c => c.code);",
+                  "  pm.expect(codes).to.include(pm.collectionVariables.get('colorCode'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Historial (US3-CA07)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{requestId}}/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{requestId}}",
+                "history"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('3 entradas en orden: REGISTERED, VERIFIED, APPROVED', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().map(e => e.action)).to.eql(['REGISTERED', 'VERIFIED', 'APPROVED']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Casos límite",
+      "item": [
+        {
+          "name": "Denominación repetida (US1-CA09)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"rojo\",\"group\":\"BASIC\",\"value\":\"#FF0001\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422 NAME_ALREADY_EXISTS (RN-04)', () => {",
+                  "  pm.response.to.have.status(422);",
+                  "  pm.expect(pm.response.json().code).to.eql('NAME_ALREADY_EXISTS');",
+                  "  pm.expect(pm.response.json().rule).to.eql('RN-04');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CMYK fuera de rango: registrar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Rojo imposible {{$randomInt}}\",\"group\":\"CMYK\",\"value\":\"0,101,0,0\",\"parentCode\":\"BAS-003\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('cmykId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CMYK fuera de rango: verificar (US1-CA04)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{cmykId}}/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{cmykId}}",
+                "verification"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422 INVALID_VALUE_FORMAT (RN-01)', () => {",
+                  "  pm.response.to.have.status(422);",
+                  "  pm.expect(pm.response.json().code).to.eql('INVALID_VALUE_FORMAT');",
+                  "  pm.expect(pm.response.json().rule).to.eql('RN-01');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CMYK fuera de rango: sigue DRAFTED",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{cmykId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{cmykId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('sigue DRAFTED', () => pm.expect(pm.response.json().status).to.eql('DRAFTED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Observar sin comentario: preparar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Coral {{$randomInt}}\",\"group\":\"BASIC\",\"value\":\"#FF7F50\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('returnId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Observar sin comentario: verificar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{returnId}}/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{returnId}}",
+                "verification"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Observar sin comentario (US2-CA03)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "luis"
+              },
+              {
+                "key": "X-Rol",
+                "value": "APPROVER"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{returnId}}/return",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{returnId}}",
+                "return"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"comment\":\"\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422 COMMENT_REQUIRED (RN-08)', () => {",
+                  "  pm.response.to.have.status(422);",
+                  "  pm.expect(pm.response.json().code).to.eql('COMMENT_REQUIRED');",
+                  "  pm.expect(pm.response.json().rule).to.eql('RN-08');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rol equivocado (US2-CA09)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests/{{returnId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests",
+                "{{returnId}}",
+                "approval"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 ROLE_NOT_ALLOWED (RN-07)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().code).to.eql('ROLE_NOT_ALLOWED');",
+                  "  pm.expect(pm.response.json().rule).to.eql('RN-07');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reintento idempotente (R-05)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario",
+                "value": "ana"
+              },
+              {
+                "key": "X-Rol",
+                "value": "CREATOR"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{registerKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/color-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "color-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"{{turquesa}}\",\"group\":\"BASIC\",\"value\":\"#40E0D0\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('misma respuesta 201, sin una segunda solicitud', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('requestId')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sin identidad (R-04)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/colors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "colors"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 IDENTITY_MISSING', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json().code).to.eql('IDENTITY_MISSING');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "colorCode",
+      "value": ""
+    },
+    {
+      "key": "turquesa",
+      "value": ""
+    },
+    {
+      "key": "registerKey",
+      "value": ""
+    },
+    {
+      "key": "cmykId",
+      "value": ""
+    },
+    {
+      "key": "returnId",
+      "value": ""
+    }
+  ]
+}

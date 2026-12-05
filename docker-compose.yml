@@ -1,0 +1,35 @@
+# Entorno local: MySQL 8.4 + aplicación (constitución, Stack; research R-14).
+# `docker compose up` funciona sin pasos manuales: las variables tienen valores de desarrollo
+# por defecto. Para cambiarlos, copiar .env.example a .env (opcional, no versionado).
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-catalogo_colores}
+      MYSQL_USER: ${DB_USER:-catalogo}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-catalogo}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root-dev}
+    # Sin puerto publicado: la aplicación usa la red interna y no choca con un MySQL local.
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - catalogo-db:/var/lib/mysql
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DB_NAME:-catalogo_colores}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-catalogo}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-catalogo}
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-America/Lima}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  catalogo-db:

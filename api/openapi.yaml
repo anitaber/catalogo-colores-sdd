@@ -1,0 +1,528 @@
+openapi: 3.1.0
+info:
+  title: Catálogo de Colores del Bien – API
+  version: 1.0.0
+  description: |
+    Feature 001: registro y aprobación de colores del bien (US1, US2, US3).
+    Fuente: specs/001-registro-aprobacion-colores/spec.md (FR, RN, D1–D31) y research.md.
+    Identidad: cabeceras X-Usuario y X-Rol (R-04). Idempotencia: Idempotency-Key en los POST
+    que crean o cambian de estado una solicitud (R-05). Errores en RFC 9457 (R-11).
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: ColorRequests
+    description: Solicitudes de color (US1, US2, US3)
+  - name: Colors
+    description: Catálogo de colores (US3)
+
+paths:
+  /api/v1/color-requests:
+    post:
+      tags: [ColorRequests]
+      operationId: registerColorRequest
+      summary: Registrar una solicitud de creación de color (FR-001, FR-002)
+      parameters:
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ColorProposal' }
+      responses:
+        '201':
+          description: Solicitud registrada en DRAFTED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+    get:
+      tags: [ColorRequests]
+      operationId: searchColorRequests
+      summary: Consultar solicitudes por estado (FR-015, D6)
+      parameters:
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/RequestStatus' }
+        - name: creator
+          in: query
+          description: Filtra por el creador de la solicitud
+          schema: { type: string, maxLength: 100 }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de solicitudes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorRequestPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/color-requests/{id}:
+    parameters:
+      - $ref: '#/components/parameters/RequestId'
+    get:
+      tags: [ColorRequests]
+      operationId: getColorRequest
+      summary: Consultar una solicitud
+      parameters:
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+      responses:
+        '200':
+          description: Solicitud
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [ColorRequests]
+      operationId: editColorRequest
+      summary: Editar una solicitud DRAFTED o RETURNED; editar una RETURNED es corregirla (FR-003, FR-010, D12)
+      parameters:
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ColorProposal' }
+      responses:
+        '200':
+          description: Solicitud editada (queda en DRAFTED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  /api/v1/color-requests/{id}/verification:
+    post:
+      tags: [ColorRequests]
+      operationId: verifyColorRequest
+      summary: Verificar una solicitud DRAFTED (FR-005, FR-006)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Solicitud en VERIFIED, con advertencias si corresponde (FR-006)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VerificationResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  /api/v1/color-requests/{id}/deletion:
+    post:
+      tags: [ColorRequests]
+      operationId: deleteColorRequest
+      summary: Eliminar (lógico) una solicitud DRAFTED o RETURNED (FR-004)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Solicitud en DELETED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/color-requests/{id}/approval:
+    post:
+      tags: [ColorRequests]
+      operationId: approveColorRequest
+      summary: Aprobar una solicitud VERIFIED, sin comentario (FR-007, RN-09, D1, D2)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Solicitud APPROVED y color creado en el catálogo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApprovalResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  /api/v1/color-requests/{id}/return:
+    post:
+      tags: [ColorRequests]
+      operationId: returnColorRequest
+      summary: Observar una solicitud VERIFIED con comentario obligatorio (FR-008, RN-08)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionComment' }
+      responses:
+        '200':
+          description: Solicitud en RETURNED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  /api/v1/color-requests/{id}/rejection:
+    post:
+      tags: [ColorRequests]
+      operationId: rejectColorRequest
+      summary: Rechazar una solicitud VERIFIED con comentario obligatorio (FR-009, RN-08)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionComment' }
+      responses:
+        '200':
+          description: Solicitud en REJECTED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  /api/v1/color-requests/{id}/history:
+    get:
+      tags: [ColorRequests]
+      operationId: getColorRequestHistory
+      summary: Historial cronológico de una solicitud (FR-012, FR-016, D13)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+      responses:
+        '200':
+          description: Entradas en orden cronológico
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/HistoryEntry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/colors:
+    get:
+      tags: [Colors]
+      operationId: searchColors
+      summary: Consultar el catálogo con filtros (FR-013)
+      parameters:
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+        - name: group
+          in: query
+          schema: { $ref: '#/components/schemas/ColorGroup' }
+        - name: parentCode
+          in: query
+          schema: { type: string, maxLength: 20 }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/RecordStatus' }
+        - name: text
+          in: query
+          description: Busca en código o denominación, sin distinguir mayúsculas
+          schema: { type: string, maxLength: 150 }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de colores
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/colors/{code}:
+    get:
+      tags: [Colors]
+      operationId: getColorDetail
+      summary: Detalle de un color con sus colores hijos (FR-014)
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string, maxLength: 20 }
+        - $ref: '#/components/parameters/XUsuario'
+        - $ref: '#/components/parameters/XRol'
+      responses:
+        '200':
+          description: Detalle del color
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ColorDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  parameters:
+    XUsuario:
+      name: X-Usuario
+      in: header
+      required: true
+      description: Usuario ya autenticado por un sistema externo (R-04)
+      schema: { type: string, minLength: 1, maxLength: 100 }
+    XRol:
+      name: X-Rol
+      in: header
+      required: true
+      description: Rol del usuario (R-04)
+      schema: { $ref: '#/components/schemas/Role' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Clave única por intento de operación (R-05)
+      schema: { type: string, minLength: 1, maxLength: 100 }
+    RequestId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    BadRequest:
+      description: Petición mal formada o sin Idempotency-Key
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Faltan X-Usuario o X-Rol (IDENTITY_MISSING)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Rol o pertenencia no permitidos (RN-06, RN-07)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Solicitud o color inexistente
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Transición no permitida o estado final (RN-10, RN-11)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    BusinessRule:
+      description: Regla de negocio incumplida (RN-01 a RN-04, RN-08) o IDEMPOTENCY_KEY_REUSED
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    Role:
+      type: string
+      enum: [CREATOR, APPROVER]
+    RequestStatus:
+      type: string
+      enum: [DRAFTED, VERIFIED, RETURNED, APPROVED, REJECTED, DELETED]
+    RecordStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE]
+    ColorGroup:
+      type: string
+      enum: [BASIC, HEXADECIMAL, RAL, PANTONE, VITA, CMYK, COLOR_INDEX, EXCEPTION]
+    HistoryAction:
+      type: string
+      enum: [REGISTERED, EDITED, VERIFIED, DELETED, APPROVED, RETURNED, REJECTED]
+
+    ColorProposal:
+      type: object
+      description: Color propuesto; el formato del valor y el padre se validan al verificar (RN-01 a RN-03)
+      required: [name, group]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 150, example: Turquesa }
+        group: { $ref: '#/components/schemas/ColorGroup' }
+        value: { type: string, maxLength: 80, example: '#40E0D0' }
+        parentCode: { type: string, maxLength: 20, example: BAS-004 }
+
+    ColorRequest:
+      type: object
+      required: [id, actionType, status, creatorId, proposal, createdAt]
+      properties:
+        id: { type: integer, format: int64, description: Número de la solicitud }
+        actionType: { type: string, enum: [CREATION] }
+        status: { $ref: '#/components/schemas/RequestStatus' }
+        creatorId: { type: string }
+        proposal: { $ref: '#/components/schemas/ColorProposal' }
+        createdAt: { type: string, format: date-time }
+        verifiedAt: { type: string, format: date-time }
+        decidedAt: { type: string, format: date-time }
+        approverId: { type: string }
+        colorCode: { type: string, description: Código del color creado al aprobar, example: COL-000001 }
+
+    Warning:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: PARENT_RECOMMENDED }
+        message: { type: string, example: Se recomienda asociar el color a un color BASICO. }
+
+    VerificationResult:
+      type: object
+      required: [request, warnings]
+      properties:
+        request: { $ref: '#/components/schemas/ColorRequest' }
+        warnings:
+          type: array
+          items: { $ref: '#/components/schemas/Warning' }
+
+    ApprovalResult:
+      type: object
+      required: [request, color]
+      properties:
+        request: { $ref: '#/components/schemas/ColorRequest' }
+        color: { $ref: '#/components/schemas/Color' }
+
+    DecisionComment:
+      type: object
+      required: [comment]
+      properties:
+        comment: { type: string, description: 'De 1 a 1000 caracteres, contando todo lo escrito (RN-08, D26). Lo valida el dominio: más largo → 422 COMMENT_TOO_LONG.' }
+
+    HistoryEntry:
+      type: object
+      required: [action, userId, role, occurredAt, toStatus]
+      properties:
+        action: { $ref: '#/components/schemas/HistoryAction' }
+        userId: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        occurredAt: { type: string, format: date-time }
+        fromStatus: { $ref: '#/components/schemas/RequestStatus' }
+        toStatus: { $ref: '#/components/schemas/RequestStatus' }
+        comment: { type: string }
+
+    Color:
+      type: object
+      required: [code, name, group, status, protectedRecord]
+      properties:
+        code: { type: string, example: COL-000001 }
+        name: { type: string }
+        group: { $ref: '#/components/schemas/ColorGroup' }
+        value: { type: string }
+        parentCode: { type: string }
+        validFrom: { type: string, format: date, description: Vacía en los datos iniciales (D23) }
+        validTo: { type: string, format: date }
+        status: { $ref: '#/components/schemas/RecordStatus' }
+        protectedRecord: { type: boolean }
+        originRequestId: { type: integer, format: int64, description: Vacío en los datos iniciales (D8) }
+
+    ColorDetail:
+      allOf:
+        - $ref: '#/components/schemas/Color'
+        - type: object
+          required: [children]
+          properties:
+            children:
+              type: array
+              items: { $ref: '#/components/schemas/Color' }
+
+    ColorPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/Color' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+        message: { type: string, description: «No hay coincidencias con la búsqueda.» cuando content está vacío (D30) }
+
+    ColorRequestPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/ColorRequest' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+        message: { type: string, description: «No hay coincidencias con la búsqueda.» cuando content está vacío (D30) }
+
+    Violation:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: INVALID_VALUE_FORMAT }
+        rule: { type: string, example: RN-01 }
+        field: { type: string, example: value }
+        message: { type: string }
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details, con mensajes en español
+      required: [title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string, description: Código de negocio estable, example: NAME_ALREADY_EXISTS }
+        rule: { type: string, description: Regla de negocio de origen, example: RN-04 }
+        violations:
+          type: array
+          items: { $ref: '#/components/schemas/Violation' }

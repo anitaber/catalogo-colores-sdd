@@ -8,6 +8,17 @@
 ## Nombre corto de la feature
 registro-aprobacion-colores
 
+## Problema
+Hoy los colores de los bienes no tienen un catálogo controlado ni estándares técnicos:
+1. **Catálogo limitado** a nombres o colores básicos: no se distingue un «rojo» genérico de un
+   rojo RAL 3020 o un Pantone 286 C, aunque cada tipo de bien usa su propio estándar (tintas y
+   tóneres CMYK, material dental VITA, pigmentos con índice de color).
+2. **Valores que no respetan su estándar**, por ejemplo un CMYK registrado como `0,120,0,0`.
+3. **Colores sin una jerarquía clara**: colores específicos que no se agrupan bajo un color
+   básico.
+4. **Altas y cambios sin revisión ni rastro**: colores que entran o cambian sin aprobación y sin
+   saber quién ni cuándo.
+
 ## Necesidad de negocio
 Una entidad pública necesita un **catálogo maestro de colores** para describir los bienes que
 adquiere (cartuchos de tinta, mobiliario, uniformes, material dental, etc.). Ningún color entra
@@ -36,8 +47,11 @@ otros estándares). Usar ese término en la spec.
 | EXCEPCION (Excepción) | Opcional | Transparente, Bicolor, Tricolor o Multicolor | No permitido |
 
 Solo los colores BASICO pueden ser padres. Un color no puede ser padre de sí mismo ni formar
-relaciones circulares en la jerarquía. Los grupos de color y un conjunto inicial de colores
-BASICO vienen cargados desde el inicio.
+relaciones circulares en la jerarquía.
+
+Semilla inicial (datos cargados desde el inicio, todos Activos): los 8 grupos de color; 12
+colores BASICO (Negro, Blanco, Rojo, Verde, Azul, Amarillo, Naranja, Morado, Marrón, Gris,
+Rosa y Cian); y 4 excepciones protegidas (Transparente, Bicolor, Tricolor y Multicolor).
 
 ### Flujo de la solicitud
 
@@ -114,6 +128,9 @@ registrar, verificar y aprobar.
 ## Indicaciones para la spec
 - Historias de usuario priorizadas, cada una con prueba independiente y escenarios
   Dado / Cuando / Entonces (caso principal, alternativo y límite).
+- Cada historia con su **DoR** (lista para empezar) y su **DoD** (terminada).
+- Criterios de aceptación codificados por historia (US1-CA01, US1-CA02…) para trazarlos a
+  tareas y pruebas.
 - Requisitos FR-xxx, reglas de negocio RN-xx y criterios de éxito SC-xxx medibles y sin
   tecnología.
 - Diagrama Mermaid `stateDiagram-v2` con los estados de la solicitud.

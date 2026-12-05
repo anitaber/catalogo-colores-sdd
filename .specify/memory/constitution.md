@@ -1,3 +1,22 @@
+<!--
+Sync Impact Report
+- Version: 1.0.1 → 1.1.0 (MINOR: ampliación material de una regla, sin principios nuevos)
+- Principio modificado: II. API-First — se agregan dos reglas obligatorias: las interfaces y DTOs
+  del adaptador REST se generan desde el contrato con `org.openapi.generator` (código generado
+  en `build/generated`, no versionado ni editado a mano), y las operaciones que crean o cambian
+  de estado una solicitud aceptan `Idempotency-Key` sin efectos duplicados.
+- Ajustes derivados: Stack tecnológico (generador de OpenAPI); forma de verificación del
+  Principio II (prueba de idempotencia).
+- Motivo: decisiones P2 y P4 del plan de la feature 001, tomadas por la dueña del producto para
+  seguir el proyecto modelo del curso; pasan de decisión del plan a regla del proyecto.
+- Plantillas: plan-template ✅ sin cambios · spec-template ✅ sin cambios · tasks-template ✅ sin
+  cambios.
+- Artefactos afectados (✅ actualizados): specs/001-registro-aprobacion-colores/spec.md (caso
+  límite de acciones repetidas), plan.md (Constitution Check del Principio II; ambos puntos salen
+  de Complexity Tracking), research.md (R-03, R-05).
+- Enmienda anterior: 1.0.0 → 1.0.1 (PATCH), excepción de los datos iniciales en el Principio V.
+-->
+
 # Constitución del Catálogo de Colores del Bien
 
 Esta constitución es la fuente de verdad no negociable para todas las fases de Spec Kit
@@ -14,7 +33,8 @@ Una entidad pública mantiene un **catálogo maestro de colores** para describir
 adquiere (cartuchos de tinta, mobiliario, uniformes, material dental, etc.). Cada color tiene
 código, denominación, **grupo de color**, valor según el grupo, color padre opcional y
 vigencia. Ningún color entra al catálogo directamente: se incorpora mediante una **solicitud**
-que pasa por un flujo de verificación y aprobación.
+que pasa por un flujo de verificación y aprobación, salvo los datos iniciales que defina la
+especificación.
 
 Las solicitudes tienen un **tipo de acción**: **creación** (incorporar un color nuevo al
 catálogo) o **modificación** (cambiar los datos de un color existente o inactivarlo). Ambas
@@ -116,12 +136,20 @@ leyendo los artefactos.
   cualquier endpoint, versionado por URL (`/api/v1/...`).
 - Los errores MUST devolverse en formato Problem Details (RFC 9457) con un código de error de
   negocio y un mensaje en español.
+- Las interfaces y DTOs del adaptador REST MUST generarse desde el contrato con el plugin
+  Gradle `org.openapi.generator`, como tarea de la que depende `compileJava`. El código generado
+  MUST ubicarse en `build/generated` y MUST NOT editarse a mano ni versionarse.
+- Las operaciones que crean o cambian de estado una solicitud MUST aceptar la cabecera
+  `Idempotency-Key`; repetir una petición con la misma clave MUST devolver el mismo resultado
+  sin efectos duplicados.
 
 **Justificación**: Definir el contrato primero evita retrabajo y permite derivar de él las
 pruebas funcionales con Postman.
 
 **Forma de verificación**: La colección Postman (`docs/postman/`) se deriva del contrato y pasa
-contra la aplicación levantada.
+contra la aplicación levantada; el build falla si un controlador no cumple la interfaz
+generada; una prueba de integración repite cada operación con la misma `Idempotency-Key` y
+comprueba que no hay efectos duplicados.
 
 ### III. Test-First (NO NEGOCIABLE)
 
@@ -189,7 +217,9 @@ dominio y no pueden eludirse desde ninguna capa.
   feature, con sus criterios de aceptación, y MUST implementarse como invariantes del dominio.
 - Toda transición de estado MUST validarse en el agregado de la solicitud; una transición no
   definida en la especificación MUST rechazarse con un error de negocio.
-- Un color MUST NOT entrar al catálogo, ni cambiar, sin una solicitud aprobada.
+- Un color MUST NOT entrar al catálogo, ni cambiar, sin una solicitud aprobada. Única
+  excepción: los datos iniciales (semilla) que la especificación de una feature defina de forma
+  explícita, que se cargan una sola vez al iniciar el catálogo y no tienen solicitud de origen.
 - Toda decisión que devuelve o rechaza una solicitud MUST quedar justificada con un
   comentario.
 - La identificación de un registro del catálogo (su código) MUST NOT modificarse una vez
@@ -275,6 +305,7 @@ Sustituir cualquier elemento requiere una enmienda.
 
 - **Lenguaje**: Java 25.
 - **Framework**: Spring Boot 4.x (Web MVC, Data JPA, Bean Validation, Actuator).
+- **Contrato**: OpenAPI 3.1 con el plugin Gradle `org.openapi.generator`.
 - **Base de datos**: MySQL 8 con migraciones Flyway (base liviana recomendada en el curso).
 - **Build**: un solo proyecto Gradle (Kotlin DSL) con Gradle Wrapper (`./gradlew`).
 - **Contenedores**: `docker-compose.yml` (aplicación + MySQL 8); la aplicación MUST levantar
@@ -311,4 +342,11 @@ Sustituir cualquier elemento requiere una enmienda.
 - Cada `plan.md` MUST incluir un Constitution Check que recorra los principios I a VIII; las
   excepciones MUST registrarse en Complexity Tracking.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
+### Historial de enmiendas
+
+| Versión | Fecha | Cambio | Justificación | Impacto |
+|---|---|---|---|---|
+| 1.1.0 (MINOR) | 2026-12-05 | Principio II: interfaces generadas desde OpenAPI e idempotencia con `Idempotency-Key`; Stack | Decisiones P2 y P4 de la dueña del producto para seguir el proyecto modelo del curso; obligatorias también para futuras features y Change Requests | Spec 001 (caso límite de acciones repetidas), plan 001 (Constitution Check, Complexity Tracking), research R-03 y R-05 |
+| 1.0.1 (PATCH) | 2026-12-05 | Principio V y Contexto: excepción explícita para los datos iniciales (semilla) | La spec 001 (FR-017, D8) define 16 colores iniciales sin solicitud de origen, como en el sistema real; sin la aclaración, el principio V los prohibía | Aclaración: no cambia ningún principio. Afecta solo a la spec 001 (FR-017, SC-005) |
+
+**Version**: 1.1.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-05

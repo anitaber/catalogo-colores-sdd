@@ -79,7 +79,7 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   solicitud de modificación puede inactivar un color actualizando su vigencia), no «dar de
   baja».
 - Corregido (por mí): el Creador no deja comentario al corregir una solicitud observada; solo el
-  Aprobador comenta, al observar y al rechazar. (El código de siaf-rp exige un comentario de
+  Aprobador comenta, al observar y al rechazar. (El sistema real exige un comentario de
   subsanación; en mi proyecto se define sin comentario.)
 - Corregido: el glosario tenía dos nombres para el mismo concepto (Color y ColorRecord); quedó
   uno solo, y se agregaron vigencia, estado del registro y comentario.
@@ -99,6 +99,195 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   constitución. Hay que contrastar cada propuesta con el sistema real y con lo que pide el
   profesor, y separar principios (constitución) de reglas (spec).
 
+## 2026-12-03 · /speckit-specify (feature 001)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/01-specify.md` (formato del
+  profesor, contenido del catálogo de colores). Se agregó el problema y, por indicación del
+  profesor en clase, DoR/DoD por historia y criterios de aceptación codificados.
+- Generado: `specs/001-registro-aprobacion-colores/spec.md` (3 historias, 18 FR, 12 RN, 6 SC,
+  13 casos límite) y `checklists/requirements.md` (todo en verde salvo 3 preguntas abiertas).
+- Prioridades propuestas por la IA: US1 y US2 en P1 (juntas forman el MVP, como en el proyecto
+  del profesor) y US3 en P2.
+- Aceptado: la spec completa (aprobada por mí el 2026-12-05), con la semilla como requisito
+  (FR-017) y sus datos en una tabla de referencia, y las prioridades propuestas.
+- Corregido: lo que se detalla abajo, tras la revisión del segundo revisor:
+  - 2026-12-05, tras la revisión de una segunda sesión de IA como segundo revisor (aprobado por
+    mí): la semilla pasa de una lista dentro de FR-017 a la sección «Datos iniciales (semilla)»
+    con tabla; los ejemplos de US1-CA01 y US2-CA01 usan «Turquesa» `#40E0D0` porque «Rojo» ya
+    está en la semilla; RN-12 queda marcada para clarify (ligada a D7). El revisor también
+    detectó vacíos de negocio (semilla frente a SC-005, vigente frente a Activo, unicidad al
+    editar e historial de la edición) que paso a clarify como D8–D11.
+- Preguntas abiertas para clarify: padre no vigente al aprobar, denominaciones iguales
+  verificadas a la vez y valor repetido.
+
+## 2026-12-05 · /speckit-clarify (feature 001)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md` (D1–D11).
+- Propuesto por la IA: D1 B, D2 A, D7 A y D10 A como «sugerencias»; D8–D11 surgieron de la
+  revisión del segundo revisor (semilla frente a SC-005, vigente frente a Activo, unicidad al
+  editar, historial de la edición).
+- Corregido: primero elegí D1 B, D2 A y D3 A; luego pedí revisar la documentación y el código del
+  sistema real y quedaron D1 A, D2 B y D3 B. Todas las decisiones salen del sistema real, con su
+  fuente anotada en el prompt.
+- Resultado: sección Clarifications con 11 decisiones; cero `[NEEDS CLARIFICATION]`; criterios
+  nuevos US1-CA13 (registrar EXCEPCION) y US2-CA11 (padre Inactivo al aprobar); códigos de los
+  datos iniciales `BAS-…`/`EXC-…` y correlativo `COL-000001`; checklist de requisitos 16/16.
+- Aprendí: las sugerencias de la IA no reemplazan al negocio real; contrastar con la
+  documentación y el código del sistema fuente evitó inventar reglas más estrictas que las reales.
+  Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
+  prompt se aplicaron las 11 sin preguntas.
+
+## 2026-12-05 · /speckit-analyze (feature 001)
+
+- Ejecutado sin prompt, como el profesor; informe guardado en `docs/analyze-report.md`.
+- Resultado: 1 CRITICAL (el quickstart pedía copiar `.env` antes de `docker compose up`, contra
+  la constitución), 4 MEDIUM y 4 LOW; cobertura del 100 %.
+- Mi decisión: el número de la solicitud es correlativo **sin huecos** (precisa D18); se genera
+  con la tabla contador, no con `AUTO_INCREMENT`.
+- Aceptado: corregir todos los hallazgos (compose con valores por defecto, `parentColor` del
+  glosario, contador del número de solicitud, pruebas de filtro por estado, valor vacío, padre
+  inexistente y valor repetido, D16 en el data-model).
+
+## 2026-12-05 · /speckit-tasks (feature 001)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/05-tasks.md` (estructura del
+  profesor; desviaciones marcadas: un solo módulo, sin seguridad, 80 % de cobertura, sin
+  ClockPort).
+- Generado: `tasks.md` con 80 tareas (Setup 9, Fundacional 19, US1 21, US2 14, US3 12, Pulido 5),
+  pruebas antes de la implementación en cada historia, Checkpoints, dependencias y matriz de
+  trazabilidad FR/RN/SC → tareas → pruebas. Los 32 criterios de aceptación de la 001 tienen prueba
+  (US2-CA11 pasó a la 002).
+- Propuesto por la IA: el detalle de cada tarea. La IA proponía empezar por la prueba de dominio;
+  corregido por mí: el orden es el del profesor (contrato → dominio → caso de uso → integración →
+  implementación), con una prueba de contrato por historia.
+- Aceptado: las 80 tareas, sus fases, Checkpoints, el plan B de la US3 y la matriz de
+  trazabilidad.
+
+## 2026-12-05 · Evaluación 1 del checklist y decisiones D24–D30
+
+- La IA hizo una pre-evaluación de los 40 ítems (30/40 pasan) que yo revisé; marcar las casillas
+  me corresponde a mí.
+- Correcciones: redacción de D2 y D4 en `02-clarify.md` («Activos» en lugar de «vigentes»);
+  nuevo escenario US1-CA14.
+- Mis decisiones: D24 denominación y grupo obligatorios desde el registro, y al verificar se
+  vuelve a comprobar la denominación única; D25 al registrar el estado anterior queda vacío; D26
+  los espacios del comentario cuentan; D27 INDICE_COLOR texto no vacío de hasta 80 y PANTONE con
+  espacio antes de las letras; D28 la búsqueda ignora tildes; D29 en la 001 solo se prueba con
+  colores Activos y US2-CA11 pasa a la 002; D30 mensaje «no hay coincidencias con la búsqueda»; D31 se quitan los 3 minutos de SC-001, que eran un
+  error (la IA los había puesto en el borrador de la spec).
+- Donde mi respuesta dejaba dudas, la IA me preguntó con opciones; no lo decidió.
+
+## 2026-12-05 · /speckit-checklist y decisiones D17–D23
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/04-checklist.md`. Generado
+  `checklists/catalogo.md` con 40 preguntas sin marcar (las 6 dimensiones del profesor).
+- La IA señaló los huecos; las decisiones son mías: D17 un usuario con los dos roles puede aprobar
+  su propia solicitud; D18 número de solicitud único y correlativo; D19 catálogo por fecha de
+  aprobación descendente (datos iniciales al final) y solicitudes por fecha de registro
+  descendente; D20 el detalle lista hijos Activos e Inactivos; D21 la denominación se guarda como
+  la escribe el Creador (la normalización solo compara); D22 valores en mayúsculas, convertidos
+  por el sistema, «RAL» con espacio y CMYK sin espacios; D23 los datos iniciales sin fecha de
+  vigencia desde.
+- La IA me preguntó lo que mi respuesta dejaba abierto (cómo aplicar «mayúsculas», el orden de
+  las solicitudes y la fecha de los datos iniciales); no lo decidió.
+- Ajustes en el plan: columna `name_key` normalizada además de la denominación original (D21),
+  patrones en mayúsculas (D22), `validFrom` vacía en la semilla (D23), orden en R-12.
+
+## 2026-12-05 · Decisiones D14–D16 (antes del checklist)
+
+- Detectado por la IA (las dos sesiones) al preparar el prompt del checklist: la spec no definía
+  cómo se compara la denominación única, su largo máximo ni si la vigencia hasta igual a hoy
+  cuenta como vigente. La IA preguntó; no lo decidió.
+- Mis decisiones: D14 se compara normalizada (sin mayúsculas, tildes ni espacios sobrantes); D15
+  máximo 150 caracteres; D16 la vigencia hasta igual a hoy sigue vigente.
+- Cambios: spec (Clarifications, FR-001, RN-04, casos límite, entidad Color), `02-clarify.md`
+  (filas D14–D16) y plan (`data-model.md` y `research.md` R-07: collation sin tildes en lugar de
+  la que la IA había supuesto, que sí las distinguía).
+- Corregido también: FR-002 decía «color vigente» y RN-04/D4 dicen «Activo»; queda «Activo».
+
+## 2026-12-05 · Corrección del plan: `application` sin Spring
+
+- Detectado por la segunda sesión de IA (revisora) y aprobado por mí: el plan ponía
+  `@Transactional` en `application` sin decir de qué librería; con la de Spring, `application`
+  dependería del framework, lo que el profesor advirtió en clase (22/11).
+- Cambio: `jakarta.transaction.Transactional` en `application`, sin `@Service`; beans de los casos
+  de uso en `infrastructure.config`; regla ArchUnit «`application` no depende de Spring». Sin
+  enmienda: el Principio IV solo prohíbe frameworks en `domain`.
+
+## 2026-12-05 · Enmienda de la constitución v1.1.0
+
+- Decisión mía: la generación de interfaces desde OpenAPI (P2) y la idempotencia (P4) pasan de
+  decisión del plan a regla de la constitución (Principio II), como en el proyecto del profesor.
+- Cambios: constitución v1.1.0 (MINOR, con Sync Impact Report e historial de enmiendas); spec 001
+  con un caso límite en lenguaje de negocio (acciones repetidas por doble clic o reintento); el
+  plan los cita en el Constitution Check y salen de Complexity Tracking.
+
+## 2026-12-05 · /speckit-plan (feature 001)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/03-plan.md` (borrador de una
+  segunda sesión de IA a partir del prompt del profesor; mejorado y completado con mis decisiones
+  P1–P5).
+- Mis decisiones: P1 identidad por cabeceras `X-Usuario`/`X-Rol`; P2 interfaces generadas desde
+  OpenAPI, como el profesor; P3 paquete `pe.sdd.colorcatalog`; P4 idempotencia con
+  `Idempotency-Key`, como el profesor; P5 mi opinión sobre Spec Kit, Kiro, OpenSpec y BMAD.
+  Además, la US3 se implementa (no «si alcanza el tiempo»).
+- Generado: `plan.md` (Constitution Check 8/8 PASS, trazabilidad operación → FR/RN, Complexity
+  Tracking), `research.md` (R-01 a R-15), `data-model.md`, `api/openapi.yaml` (12 operaciones),
+  `contracts/README.md` y `quickstart.md` (guion de la demo).
+- Propuesto por la IA: tabla contador para `COL-000001`, columna
+  generada con índice único para la denominación, rutas y códigos HTTP, zona horaria
+  `America/Lima`, nombres de las acciones del historial.
+- Corregido por la constitución: el prompt ponía los puertos de salida en `application`; la
+  constitución (Principio IV) los pone en `domain`, y prevalece.
+- Aceptado: revisé el plan y acepto todas las propuestas de la IA: tabla contador para
+  `COL-000001`, columna generada con índice único para la denominación, rutas y códigos HTTP
+  (400, 401, 403, 404, 409, 422), zona horaria `America/Lima` y nombres de las acciones del
+  historial. También acepto las correcciones posteriores: generación desde OpenAPI e
+  idempotencia en la constitución v1.1.0, diagrama de estados en inglés y `application` sin
+  Spring.
+
+## 2026-12-05 · Corrección de clarify: editar en OBSERVADO
+
+- Detectado por: el segundo revisor señaló que D11 hablaba de editar en OBSERVADO y FR-003 solo
+  lo permitía en ELABORADO.
+- Decidido por mí (D12 y D13): sí se edita en OBSERVADO, y esa edición deja una sola entrada en
+  el historial (OBSERVADO → ELABORADO); editarla es corregirla y vuelve a ELABORADO (como el
+  sistema real). Corregidos FR-003, FR-010, US2-CA06, la US1, la US2, el diagrama y el texto de D11.
+- Aprendí: el segundo revisor propuso corregir el prompt, pero la regla correcta era la del
+  negocio; la decisión final es de la dueña del producto.
+
+## 2026-12-05 · Corrección de clarify: D2 frente a RN-04
+
+- Detectado por: la segunda sesión de IA (segundo revisor), después del commit de clarify.
+- Problema: D2 B (no comprobar la denominación al aprobar) permitía dos colores Activos con la
+  misma denominación, lo que rompe RN-04 y el principio V de la constitución.
+- Causa: la IA tomó D2 del código del sistema real, no de su documentación. La documentación
+  dice que la denominación es única para registros vigentes; el código no lo cumple al aprobar
+  (brecha de implementación, no regla de negocio).
+- Corregido: D2 = A. RN-04 se comprueba al registrar, al editar y al aprobar; nuevo criterio
+  US2-CA12.
+- Aprendí: distinguir lo que el sistema real **hace** (código) de lo que **debe hacer**
+  (documentación); y usar un segundo revisor encuentra contradicciones entre decisiones y reglas.
+
+## 2026-12-05 · Enmienda de la constitución v1.0.1
+
+- Problema: el principio V decía que ningún color entra al catálogo sin solicitud aprobada, sin
+  excepción, pero la spec 001 define 16 colores iniciales sin solicitud (FR-017, D8).
+  `/speckit-analyze` lo habría marcado como CRITICAL, porque la constitución prevalece.
+- Corregido: enmienda PATCH (aclaración) que agrega la excepción de los datos iniciales en el
+  principio V y en el Contexto, con su fila en el historial de enmiendas. El profesor también
+  enmendó su constitución a v1.0.1.
+
+## 2026-12-05 · Corrección de orden: prompt del CR-001
+
+- Rechazado: la IA había subido el prompt del CR-001 (Change Request: rol Evaluador) junto con
+  los prompts de specify (commit b16567f), adelantando una fase. El CR va al final, en su propia
+  rama, después de cerrar la feature 001.
+- Corregido: commit 68f5eff lo retira sin reescribir el historial; se volverá a agregar en la
+  rama del CR.
+- Aprendí: la IA tiende a adelantar artefactos; hay que seguir el orden de fases de Spec Kit y
+  revisar qué entra en cada commit.
+
 <!-- Plantilla para las siguientes entradas:
 
 ## AAAA-MM-DD · /speckit-<fase>
@@ -109,3 +298,142 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Rechazado: ...
 - Aprendí: ...
 -->
+
+## 2026-12-05 · /speckit-implement — Fase 1 (Setup) y Fase 2 (Fundacional)
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/06-implement.md`.
+- Generado: proyecto Gradle de un solo módulo (wrapper Gradle 9.1.0 tomado del proyecto del
+  profesor), generación de interfaces desde `api/openapi.yaml`, `Dockerfile`,
+  `docker-compose.yml`, `.env.example`; dominio base (estados y transiciones, roles, grupos,
+  `Actor`, historial, excepciones, puertos), migraciones `V1` (esquema) y `V2` (datos
+  iniciales), identidad por cabeceras, errores RFC 9457, idempotencia, entidades JPA y contador
+  sin huecos.
+- Test-First: las pruebas T010–T016 se escribieron primero. Rojo 1: no compilaban (no existía el
+  código). Rojo 2: `SeedDataIT` fallaba porque no existían las tablas. Verde: 43 pruebas.
+- Desviaciones propuestas por la IA (pendientes de mi revisión): `ColorRequestRepositoryPort`,
+  `ColorRepositoryPort` y sus adaptadores (parte de T020 y T026) necesitan el agregado
+  `ColorRequest` y el `Color` de la US1, así que se dejan para la US1; `IdentityIT` usa un
+  controlador de prueba; la base de datos no publica el puerto 3306 en el equipo (chocaba con un
+  MySQL local); JaCoCo queda en 30,6 % hasta que las historias usen la persistencia.
+- Aceptado: las fases 1 y 2 y sus desviaciones. Los dos puertos y sus adaptadores pasan a la
+  US1 (T045 y T047, `tasks.md` ajustado); la cobertura del 80 % se comprueba al cerrar la US1,
+  sin agregar pruebas fuera de `tasks.md`.
+
+## 2026-12-05 · /speckit-implement — Fase 3 (US1: registrar, editar, verificar y eliminar)
+
+- Generado: prueba de contrato (`@WebMvcTest`), pruebas de dominio (reglas de valor por grupo,
+  color padre, denominación, agregado), de casos de uso (con dobles en memoria) y de integración
+  contra MySQL; luego `ColorName`, `ProposedColor`, `Color`, `ColorValueRule` (una por grupo),
+  `ParentRule`, el agregado `ColorRequest`, los 4 casos de uso con sus servicios, los adaptadores
+  de solicitudes y colores, el controlador y su mapeador.
+- Test-First: Rojo (las pruebas no compilaban: 200 errores) → Verde: 167 pruebas;
+  `./gradlew check` en verde con 91,5 % de cobertura. Quickstart pasos 2 y 3 y casos límite
+  probados con `docker compose up`.
+- Ajustes propuestos por la IA (pendientes de mi revisión): `skipDefaultInterface=false` como el
+  profesor (las operaciones de US2 y US3 responden 501 hasta implementarse); fechas de la API en
+  la zona de Lima; `SeedDataIT` ahora comprueba que los contadores no tienen huecos (antes
+  esperaba 1 y fallaba al compartir la base); `search`, `findChildren` y `save` de colores se
+  dejan para la US2 y la US3, que los usan.
+- Aceptado: la US1 completa y los cuatro ajustes propuestos.
+
+## 2026-12-05 · /speckit-implement — Fase 4 (US2: aprobar, observar, rechazar y corregir)
+
+- Diferencia encontrada antes de programar: el contrato limitaba el comentario con
+  `maxLength: 1000` (respuesta 400), pero el data-model, T055 y el quickstart esperan 422
+  `COMMENT_TOO_LONG` con `rule: RN-08`. Decidí quitar el `maxLength` del contrato; el límite lo
+  valida el dominio.
+- Generado: prueba de contrato de la US2, pruebas del agregado (aprobar, observar, rechazar,
+  corregir), de casos de uso y de integración con MySQL (aprobación, observación y rechazo,
+  corrección, aprobaciones simultáneas, idempotencia en todos los POST e integridad del
+  catálogo); luego `approve`, `returnWithComment` y `reject` en `ColorRequest`, los tres casos de
+  uso con sus servicios, el guardado del color y las tres operaciones del controlador.
+- Test-First: Rojo (82 errores de compilación) → Verde: 219 pruebas; `./gradlew check` en verde
+  con 95,8 % de cobertura. Quickstart paso 4 (aprobar → `COL-000001`) y casos límite probados
+  con `docker compose up`.
+- Ajustes propuestos por la IA (pendientes de mi revisión): la violación del índice único
+  `active_name` se traduce en el adaptador de colores, no en el servicio, porque `application`
+  no usa Spring; las pruebas de integración comprueban códigos consecutivos en lugar de
+  `COL-000001` exacto, porque comparten la base; un cuerpo sin el campo `comment` responde 400
+  `REQUIRED_FIELD` como manda el contrato; `SeedDataIT` cuenta solo los datos iniciales.
+- Aceptado: la US2 completa y los cuatro ajustes propuestos.
+
+## 2026-12-05 · /speckit-implement — Fase 5 (US3: consultar el catálogo y el historial)
+
+- Generado: prueba de contrato de las consultas, pruebas de casos de uso (con dobles en memoria)
+  y de integración con MySQL (filtros del catálogo, detalle con hijos, solicitudes por estado,
+  historial completo y rendimiento con 1000 colores); luego `ResultPage`, `ColorFilter`,
+  `RequestFilter`, `ColorDetail`, los cinco casos de uso con sus servicios, las búsquedas
+  paginadas de los adaptadores, `ColorController` y las tres consultas del controlador de
+  solicitudes.
+- Test-First: Rojo (148 errores de compilación) → Verde: 256 pruebas; `./gradlew check` en verde
+  con 96,7 % de cobertura. Quickstart pasos 1, 5 y 6 probados con `docker compose up`.
+- Ajustes propuestos por la IA (pendientes de mi revisión): `page` o `size` fuera de rango
+  responden 400 `REQUIRED_FIELD`, como los demás datos no válidos; a igual fecha de aprobación el
+  catálogo ordena por código ascendente, y a igual fecha de registro las solicitudes por número
+  descendente; la prueba de rendimiento carga los 1000 colores en una transacción que se deshace
+  al terminar; el mensaje de D30 lo arma `ResultPage` en el dominio.
+- Aceptado: la US3 completa y los cinco ajustes propuestos. Queda para el Pulido revisar por qué,
+  en una corrida, el número de dos solicitudes no siguió el orden de su fecha de registro.
+
+## 2026-12-05 · /speckit-implement — Fase 6 (Pulido)
+
+- Generado: colección y entorno de Postman (`docs/postman/`) con el recorrido de la demo y los
+  casos límite del quickstart, `docs/glossary.md` verificado contra el código y el README con
+  requisitos, cómo ejecutar y el recorrido de la demo.
+- Validación: `./gradlew check` en verde (256 pruebas, 96,7 % de cobertura); Newman 16/16 con la
+  base limpia y al repetirla sobre la base usada; todos los comandos del quickstart ejecutados tal
+  como están escritos.
+- Corregido por la IA en la colección: el paso 1 contaba todos los colores BASICO y fallaba al
+  repetirla; ahora comprueba los 12 iniciales. La colección trae `baseUrl` para que el comando del
+  quickstart funcione sin el entorno.
+- Investigado (pendiente de la US3): el número de dos solicitudes no siguió el orden de su fecha
+  de registro porque el reloj del sistema (WSL2) retrocedió cerca de un segundo entre dos clases
+  de prueba. No es un error de la aplicación; el número sí refleja el orden real.
+- Diferencias con el glosario de la constitución: «Comentario» es el campo `comment` (no una
+  clase `Comment`) e «Historial» es `ColorRequest.history()` con `HistoryEntry` (no una clase
+  `RequestHistory`); quedan explicadas en la columna Notas, como en el glosario del profesor.
+- Aceptado: el Pulido completo, el ajuste del quickstart (el health responde `"status":"UP"`
+  junto con `groups`) y las notas del glosario sobre `comment` y `HistoryEntry`.
+
+
+## 2026-12-05 · /speckit-converge — feature 001
+
+- Revisado contra el código: 18 FR, SC-002 a SC-006, RN-01 a RN-12, los 32 criterios de
+  aceptación (cada uno con su prueba), las decisiones del plan y los principios de la
+  constitución.
+- Hallazgo único (F1, CRITICAL): una ruta inexistente (404), un método no soportado (405), un
+  tipo de contenido no soportado (415) y un error inesperado (500) responden con el formato por
+  defecto de Spring y en inglés, no en Problem Details en español (Constitución II, FR-018). Se
+  agregó la tarea T081 en la fase 7 (Convergence) de `tasks.md`.
+- Aceptado: el hallazgo F1 y la tarea T081 en la fase 7 (Convergence).
+
+## 2026-12-05 · /speckit-implement — Fase 7 (Convergence): T081
+
+- Decisión mía: un código por caso: `ROUTE_NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405),
+  `UNSUPPORTED_MEDIA_TYPE` (415) e `INTERNAL_ERROR` (500). Se agregaron al catálogo de errores de
+  `data-model.md` §7.
+- Rojo → verde: `GenericErrorsContractTest` (4 pruebas) falló primero; luego se agregaron los
+  manejadores en `ProblemDetailsHandler`. El 500 se registra en el log y no muestra detalles
+  internos.
+- Los demás errores de Spring con estado 4xx propio (por ejemplo el 406 por un `Accept` no
+  soportado) conservan su estado y salen en Problem Details con `MALFORMED_REQUEST`.
+- `./gradlew check` en verde: 260 pruebas, cobertura de líneas 96,3 %. Newman 16/16. Probado con
+  `docker compose`.
+- Aceptado: T081 con los cuatro códigos nuevos; el 406 y los demás 4xx de Spring quedan con
+  `MALFORMED_REQUEST`.
+
+## 2026-12-05 · /speckit-converge (segunda vez) — feature 001
+
+- Resultado: ✅ Converged. Las 81 tareas están [x] y T081 se cumple: con `docker compose`, los
+  errores 404, 405 y 415 responden en Problem Details, en español y con su código. No hay
+  hallazgos nuevos y `tasks.md` no cambió.
+- Aceptado: el resultado ✅ Converged.
+
+## 2026-12-05 · Cierre de la feature 001: CHANGELOG
+
+- Borrador de `CHANGELOG.md` con el formato del profesor (Keep a Changelog), con la versión
+  `[0.1.0]` en lugar de `[Unreleased]` porque esta feature se etiqueta. README: 260 pruebas.
+- Corrección propia antes de mostrarlo: el borrador decía «nadie aprueba lo que registró», pero
+  RN-07 y D17 permiten que un usuario con los dos roles decida sobre sus solicitudes; se
+  reescribió según RN-06 y RN-07.
+- Aceptado: el CHANGELOG `[0.1.0]` con la corrección de RN-07, y el README con 260 pruebas.
