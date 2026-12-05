@@ -493,3 +493,14 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   «Lo que no cambia con el CR-001».
 - Evaluación 2: 15/15.
 - Aceptado: los 15 ítems marcados [x] y las 3 correcciones.
+
+## 2026-12-05 · CR-001 — paso 6: tareas
+
+- Agregué al final de `tasks.md` de la 001 la «Phase 8: CR-001», con T082 a T103 y cinco
+  bloques: fundacional, dominio, caso de uso y API, integración y regresión, y pulido y cierre.
+  Igual que el profesor (Phase 13, T213–T246), no regeneré el archivo: correr `/speckit-tasks`
+  tal cual habría perdido T001–T081.
+- Primera tarea: línea base de regresión (T082). Test-first: cada prueba antes de su código, con
+  el ROJO esperado. Las pruebas que cambian lo hacen solo por un escenario «modificado por
+  CR-001» (R-20). Al final, una tabla de trazabilidad del CR.
+- Aceptado: la Phase 8 con T082 a T103.

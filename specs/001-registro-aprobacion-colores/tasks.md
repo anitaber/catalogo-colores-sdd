@@ -330,3 +330,182 @@ T038 RegisterColorRequestIT · T039 EditColorRequestIT · T040 VerifyColorReques
 ## Phase 7: Convergence
 
 - [x] T081 CRITICAL: Devolver en Problem Details (RFC 9457), en español y con código de error, las respuestas de ruta inexistente (404), método no soportado (405), tipo de contenido no soportado (415) y error inesperado (500), que hoy salen con el formato por defecto de Spring y en inglés; agregar antes sus códigos al catálogo de errores de `data-model.md` y una prueba en `test/contract/` por cada caso, per Constitution II, FR-018 (contradicts)
+
+---
+
+## Phase 8: CR-001 – Validación del Evaluador
+
+**Origen**: spec, sesión CR-001 (commits `baa49fd` y `b844a14`); plan, revisión CR-001, y
+research R-16 a R-20 (commit `50bbee0`); checklist `catalogo.md` CHK041 a CHK055 en 15/15. Rama
+`cr/001-validacion-evaluador`.
+
+**Cambio de comportamiento**: el Evaluador (`EVALUATOR`) valida, observa o rechaza las solicitudes
+`VERIFIED`; el Aprobador decide solo sobre `VALIDATED` (RN-07, RN-13, FR-019). Las solicitudes
+`VERIFIED` existentes también pasan por el Evaluador (sesión CR-001). `api/openapi.yaml` 1.1.0
+ya está actualizado (R-18) y **no se modifica** en esta fase. **Sin migración** (R-17): nunca se
+editan V1 ni V2.
+
+**Reglas**: Test-First (Principio III): cada prueba se escribe y se ejecuta en ROJO antes de su
+implementación. Las pruebas existentes que cambian lo hacen solo por un escenario marcado
+«modificado por CR-001» (R-20) y la tarea lo indica. `./gradlew check` en verde en cada
+Checkpoint. Usuarios de las pruebas: `ana` (CREATOR), `eva` (EVALUATOR), `luis` (APPROVER).
+
+### 8.1 Fundacional (bloquea el resto del CR)
+
+- [ ] T082 Línea base de regresión: en `main` (tag `v0.1.0`), `./gradlew check` en verde; anotar
+  aquí el número de pruebas y la cobertura antes de tocar código per R-20
+- [ ] T083 [Prueba] En `src/test/java/pe/sdd/colorcatalog/domain/model/RequestStatusTest.java`
+  actualizar las transiciones permitidas de `RN11_lifecycleTransitions_areAllowed`: `VERIFIED` →
+  `VALIDATED`, `RETURNED`, `REJECTED`; `VALIDATED` → `APPROVED`, `RETURNED`, `REJECTED`; y agregar a
+  `RN11_anyOtherTransition_isRejected` que `VERIFIED` → `APPROVED` ya no se permite. ROJO
+  esperado: no compila (falta `VALIDATED`) per RN-11, R-16
+- [ ] T084 Agregar `EVALUATOR` a `domain/model/Role.java` (Javadoc «Evaluador: valida, CR-001»,
+  entre `CREATOR` y `APPROVER`), `VALIDATED` a `domain/model/RequestStatus.java` (Javadoc
+  «VALIDADO», después de `VERIFIED`) con la tabla de transiciones de T083, y `VALIDATED` a
+  `domain/model/HistoryAction.java`, en `src/main/java/pe/sdd/colorcatalog/` — satisface T083
+  per R-16
+- [ ] T085 [Prueba] Agregar a `src/test/java/pe/sdd/colorcatalog/integration/IdentityIT.java` que
+  `X-Rol: EVALUATOR` es una identidad válida (`GET /api/v1/colors` → 200). *Caracterización*:
+  `ActorResolver` convierte el rol por nombre, así que debe pasar tras T084; también confirma que
+  el contrato 1.1.0 genera `Role.EVALUATOR` per R-04, R-18
+
+**Checkpoint 8.1**: `check` en verde. Commit `feat(catalog): T082-T085 rol Evaluador y estado
+VALIDATED (CR-001)`.
+
+---
+
+### 8.2 Dominio: validar y decidir según el estado (US2, CR-001) 🎯
+
+**Goal**: el agregado `ColorRequest` valida, y observar, rechazar y aprobar exigen el rol que
+corresponde al estado (RN-07, RN-13).
+
+- [ ] T086 [P] [Prueba] [US2] Crear
+  `src/test/java/pe/sdd/colorcatalog/domain/model/ColorRequestCR001Test.java`:
+  `US2_CA13_validate_leavesValidated_withHistoryEntry` (sin comentario; entrada `VALIDATED` con
+  usuario, rol `EVALUATOR`, estados `VERIFIED` → `VALIDATED`);
+  `US2_CA14_evaluatorReturnsVerified_withComment`; `US2_CA15_evaluatorRejectsVerified_isFinal`;
+  `US2_CA16_evaluatorComment_requiredAnd1000Limit` (vacío y 1001 → 422 `COMMENT_REQUIRED` /
+  `COMMENT_TOO_LONG`; 1000 se acepta); `US2_CA17_evaluatorOnDraftedOrValidated_isNotAllowed`
+  (validar `DRAFTED` o `VALIDATED` → `TransitionNotAllowedException`; observar o rechazar
+  `VALIDATED` con `EVALUATOR` → `RoleNotAllowedException` regla RN-07);
+  `US2_CA18_RN13_onlyEvaluator_validates` (`CREATOR` y `APPROVER` → `RoleNotAllowedException`
+  regla RN-13); `US2_CA08_CA19_approveVerified_isNotAllowed` (`APPROVER` sobre `VERIFIED` →
+  `TransitionNotAllowedException`); `US2_CA20_D17_userWithThreeRoles_validatesAndApprovesOwnRequest`;
+  `D2_validate_doesNotCheckTheName` (validar con la denominación ya tomada se acepta). ROJO
+  esperado: no compila (falta `validate`) per FR-019, RN-07, RN-08, RN-13, R-16, R-19
+- [ ] T087 [P] [Prueba] [US2] Modificar `src/test/java/pe/sdd/colorcatalog/domain/model/ColorRequestUS2Test.java`
+  (escenarios «modificado por CR-001»): agregar el helper `validated()` (verificada y validada por
+  `eva`) y usarlo en lugar de `verified()` en los casos del Aprobador (US2-CA01 a CA05, CA09,
+  CA12, D1, D17 y el helper `returned()`); `US2_CA12_…_andStaysVerified` pasa a `…_andStaysValidated`.
+  ROJO esperado per US2-CA01 a CA05, CA09, CA12, R-20
+- [ ] T088 [US2] En `src/main/java/pe/sdd/colorcatalog/domain/model/ColorRequest.java`: agregar
+  `validate(Actor actor, OffsetDateTime now)` (rol `EVALUATOR` con RN-13, transición a
+  `VALIDATED`, entrada de historial `VALIDATED`, sin tocar `approverId` ni `decidedAt`, sin
+  comprobar la denominación); en `decide` y `approve`, exigir el rol según el estado de origen
+  (`VERIFIED` → `EVALUATOR`, RN-13; `VALIDATED` → `APPROVER`, RN-07), comprobando primero la
+  transición (409) y después el rol (403); el estado anterior del historial es el de origen
+  real, ya no `VERIFIED` fijo; Javadoc con FR-019, RN-07, RN-13 — satisface T086 y T087 per R-16,
+  R-19
+
+**Checkpoint 8.2**: `check` en verde (puede fallar en 8.3: los servicios y las IT aún aprueban
+desde `VERIFIED`; en ese caso el checkpoint es el de 8.3).
+
+---
+
+### 8.3 Caso de uso, contrato y API (US2, CR-001)
+
+- [ ] T089 [P] [Prueba] [US2] Crear
+  `src/test/java/pe/sdd/colorcatalog/application/service/ValidateColorRequestServiceTest.java`
+  con `InMemoryPorts`: valida y guarda la solicitud; solicitud inexistente →
+  `RequestNotFoundException`. ROJO esperado: no compila per FR-019
+- [ ] T090 [P] [Prueba] [US2] Modificar `ApproveColorRequestServiceTest`,
+  `ReturnColorRequestServiceTest` y `RejectColorRequestServiceTest` en
+  `src/test/java/pe/sdd/colorcatalog/application/service/`: las solicitudes de partida del
+  Aprobador pasan por `validate`; `US2_CA12_…_andStaysVerified` pasa a `…_andStaysValidated`
+  per R-20
+- [ ] T091 [US2] Crear `application/usecase/ValidateColorRequestUseCase.java` (una operación:
+  `ColorRequest validate(Actor actor, long id)`) y `application/service/ValidateColorRequestService.java`
+  (sin Spring, `jakarta.transaction.Transactional`, como `VerifyColorRequestService`), y su
+  `@Bean` en `infrastructure/config/UseCaseConfig.java` — satisface T089 y T090 per R-16,
+  Constitution IV, VIII
+- [ ] T092 [P] [Prueba] [US2] Crear
+  `src/test/java/pe/sdd/colorcatalog/contract/ValidationCR001ContractTest.java` (`@WebMvcTest`
+  como `ColorRequestsUS2ContractTest`): `POST /api/v1/color-requests/{id}/validation` con
+  `X-Rol: EVALUATOR` e `Idempotency-Key` → 200 `ColorRequest` con `status: VALIDATED`; sin
+  `Idempotency-Key` → 400 `IDEMPOTENCY_KEY_MISSING`; `RoleNotAllowedException` → 403. Agregar
+  `@MockitoBean ValidateColorRequestUseCase` a `ColorRequestsUS1ContractTest`,
+  `ColorRequestsUS2ContractTest`, `QueriesUS3ContractTest` y `GenericErrorsContractTest`. ROJO
+  esperado: 501 (implementación por defecto del código generado) per R-18, Constitution II
+- [ ] T093 [US2] Implementar `validateColorRequest` en
+  `infrastructure/rest/ColorRequestController.java` con `IdempotentExecution` (operación
+  `"POST /api/v1/color-requests/{id}/validation"`), como `verifyColorRequest` — satisface T092 per R-05, R-18
+
+**Checkpoint 8.3**: pruebas de dominio, servicio y contrato en verde.
+
+---
+
+### 8.4 Integración con MySQL y regresión (US2, US3, CR-001)
+
+- [ ] T094 [Prueba] [US2] En `src/test/java/pe/sdd/colorcatalog/integration/AbstractIntegrationTest.java`
+  agregar `validate(String user, long id)` (rol `EVALUATOR`) y `validatedId(String user, String
+  body)` (registra y verifica con `user`, valida con `eva`); `approvedCode` pasa por
+  `validatedId` per R-20
+- [ ] T095 [P] [Prueba] [US2] Crear `src/test/java/pe/sdd/colorcatalog/integration/ValidateColorRequestIT.java`:
+  US2-CA13 (200 `VALIDATED`, historial con la entrada `VALIDATED`), US2-CA14 (observa con
+  comentario, el Creador corrige, verifica y valida de nuevo), US2-CA15, US2-CA16 (límites 1000 /
+  1001), US2-CA17 (validar `DRAFTED` → 409; observar `VALIDATED` como Evaluador → 403 `rule:
+  RN-07`), US2-CA18 (validar como `APPROVER` → 403 `rule: RN-13`), US2-CA19 (aprobar una
+  `VERIFIED` → 409 `TRANSITION_NOT_ALLOWED`; el Evaluador la valida y luego se aprueba), US2-CA20
+  (un usuario con los tres roles recorre el flujo) per FR-019, RN-07, RN-13, SC-007
+- [ ] T096 [US2] Modificar las IT que aprueban, observan o rechazan como Aprobador
+  (`ApproveColorRequestIT`, `CatalogIntegrityIT`, `ConcurrentApprovalIT`,
+  `CorrectReturnedRequestIT`, `IdempotencyIT`, `ReturnRejectColorRequestIT`): parten de
+  `validatedId` y, tras corregir, validan de nuevo; `…andStaysVerified` pasa a
+  `…andStaysValidated` per US2-CA01 a CA06, CA08, CA09, CA12, R-20
+- [ ] T097 [P] [US3] En `src/test/java/pe/sdd/colorcatalog/integration/SearchColorRequestsIT.java`
+  reemplazar `US3_CA06_approverSeesOnlyVerified` por
+  `US3_CA06_evaluatorSeesVerified_approverSeesValidated` (`eva` con `status=VERIFIED`, `luis` con
+  `status=VALIDATED`); en `RequestHistoryIT.US3_CA07_…` la secuencia pasa a `REGISTERED,
+  VERIFIED, VALIDATED, RETURNED, EDITED, VERIFIED, VALIDATED, APPROVED` (8 entradas) per
+  US3-CA06, US3-CA07, FR-015, FR-012
+- [ ] T098 Si T095–T097 fallan por una causa distinta de las ya cubiertas, corregir el código sin
+  tocar V1/V2 ni los casos de uso de US1 y US3, y anotar aquí la causa; si pasan, anotar «sin
+  cambios de código» per R-17, R-20
+
+**Checkpoint 8.4**: `check` en verde (unitarias, contrato, integración y arquitectura). Commit
+`feat(catalog): T086-T098 validación del Evaluador (US2, CR-001)`.
+
+---
+
+### 8.5 Pulido y cierre del CR-001
+
+- [ ] T099 [P] Agregar a `docs/postman/catalogo-colores.postman_collection.json` el paso
+  «Validar» (`X-Rol: EVALUATOR`) antes de cada aprobación y de cada decisión del Aprobador, con
+  su prueba de `status: VALIDATED`; Newman en verde contra `docker compose up` per R-18, R-20
+- [ ] T100 [P] Actualizar `docs/glossary.md` (Evaluador, VALIDADO, acción `VALIDATED`, con la
+  nota «CR-001») y el README (flujo y paso «Validar» en la tabla de la demo) per Constitution
+  (glosario)
+- [ ] T101 Ejecutar el quickstart con `docker compose up` (pasos 1 a 6 con el 3b y los dos casos
+  límite del CR-001) y anotar el resultado per quickstart §4
+- [ ] T102 Agregar a `CHANGELOG.md` la versión `[0.2.0]` con `### Changed — CR-001: validación
+  del Evaluador` (rol, estado, operación, contrato 1.1.0, sin migración, regresión); el tag
+  `v0.2.0` se crea al integrar a `main` per Constitution (versionado)
+- [ ] T103 Regresión completa: `./gradlew check` en verde, cobertura ≥ 80 % y comparación con la
+  línea base de T082 (pruebas nuevas, modificadas por el CR y sin cambios) per R-20, SC-007
+
+**Checkpoint 8.5**: commit `docs: T099-T103 Postman, glosario, quickstart y CHANGELOG del CR-001`.
+Después: `/speckit-analyze` y `/speckit-converge`.
+
+### Trazabilidad del CR-001
+
+| Requisito | Tareas de prueba | Tareas de código |
+|---|---|---|
+| FR-019, RN-13 (validar) | T086, T089, T092, T095 | T088, T091, T093 |
+| RN-07 modificada, FR-007 (Aprobador solo sobre VALIDADO) | T083, T086, T087, T095 | T084, T088 |
+| FR-008, FR-009, RN-08 (Evaluador observa o rechaza) | T086, T095 | T088 |
+| FR-015, US3-CA06 (bandejas) | T097 | — (filtro por estado existente) |
+| FR-012, US3-CA07 (historial) | T086, T097 | T088 |
+| Datos existentes (US2-CA19) | T095 | — (sin migración, R-17) |
+| D17 con tres roles (US2-CA20) | T086, T095 | T088 |
+| SC-007 | T095, T103 | — |
+| Regresión (lo que no cambia) | T082, T103 | — |
