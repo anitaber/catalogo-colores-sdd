@@ -145,6 +145,17 @@ class ColorRequestCR001Test {
   }
 
   @Test
+  void US2_CA17_evaluatorReturnsOrRejectsDrafted_isNotAllowed() {
+    ColorRequest request = drafted();
+
+    assertThatThrownBy(() -> request.returnWithComment(EVA, "x", NOW))
+        .isInstanceOf(TransitionNotAllowedException.class);
+    assertThatThrownBy(() -> request.reject(EVA, "x", NOW))
+        .isInstanceOf(TransitionNotAllowedException.class);
+    assertThat(request.status()).isEqualTo(RequestStatus.DRAFTED);
+  }
+
+  @Test
   void US2_CA17_RN07_evaluatorOnValidated_isRoleNotAllowed() {
     ColorRequest request = validated();
 

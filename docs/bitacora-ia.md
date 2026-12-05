@@ -553,3 +553,13 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - T102: CHANGELOG `[0.2.0]` con «Changed — CR-001». El tag `v0.2.0` se crea al integrar a `main`.
 - T103, regresión: 296 pruebas en verde contra 260 de la línea base, con cobertura de 96,4 %.
 - Aceptado: T099 a T103.
+
+## 2026-12-05 · CR-001 — paso 9: /speckit-converge e implementación de la Phase 9
+
+- Converge: 0 CRITICAL, 0 HIGH, 0 MEDIUM y 2 LOW, ambos `partial`. F1: Javadoc de los puertos
+  de aprobar, observar y rechazar con el flujo anterior. F2: faltaba la prueba del Evaluador
+  observando o rechazando una ELABORADO (US2-CA17). Agregué la Phase 9 con T104 y T105, sin
+  tocar nada más.
+- T104: Javadoc actualizado. T105: prueba nueva, que pasa sin cambiar código.
+- `check` en verde: 297 pruebas. Al volver a revisar el converge, no quedan brechas.
+- Aceptado: T104 y T105; el CR-001 queda cerrado.

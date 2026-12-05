@@ -538,3 +538,10 @@ Después: `/speckit-analyze` y `/speckit-converge`.
 | D17 con tres roles (US2-CA20) | T086, T095 | T088 |
 | SC-007 | T095, T103 | — |
 | Regresión (lo que no cambia) | T082, T103 | — |
+
+## Phase 9: Convergence
+
+- [x] T104 Actualizar el Javadoc de los puertos de entrada al flujo del CR-001: `ApproveColorRequestUseCase` «Aprobar una solicitud validada (FR-007, RN-07)»; `ReturnColorRequestUseCase` y `RejectColorRequestUseCase` «… una solicitud verificada (Evaluador, RN-13) o validada (Aprobador, RN-07)», en `src/main/java/pe/sdd/colorcatalog/application/usecase/` per FR-007, FR-008, FR-009 (partial)
+- [x] T105 [Prueba] Agregar a `src/test/java/pe/sdd/colorcatalog/domain/model/ColorRequestCR001Test.java` el caso del Evaluador que intenta observar o rechazar una solicitud ELABORADO → `TransitionNotAllowedException` (hoy solo se prueba validar sobre ELABORADO) per US2-CA17 (partial)
+  - Pasa sin cambiar código (la transición ya no existe), como se esperaba. `check` en verde:
+    297 pruebas.
