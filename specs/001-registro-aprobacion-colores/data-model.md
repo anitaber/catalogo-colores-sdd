@@ -103,18 +103,21 @@ modifica los demás, Principio VIII):
 ```mermaid
 stateDiagram-v2
     [*] --> DRAFTED: register (CREATOR)
-    DRAFTED --> DRAFTED: edit (creador)
-    DRAFTED --> VERIFIED: verify (creador)
-    DRAFTED --> DELETED: delete (creador)
+    DRAFTED --> DRAFTED: edit (creator)
+    DRAFTED --> VERIFIED: verify (creator)
+    DRAFTED --> DELETED: delete (creator)
     VERIFIED --> APPROVED: approve (APPROVER)
     VERIFIED --> RETURNED: returnWithComment (APPROVER)
     VERIFIED --> REJECTED: reject (APPROVER)
-    RETURNED --> DRAFTED: edit = corregir (creador, D12)
-    RETURNED --> DELETED: delete (creador)
+    RETURNED --> DRAFTED: edit (creator, D12)
+    RETURNED --> DELETED: delete (creator)
     APPROVED --> [*]
     REJECTED --> [*]
     DELETED --> [*]
 ```
+
+`creator` = el Creador **dueño** de la solicitud (RN-06); `CREATOR`/`APPROVER` = el rol.
+Editar una solicitud `RETURNED` es corregirla (D12). Equivalencias en español: glosario §1.
 
 Cualquier otra transición → `TransitionNotAllowedException` (409, RN-11); toda acción sobre
 `APPROVED`, `REJECTED` o `DELETED` → `FinalStateException` (409, RN-10).
