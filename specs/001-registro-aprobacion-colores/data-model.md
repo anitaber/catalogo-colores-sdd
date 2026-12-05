@@ -1,7 +1,7 @@
 # Data Model: Registro y aprobación de colores del bien (Fase 1)
 
 **Feature**: `001-registro-aprobacion-colores` | **Fecha**: 2026-12-05
-Fuente de las reglas: `spec.md` (FR, RN, D1–D23). Decisiones técnicas: `research.md` (R-xx).
+Fuente de las reglas: `spec.md` (FR, RN, D1–D31). Decisiones técnicas: `research.md` (R-xx).
 
 ## 1. Glosario spec → código
 
@@ -78,7 +78,7 @@ modifica los demás, Principio VIII):
 | `BASIC` | Obligatorio | `^#[0-9A-F]{6}$` | No admite |
 | `HEXADECIMAL` | Obligatorio | `^#[0-9A-F]{6}$` | Obligatorio |
 | `RAL` | Obligatorio | `^RAL \d{4}$` | Opcional (advertencia) |
-| `PANTONE` | Obligatorio | `^(PANTONE )?\d{2,4}( ?[A-Z]{1,3})?$` | Opcional (advertencia) |
+| `PANTONE` | Obligatorio | `^(PANTONE )?\d{2,4}( [A-Z]{1,3})?$` (D27) | Opcional (advertencia) |
 | `VITA` | Obligatorio | `^[A-D][1-4](\.5)?$` | Opcional (advertencia) |
 | `CMYK` | Obligatorio | 4 enteros 0–100 separados por comas | Opcional (advertencia) |
 | `COLOR_INDEX` | Obligatorio | Texto no vacío (≤ 80) | Opcional (advertencia) |
@@ -134,12 +134,14 @@ Cualquier otra transición → `TransitionNotAllowedException` (409, RN-11); tod
 | Registrar, editar | Denominación normalizada no usada por un color Activo | RN-04, D4, D10, D14 | `NAME_ALREADY_EXISTS`, 422 |
 | Editar, verificar, eliminar | Solo el creador de la solicitud | RN-06 | `NOT_REQUEST_OWNER`, 403 |
 | Registrar | Solo rol `CREATOR` | RN-06 | `ROLE_NOT_ALLOWED`, 403 |
+| Registrar, editar | Grupo de color obligatorio | FR-001, D24 | `REQUIRED_FIELD`, 400 |
+| Verificar | Denominación normalizada no usada por un color Activo | RN-04, D24 | `NAME_ALREADY_EXISTS`, 422 |
 | Verificar | Valor según el grupo | RN-01 | `INVALID_VALUE_FORMAT`, 422 |
 | Verificar | Color padre según el grupo | RN-02 | `PARENT_NOT_ALLOWED` / `PARENT_REQUIRED`, 422 |
 | Verificar | Padre BASICO, vigente (D9), no él mismo, sin ciclos | RN-03 | `INVALID_PARENT`, 422 |
 | Verificar | Grupo con padre opcional y sin padre | FR-006 | advertencia `PARENT_RECOMMENDED` (200) |
 | Aprobar, observar, rechazar | Solo rol `APPROVER`, solo `VERIFIED` | RN-07 | `ROLE_NOT_ALLOWED` 403 / `TRANSITION_NOT_ALLOWED` 409 |
-| Observar, rechazar | Comentario de 1–1000 caracteres (sin contar espacios a los lados) | RN-08 | `COMMENT_REQUIRED` / `COMMENT_TOO_LONG`, 422 |
+| Observar, rechazar | Comentario de 1–1000 caracteres contando todo lo escrito; solo espacios se rechaza | RN-08, D26 | `COMMENT_REQUIRED` / `COMMENT_TOO_LONG`, 422 |
 | Aprobar | Denominación todavía libre entre los Activos | RN-04, D2 | `NAME_ALREADY_EXISTS`, 422 (la solicitud sigue `VERIFIED`) |
 | Aprobar | El padre **no** se vuelve a comprobar | D1 | — |
 | Cualquier acción | Estado permitido | RN-10, RN-11 | `FINAL_STATE` / `TRANSITION_NOT_ALLOWED`, 409 |

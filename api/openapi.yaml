@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |
     Feature 001: registro y aprobación de colores del bien (US1, US2, US3).
-    Fuente: specs/001-registro-aprobacion-colores/spec.md (FR, RN, D1–D23) y research.md.
+    Fuente: specs/001-registro-aprobacion-colores/spec.md (FR, RN, D1–D31) y research.md.
     Identidad: cabeceras X-Usuario y X-Rol (R-04). Idempotencia: Idempotency-Key en los POST
     que crean o cambian de estado una solicitud (R-05). Errores en RFC 9457 (R-11).
 servers:
@@ -488,6 +488,7 @@ components:
         size: { type: integer }
         totalElements: { type: integer, format: int64 }
         totalPages: { type: integer }
+        message: { type: string, description: «No hay coincidencias con la búsqueda.» cuando content está vacío (D30) }
 
     ColorRequestPage:
       type: object
@@ -500,6 +501,7 @@ components:
         size: { type: integer }
         totalElements: { type: integer, format: int64 }
         totalPages: { type: integer }
+        message: { type: string, description: «No hay coincidencias con la búsqueda.» cuando content está vacío (D30) }
 
     Violation:
       type: object

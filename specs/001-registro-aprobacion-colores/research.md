@@ -2,7 +2,7 @@
 
 **Feature**: `001-registro-aprobacion-colores` | **Fecha**: 2026-12-05
 **Entrada**: `docs/prompts/features/001-registro-aprobacion-colores/03-plan.md`, `spec.md`
-(clarificada, D1–D23) y constitución v1.1.0.
+(clarificada, D1–D31) y constitución v1.1.0.
 
 Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones marcadas
 «decisión de Anita» las tomó la dueña del producto (P1–P5 del prompt); la IA solo las documenta.
@@ -191,7 +191,9 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
   `color(group_code)`, `color(parent_color_id)`, `color(status)`, `color(name)` y
   `color_request(status)` para SC-006 (< 2 s con 1000 colores). Orden (D19): catálogo por
   `valid_from` descendente con los datos iniciales (sin fecha) al final por código; solicitudes
-  por fecha de registro descendente.
+  por fecha de registro descendente. La búsqueda por `text` usa la misma comparación sin
+  mayúsculas ni tildes (D28). Sin resultados (D30): `200` con `content` vacío y `message`
+  «No hay coincidencias con la búsqueda.»
 - **Alternativas**: un endpoint `/pending` aparte — rechazada: es el mismo filtro por estado
   (Principio VII).
 

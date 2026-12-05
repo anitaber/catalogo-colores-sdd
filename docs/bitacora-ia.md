@@ -137,6 +137,20 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
   prompt se aplicaron las 11 sin preguntas.
 
+## 2026-12-05 · Evaluación 1 del checklist y decisiones D24–D30
+
+- La IA hizo una pre-evaluación de los 40 ítems (30/40 pasan) que yo revisé; marcar las casillas
+  me corresponde a mí.
+- Correcciones: redacción de D2 y D4 en `02-clarify.md` («Activos» en lugar de «vigentes»);
+  nuevo escenario US1-CA14.
+- Mis decisiones: D24 denominación y grupo obligatorios desde el registro, y al verificar se
+  vuelve a comprobar la denominación única; D25 al registrar el estado anterior queda vacío; D26
+  los espacios del comentario cuentan; D27 INDICE_COLOR texto no vacío de hasta 80 y PANTONE con
+  espacio antes de las letras; D28 la búsqueda ignora tildes; D29 en la 001 solo se prueba con
+  colores Activos y US2-CA11 pasa a la 002; D30 mensaje «no hay coincidencias con la búsqueda»; D31 se quitan los 3 minutos de SC-001, que eran un
+  error (la IA los había puesto en el borrador de la spec).
+- Donde mi respuesta dejaba dudas, la IA me preguntó con opciones; no lo decidió.
+
 ## 2026-12-05 · /speckit-checklist y decisiones D17–D23
 
 - Prompt: `docs/prompts/features/001-registro-aprobacion-colores/04-checklist.md`. Generado
