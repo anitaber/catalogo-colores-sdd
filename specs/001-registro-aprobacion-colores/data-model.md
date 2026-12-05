@@ -1,7 +1,7 @@
 # Data Model: Registro y aprobación de colores del bien (Fase 1)
 
 **Feature**: `001-registro-aprobacion-colores` | **Fecha**: 2026-12-05
-Fuente de las reglas: `spec.md` (FR, RN, D1–D16). Decisiones técnicas: `research.md` (R-xx).
+Fuente de las reglas: `spec.md` (FR, RN, D1–D23). Decisiones técnicas: `research.md` (R-xx).
 
 ## 1. Glosario spec → código
 
@@ -50,7 +50,7 @@ Operaciones (cada una valida estado, rol y pertenencia, y agrega su entrada de h
 
 ### 2.2 `ProposedColor` (objeto de valor)
 
-`name` (obligatorio, 1–150 caracteres, D15; se guarda sin espacios a los lados ni repetidos, D14), `group` (`ColorGroup`), `value` (texto, opcional según
+`name` (obligatorio, 1–150 caracteres, D15; se guarda tal como la escribe el Creador, D21), `group` (`ColorGroup`), `value` (texto, opcional según
 el grupo), `parentCode` (opcional). Al crear **no** se informan fechas de vigencia (D5).
 
 ### 2.3 `Color` (registro del catálogo)
@@ -60,9 +60,9 @@ el grupo), `parentCode` (opcional). Al crear **no** se informan fechas de vigenc
 | `code` | `String` | `COL-000001`… al aprobar; `BAS-…`/`EXC-…` en los datos iniciales (D8). Inmutable |
 | `name` | `String` | Única entre los Activos, comparada normalizada: sin mayúsculas, tildes ni espacios sobrantes (RN-04, D4, D14) |
 | `group` | `ColorGroup` | |
-| `value` | `String` | Formato según el grupo (RN-01); puede repetirse (D3) |
+| `value` | `String` | Formato según el grupo (RN-01), en mayúsculas (D22); puede repetirse (D3) |
 | `parentCode` | `String` | Solo un BASICO vigente (RN-03) |
-| `validFrom` | `LocalDate` | Fecha de aprobación (RN-09) |
+| `validFrom` | `LocalDate` | Fecha de aprobación (RN-09); vacía en los datos iniciales (D23) |
 | `validTo` | `LocalDate` | Vacía al crear (D5) |
 | `status` | `RecordStatus` | `ACTIVE` al aprobar |
 | `protectedRecord` | `boolean` | Verdadero en las 4 excepciones iniciales (RN-12) |
@@ -75,14 +75,18 @@ modifica los demás, Principio VIII):
 
 | Grupo | Valor | Formato (RN-01) | Color padre (RN-02) |
 |---|---|---|---|
-| `BASIC` | Obligatorio | `^#[0-9A-Fa-f]{6}$` | No admite |
-| `HEXADECIMAL` | Obligatorio | `^#[0-9A-Fa-f]{6}$` | Obligatorio |
+| `BASIC` | Obligatorio | `^#[0-9A-F]{6}$` | No admite |
+| `HEXADECIMAL` | Obligatorio | `^#[0-9A-F]{6}$` | Obligatorio |
 | `RAL` | Obligatorio | `^RAL \d{4}$` | Opcional (advertencia) |
-| `PANTONE` | Obligatorio | `^(Pantone )?\d{2,4}( ?[A-Za-z]{1,3})?$` | Opcional (advertencia) |
-| `VITA` | Obligatorio | `^[A-Da-d][1-4](\.5)?$` | Opcional (advertencia) |
+| `PANTONE` | Obligatorio | `^(PANTONE )?\d{2,4}( ?[A-Z]{1,3})?$` | Opcional (advertencia) |
+| `VITA` | Obligatorio | `^[A-D][1-4](\.5)?$` | Opcional (advertencia) |
 | `CMYK` | Obligatorio | 4 enteros 0–100 separados por comas | Opcional (advertencia) |
 | `COLOR_INDEX` | Obligatorio | Texto no vacío (≤ 80) | Opcional (advertencia) |
-| `EXCEPTION` | Opcional | `Transparente`, `Bicolor`, `Tricolor` o `Multicolor` | No admite |
+| `EXCEPTION` | Opcional | `TRANSPARENTE`, `BICOLOR`, `TRICOLOR` o `MULTICOLOR` | No admite |
+
+Antes de comprobar el formato, el valor se convierte a mayúsculas (D22); por eso los patrones
+solo usan mayúsculas. CMYK: `^\d{1,3},\d{1,3},\d{1,3},\d{1,3}$` y cada número de 0 a 100, sin
+espacios.
 
 ### 2.5 `HistoryEntry` (objeto de valor, inmutable)
 
@@ -161,7 +165,8 @@ erDiagram
     color {
         bigint id PK
         varchar code UK "COL-000001, BAS-001"
-        varchar name "collation utf8mb4_0900_ai_ci (sin mayúsculas ni tildes, D14)"
+        varchar name "tal como la escribe el Creador (D21)"
+        varchar name_key "normalizada: sin espacios sobrantes, ai_ci (D14)"
         varchar group_code FK
         varchar value
         bigint parent_color_id FK
@@ -170,7 +175,7 @@ erDiagram
         varchar status "ACTIVE, INACTIVE"
         boolean protected_record
         bigint origin_request_id "vacío en los datos iniciales"
-        varchar active_name UK "generada: name si ACTIVE, ai_ci"
+        varchar active_name UK "generada: name_key si ACTIVE"
     }
     color_request {
         bigint id PK "número de la solicitud"

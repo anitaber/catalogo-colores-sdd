@@ -137,6 +137,22 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
   prompt se aplicaron las 11 sin preguntas.
 
+## 2026-12-05 · /speckit-checklist y decisiones D17–D23
+
+- Prompt: `docs/prompts/features/001-registro-aprobacion-colores/04-checklist.md`. Generado
+  `checklists/catalogo.md` con 40 preguntas sin marcar (las 6 dimensiones del profesor).
+- La IA señaló los huecos; las decisiones son mías: D17 un usuario con los dos roles puede aprobar
+  su propia solicitud; D18 número de solicitud único y correlativo; D19 catálogo por fecha de
+  aprobación descendente (datos iniciales al final) y solicitudes por fecha de registro
+  descendente; D20 el detalle lista hijos Activos e Inactivos; D21 la denominación se guarda como
+  la escribe el Creador (la normalización solo compara); D22 valores en mayúsculas, convertidos
+  por el sistema, «RAL» con espacio y CMYK sin espacios; D23 los datos iniciales sin fecha de
+  vigencia desde.
+- La IA me preguntó lo que mi respuesta dejaba abierto (cómo aplicar «mayúsculas», el orden de
+  las solicitudes y la fecha de los datos iniciales); no lo decidió.
+- Ajustes en el plan: columna `name_key` normalizada además de la denominación original (D21),
+  patrones en mayúsculas (D22), `validFrom` vacía en la semilla (D23), orden en R-12.
+
 ## 2026-12-05 · Decisiones D14–D16 (antes del checklist)
 
 - Detectado por la IA (las dos sesiones) al preparar el prompt del checklist: la spec no definía

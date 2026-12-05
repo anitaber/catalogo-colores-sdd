@@ -2,7 +2,7 @@
 
 **Feature**: `001-registro-aprobacion-colores` | **Fecha**: 2026-12-05
 **Entrada**: `docs/prompts/features/001-registro-aprobacion-colores/03-plan.md`, `spec.md`
-(clarificada, D1–D16) y constitución v1.1.0.
+(clarificada, D1–D23) y constitución v1.1.0.
 
 Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones marcadas
 «decisión de Anita» las tomó la dueña del producto (P1–P5 del prompt); la IA solo las documenta.
@@ -122,9 +122,11 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
 - **Decisión**: **sin bloqueo optimista** (`@Version`), decisión de la constitución para la
   prueba de concepto. La denominación única (RN-04) se comprueba en el dominio al registrar, al
   editar y al aprobar (D2, D10). Como defensa adicional, la tabla `color` tiene una columna
-  generada `active_name` (`name` si el registro está Activo, `NULL` si no) con índice único y
-  collation `utf8mb4_0900_ai_ci`, que compara sin mayúsculas ni tildes; el dominio guarda la
-  denominación sin espacios a los lados ni repetidos (normalización de D14): dos aprobaciones simultáneas con la misma denominación no pueden dejar dos Activos; la
+  `name_key` con la denominación normalizada por el dominio (sin espacios a los lados ni
+  repetidos) y collation `utf8mb4_0900_ai_ci`, que compara sin mayúsculas ni tildes (D14); la
+  denominación original se guarda aparte, tal como la escribe el Creador (D21). La columna
+  generada `active_name` (`name_key` si el registro está Activo, `NULL` si no) tiene índice
+  único: dos aprobaciones simultáneas con la misma denominación no pueden dejar dos Activos; la
   segunda falla y se traduce al mismo error `NAME_ALREADY_EXISTS` (422).
 - **Riesgo aceptado**: dos acciones simultáneas sobre la **misma solicitud** (por ejemplo,
   aprobar y observar a la vez) pueden pisarse; con un Creador y un Aprobador por solicitud el
@@ -157,7 +159,7 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
 
 - **Decisión**: migración Flyway `V2__seed_reference_data.sql` con los 8 grupos de color, los
   12 BASICO (`BAS-001`…`BAS-012`) y las 4 excepciones protegidas (`EXC-001`…`EXC-004`), todos
-  Activos, con `validFrom` = fecha de la migración, `origin_request_id` vacío y `protected` en
+  Activos, con `validFrom` vacía (D23), `origin_request_id` vacío y `protected` en
   verdadero para las excepciones. Se aplica una sola vez al arrancar.
 - **Razón**: FR-017 y D8; la constitución v1.0.1 (Principio V) admite los datos iniciales sin
   solicitud de origen.
@@ -187,7 +189,9 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
   solicitudes: `status` y `creator` (opcional). El Creador ve todas las solicitudes en solo
   lectura (D6); las «pendientes» del Aprobador son `status=VERIFIED`. Índices en
   `color(group_code)`, `color(parent_color_id)`, `color(status)`, `color(name)` y
-  `color_request(status)` para SC-006 (< 2 s con 1000 colores).
+  `color_request(status)` para SC-006 (< 2 s con 1000 colores). Orden (D19): catálogo por
+  `valid_from` descendente con los datos iniciales (sin fecha) al final por código; solicitudes
+  por fecha de registro descendente.
 - **Alternativas**: un endpoint `/pending` aparte — rechazada: es el mismo filtro por estado
   (Principio VII).
 

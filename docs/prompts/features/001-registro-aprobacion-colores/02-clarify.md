@@ -31,6 +31,13 @@ pregúntala y espera mi respuesta; no la decidas por tu cuenta.
 | D14 | Para comprobar que la denominación es única, ¿cómo se compara con las existentes? | A) Solo sin distinguir mayúsculas · B) Sin mayúsculas y sin espacios sobrantes · C) Normalizada: sin mayúsculas, sin tildes y sin espacios sobrantes | **C** — «  marron » coincide con «Marrón». *(Fuente: decisión de la dueña del producto, 2026-12-05, al preparar el checklist.)* |
 | D15 | ¿Cuál es el largo máximo de la denominación? | Respuesta corta | **150 caracteres.** *(Fuente: decisión de la dueña del producto, 2026-12-05, al preparar el checklist.)* |
 | D16 | Un color cuya fecha de vigencia hasta es hoy, ¿sigue vigente? | A) Sí, hasta el final del día · B) No, deja de estar vigente ese día | **A** — Sigue vigente; deja de estarlo desde el día siguiente. *(Fuente: decisión de la dueña del producto, 2026-12-05, al preparar el checklist.)* |
+| D17 | Un usuario con los roles Creador y Aprobador, ¿puede aprobar una solicitud que él mismo registró? | A) Sí · B) No | **A** *(Fuente: decisión de la dueña del producto, 2026-12-05, al revisar el checklist.)* |
+| D18 | ¿Cómo se identifica el número de la solicitud? | A) Único y correlativo · B) Sin regla | **A** *(Fuente: decisión de la dueña del producto, 2026-12-05, al revisar el checklist.)* |
+| D19 | ¿En qué orden se muestran los resultados? | Respuesta corta | **Catálogo por fecha de aprobación descendente (datos iniciales al final, por código); solicitudes por fecha de registro descendente.** *(Fuente: decisión de la dueña del producto, 2026-12-05, al revisar el checklist.)* |
+| D20 | El detalle de un color, ¿lista solo los hijos Activos? | A) Solo Activos · B) Activos e Inactivos | **B** *(Fuente: decisión de la dueña del producto, 2026-12-05, al revisar el checklist.)* |
+| D21 | ¿La denominación se guarda normalizada? | A) Sí · B) No: se guarda como la escribe el Creador; la normalización solo sirve para comparar | **B** *(Fuente: decisión de la dueña del producto, 2026-12-05, al revisar el checklist.)* |
+| D22 | ¿Cómo se escriben los valores? | A) Se convierten a mayúsculas · B) Se rechazan si no están en mayúsculas | **A** — En mayúsculas, convertidos por el sistema; «RAL» con un espacio antes de los dígitos; CMYK sin espacios tras las comas. *(Fuente: decisión de la dueña del producto, 2026-12-05, al revisar el checklist.)* |
+| D23 | ¿Qué fecha de vigencia desde tienen los datos iniciales? | A) La de carga · B) Ninguna | **B** — Vacía, y en el catálogo van al final. *(Fuente: decisión de la dueña del producto, 2026-12-05, al revisar el checklist.)* |
 
 ## Resultado esperado
 - Sección `## Clarifications` con la sesión de hoy y cada pregunta → respuesta.

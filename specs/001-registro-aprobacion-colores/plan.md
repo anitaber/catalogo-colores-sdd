@@ -3,7 +3,7 @@
 **Branch**: `001-registro-aprobacion-colores` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/001-registro-aprobacion-colores/spec.md` (clarificada,
-D1–D16) y prompt `docs/prompts/features/001-registro-aprobacion-colores/03-plan.md`.
+D1–D23) y prompt `docs/prompts/features/001-registro-aprobacion-colores/03-plan.md`.
 
 ## Summary
 
@@ -49,7 +49,7 @@ JaCoCo (≥ 80 % de líneas), Postman/Newman y `curl`
 
 | Principio | Cómo lo cumple el plan | Antes | Después del diseño |
 |---|---|---|---|
-| I. Especificación como fuente de verdad | El plan solo toma reglas de `spec.md` (D1–D16); no la modifica; prompt versionado en `docs/prompts/`; toda tarea citará FR/RN | ✅ PASS | ✅ PASS |
+| I. Especificación como fuente de verdad | El plan solo toma reglas de `spec.md` (D1–D23); no la modifica; prompt versionado en `docs/prompts/`; toda tarea citará FR/RN | ✅ PASS | ✅ PASS |
 | II. API-First (v1.1.0) | `api/openapi.yaml` escrito antes del código, versionado `/api/v1`; interfaces y DTOs generados con `org.openapi.generator` en `build/generated` (R-03); `Idempotency-Key` en los POST que crean o cambian de estado (R-05); errores RFC 9457 con `code` y mensaje en español (R-11); Postman derivado del contrato | ✅ PASS | ✅ PASS — contrato con 12 operaciones validado |
 | III. Test-First | Pruebas de dominio, integración con Testcontainers MySQL, ArchUnit, Postman; ≥ 1 prueba por criterio; JaCoCo 80 % (R-13); `tasks.md` listará cada prueba antes de su implementación | ✅ PASS | ✅ PASS |
 | IV. Hexagonal en un solo módulo | Un proyecto Gradle; `domain` Java puro con agregados, objetos de valor y **puertos de salida**; `application` con un caso de uso por operación y **sin Spring** (`jakarta.transaction.Transactional`, beans en `infrastructure.config`); `infrastructure` rest/persistence/config (R-01); ArchUnit lo verifica | ✅ PASS | ✅ PASS — estructura abajo |
@@ -85,7 +85,7 @@ JaCoCo (≥ 80 % de líneas), Postman/Newman y `curl`
 
 ```text
 specs/001-registro-aprobacion-colores/
-├── spec.md              # Especificación clarificada (D1–D16)
+├── spec.md              # Especificación clarificada (D1–D23)
 ├── plan.md              # Este archivo
 ├── research.md          # Fase 0: decisiones R-01 a R-15
 ├── data-model.md        # Fase 1: glosario, dominio, estados, validaciones, modelo relacional

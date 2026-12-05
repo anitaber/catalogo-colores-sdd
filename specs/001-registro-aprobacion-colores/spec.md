@@ -54,7 +54,7 @@ stateDiagram-v2
 ### Session 2026-12-05
 
 Decisiones de la dueña del producto, tomadas de la documentación del sistema real
-(`docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, D1–D16):
+(`docs/prompts/features/001-registro-aprobacion-colores/02-clarify.md`, D1–D23):
 
 - Q: Si el color padre deja de estar vigente entre la verificación y la aprobación, ¿qué pasa al aprobar? → A: Se aprueba igual; el color padre no se vuelve a comprobar al aprobar (D1).
 - Q: Si dos solicitudes con la misma denominación se verifican a la vez, ¿cómo se evita que ambas queden aprobadas? → A: Al aprobar se vuelve a comprobar la denominación única; si ya existe un color Activo con esa denominación, la aprobación se rechaza y la solicitud sigue en VERIFICADO (D2, corregida el 2026-12-05 por chocar con RN-04).
@@ -72,6 +72,13 @@ Decisiones de la dueña del producto, tomadas de la documentación del sistema r
 - Q: Para comprobar que la denominación es única, ¿cómo se compara con las existentes? → A: Normalizada: sin distinguir mayúsculas ni tildes y sin contar los espacios a los lados ni los espacios repetidos; «  marron » coincide con «Marrón» (D14).
 - Q: ¿Cuál es el largo máximo de la denominación? → A: 150 caracteres (D15).
 - Q: Un color cuya fecha de vigencia hasta es hoy, ¿sigue vigente? → A: Sí; deja de estar vigente desde el día siguiente (D16).
+- Q: Un usuario con los roles Creador y Aprobador, ¿puede aprobar una solicitud que él mismo registró? → A: Sí (D17).
+- Q: ¿Cómo se identifica el número de la solicitud? → A: Es único y correlativo (D18).
+- Q: ¿En qué orden se muestran los resultados? → A: El catálogo, por fecha de aprobación descendente, con los datos iniciales al final ordenados por código; las solicitudes, por fecha de registro descendente (D19).
+- Q: El detalle de un color, ¿lista solo los hijos Activos? → A: No; lista los hijos Activos e Inactivos (D20).
+- Q: ¿La denominación se guarda normalizada? → A: No; se guarda tal como la escribe el Creador; la normalización solo sirve para compararla con las existentes (D21).
+- Q: ¿Cómo se escriben los valores? → A: En mayúsculas: si el Creador los escribe en minúsculas, el sistema los convierte; «RAL» lleva un espacio antes de los dígitos y CMYK va sin espacios tras las comas (D22).
+- Q: ¿Qué fecha de vigencia desde tienen los datos iniciales? → A: Ninguna; queda vacía porque no se aprobaron (D23).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -132,7 +139,7 @@ verificar y eliminar; tareas marcadas y commits que las citan.
 12. **US1-CA12** — **Given** una solicitud VERIFICADO, **When** su Creador intenta editarla o
     eliminarla, **Then** se rechaza porque la transición no está permitida.
 13. **US1-CA13** — **Given** un Creador, **When** registra y verifica un color del grupo
-    EXCEPCION «Bicolor rojo y blanco» con valor `Bicolor` y sin color padre, **Then** la
+    EXCEPCION «Bicolor rojo y blanco» con valor `BICOLOR` y sin color padre, **Then** la
     solicitud pasa a VERIFICADO.
 
 ---
@@ -245,7 +252,10 @@ paginadas; tareas marcadas y commits que las citan.
 - Valor con formato inválido para su grupo de color: BASICO o HEXADECIMAL sin `#`, con menos o
   más de 6 caracteres o con caracteres no hexadecimales; RAL sin «RAL» o sin 4 dígitos; VITA
   con letra fuera de A–D o dígito fuera de 1–4; CMYK con menos de cuatro valores o un valor
-  mayor a 100; EXCEPCION con un valor distinto de Transparente, Bicolor, Tricolor o Multicolor.
+  mayor a 100 o con espacios tras las comas; EXCEPCION con un valor distinto de TRANSPARENTE,
+  BICOLOR, TRICOLOR o MULTICOLOR.
+- Valor escrito en minúsculas (por ejemplo `#40e0d0` o `ral 3020`): se acepta y se guarda en
+  mayúsculas (D22).
 - Valor vacío en un grupo distinto de EXCEPCION.
 - Color padre que no es BASICO, que no está vigente o que no existe.
 - Color padre informado en un color BASICO o EXCEPCION.
@@ -311,16 +321,18 @@ paginadas; tareas marcadas y commits que las citan.
   historial no se modifica ni se borra.
 - **FR-013**: El sistema MUST permitir consultar los registros del catálogo filtrando por grupo
   de color, color padre, estado del registro y texto (código o denominación), con resultados
-  paginados.
+  paginados y ordenados por fecha de aprobación descendente; los datos iniciales, que no tienen
+  fecha de aprobación, van al final ordenados por código (D19).
 - **FR-014**: El sistema MUST permitir consultar el detalle de un registro del catálogo con su
-  lista de colores hijos.
+  lista de colores hijos, Activos e Inactivos (D20).
 - **FR-015**: El sistema MUST permitir al Creador consultar las solicitudes filtradas por estado
   (las de otros Creadores en solo lectura) y al Aprobador consultar las solicitudes VERIFICADAS
-  pendientes de decisión.
+  pendientes de decisión, ordenadas por fecha de registro descendente (D19).
 - **FR-016**: El sistema MUST permitir consultar el historial de una solicitud en orden
   cronológico.
 - **FR-017**: El catálogo MUST iniciar con los datos de la sección «Datos iniciales
-  (semilla)», todos Activos, con sus códigos propios y sin solicitud de origen.
+  (semilla)», todos Activos, con sus códigos propios, sin solicitud de origen y con la fecha de
+  vigencia desde vacía (D23).
 - **FR-018**: Todos los mensajes al usuario MUST estar en español.
 
 ### Business Rules
@@ -331,12 +343,15 @@ paginadas; tareas marcadas y commits que las citan.
   |---|---|---|---|
   | BASICO (Básico) | Obligatorio | `#` y 6 caracteres hexadecimales | `#FF0000` |
   | HEXADECIMAL (Específico) | Obligatorio | `#` y 6 caracteres hexadecimales | `#3CB371` |
-  | RAL | Obligatorio | «RAL» y 4 dígitos | `RAL 3020` |
-  | PANTONE | Obligatorio | 2 a 4 dígitos y hasta 3 letras, con o sin «Pantone» | `Pantone 286 C` |
+  | RAL | Obligatorio | «RAL», un espacio y 4 dígitos | `RAL 3020` |
+  | PANTONE | Obligatorio | 2 a 4 dígitos y hasta 3 letras, con o sin «PANTONE» | `PANTONE 286 C` |
   | VITA | Obligatorio | Letra A–D, dígito 1–4 y opcional «.5» | `A3.5` |
-  | CMYK | Obligatorio | Cuatro porcentajes de 0 a 100 separados por comas | `0,100,100,0` |
-  | INDICE_COLOR | Obligatorio | Texto del índice de color | `CI Pigment Blue 15:3` |
-  | EXCEPCION (Excepción) | Opcional | Transparente, Bicolor, Tricolor o Multicolor | `Transparente` |
+  | CMYK | Obligatorio | Cuatro porcentajes de 0 a 100 separados por comas, sin espacios | `0,100,100,0` |
+  | INDICE_COLOR | Obligatorio | Texto del índice de color | `CI PIGMENT BLUE 15:3` |
+  | EXCEPCION (Excepción) | Opcional | TRANSPARENTE, BICOLOR, TRICOLOR o MULTICOLOR | `TRANSPARENTE` |
+
+  Los valores se guardan en mayúsculas: si el Creador los escribe en minúsculas, el sistema los
+  convierte antes de comprobar el formato (D22).
 
 - **RN-02 — Color padre por grupo de color**: BASICO y EXCEPCION no admiten color padre;
   HEXADECIMAL exige un color padre; RAL, PANTONE, VITA, CMYK e INDICE_COLOR lo admiten de forma
@@ -345,13 +360,15 @@ paginadas; tareas marcadas y commits que las citan.
   no puede ser padre de sí mismo ni formar relaciones circulares.
 - **RN-04 — Denominación única**: la denominación no puede repetirse entre los colores Activos
   del catálogo. Se compara normalizada: sin distinguir mayúsculas ni tildes y sin contar los
-  espacios a los lados ni los espacios repetidos (D14). Se comprueba al registrar y al editar la
+  espacios a los lados ni los espacios repetidos (D14); la denominación se guarda tal como la
+  escribe el Creador (D21). Se comprueba al registrar y al editar la
   solicitud, y otra vez al aprobar. El valor sí puede repetirse.
 - **RN-05 — Un color por solicitud**: cada solicitud de creación propone exactamente un color.
 - **RN-06 — Acciones del Creador**: solo el Creador de una solicitud puede editarla, verificarla,
   corregirla o eliminarla.
 - **RN-07 — Acciones del Aprobador**: solo un usuario con rol Aprobador puede aprobar, observar o
-  rechazar, y solo sobre solicitudes VERIFICADO.
+  rechazar, y solo sobre solicitudes VERIFICADO. Un usuario con los roles Creador y Aprobador
+  puede decidir también sobre las solicitudes que él mismo registró (D17).
 - **RN-08 — Comentarios**: observar y rechazar exigen un comentario de 1 a 1000 caracteres;
   aprobar no lleva comentario; el Creador no deja comentarios.
 - **RN-09 — Consolidación al aprobar**: al aprobar se asignan el código correlativo
@@ -395,7 +412,7 @@ llevan códigos propios, distintos del correlativo de los colores aprobados (D8)
 ### Key Entities *(include if feature involves data)*
 
 - **Solicitud de color (documento)**: propuesta de un color para incorporar al catálogo. Tiene
-  número, tipo de acción (Creación), estado, Creador, fechas de cada acción, el color propuesto y
+  número (único y correlativo, D18), tipo de acción (Creación), estado, Creador, fechas de cada acción, el color propuesto y
   su historial.
 - **Color (registro del catálogo)**: color aprobado. Tiene código, denominación, grupo de color,
   valor, color padre opcional, vigencia (desde y hasta), estado del registro (Activo / Inactivo)
