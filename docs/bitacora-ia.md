@@ -458,3 +458,24 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   enviados); un mismo usuario actúa según sus roles, como D17; al validar no se comprueba la
   denominación única, que se comprueba otra vez al aprobar.
 - Aceptado: el delta del CR-001 en la spec 001 con las 3 decisiones.
+
+## 2026-12-05 · CR-001 — paso 3: /speckit-clarify
+
+- Revisé solo lo que cambió con el CR. Resultado: «No critical ambiguities detected worth formal
+  clarification»; las 3 dudas que tenía el CR ya se resolvieron en la especificación.
+- Sin cambios en la spec. El checklist de calidad de la 001 sigue en 16/16.
+- Aceptado: sin preguntas; se sigue con el plan.
+
+## 2026-12-05 · CR-001 — paso 4: plan
+
+- Seguí el formato del commit de plan del CR del profesor: la revisión del CR en `plan.md`, la
+  constitución evaluada de nuevo, decisiones R-xx en `research.md`, `data-model.md`, el contrato
+  1.1.0, `contracts/README.md` y `quickstart.md`. Lo adapté sin rediseñar nada.
+- Decisiones técnicas propuestas: R-16 (enums y rol exigido según el estado; observar y rechazar
+  se reutilizan), R-17 (sin migración: las columnas son VARCHAR sin CHECK), R-18 (contrato 1.1.0
+  compatible en `/api/v1` con `validateColorRequest`), R-19 (sin códigos de error nuevos), R-20
+  (pruebas de regresión y helper de validar).
+- Análisis de impacto al final de `plan.md`: qué cambia, qué no, datos existentes y reversión.
+- `./gradlew check` en verde con el contrato 1.1.0. Mientras no se implemente el CR, la
+  operación nueva usa la implementación por defecto del código generado y responde 501.
+- Aceptado: el plan del CR-001 con R-16 a R-20 y el contrato 1.1.0.

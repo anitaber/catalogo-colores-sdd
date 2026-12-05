@@ -31,6 +31,7 @@ Variables de apoyo:
 ```bash
 API=http://localhost:8080/api/v1
 C='-H X-Usuario:ana -H X-Rol:CREATOR'        # Creador
+E='-H X-Usuario:eva -H X-Rol:EVALUATOR'      # Evaluador (CR-001)
 A='-H X-Usuario:luis -H X-Rol:APPROVER'      # Aprobador
 J='-H Content-Type:application/json'
 ```
@@ -40,9 +41,10 @@ J='-H Content-Type:application/json'
 | 1 | Datos iniciales | `curl -s "$API/colors?group=BASIC" $C` | 12 colores `BAS-001`…`BAS-012`, Activos | FR-017 |
 | 2 | Registrar | `curl -s -X POST $API/color-requests $C $J -H 'Idempotency-Key: demo-1' -d '{"name":"Turquesa","group":"BASIC","value":"#40E0D0"}'` | 201, `status: DRAFTED` (anotar `id`) | US1-CA01 |
 | 3 | Verificar | `curl -s -X POST $API/color-requests/{id}/verification $C -H 'Idempotency-Key: demo-2'` | 200, `status: VERIFIED` | US1-CA02 |
+| 3b | Validar (CR-001) | `curl -s -X POST $API/color-requests/{id}/validation $E -H 'Idempotency-Key: demo-2b'` | 200, `status: VALIDATED` | US2-CA13 |
 | 4 | Aprobar | `curl -s -X POST $API/color-requests/{id}/approval $A -H 'Idempotency-Key: demo-3'` | 200, `status: APPROVED`, color `COL-000001` Activo, `validFrom` = hoy | US2-CA01 |
 | 5 | Consultar el catálogo | `curl -s "$API/colors?text=turquesa" $C` | Aparece `COL-000001` «Turquesa» | US3-CA03 |
-| 6 | Historial | `curl -s $API/color-requests/{id}/history $C` | 3 entradas en orden: REGISTERED, VERIFIED, APPROVED | US3-CA07 |
+| 6 | Historial | `curl -s $API/color-requests/{id}/history $C` | 4 entradas en orden: REGISTERED, VERIFIED, VALIDATED, APPROVED (CR-001) | US3-CA07, US2-CA13 |
 
 ### Casos límite para la demo
 
@@ -54,6 +56,8 @@ J='-H Content-Type:application/json'
 | Rol equivocado | aprobar con `X-Rol: CREATOR` | 403 `ROLE_NOT_ALLOWED` (`rule: RN-07`) | US2-CA09 |
 | Reintento idempotente | repetir el paso 2 con la misma `Idempotency-Key` | misma respuesta 201, sin una segunda solicitud | R-05 |
 | Sin identidad | cualquier llamada sin `X-Usuario` | 401 `IDENTITY_MISSING` | R-04 |
+| Aprobar sin validar (CR-001) | aprobar una solicitud `VERIFIED` | 409 `TRANSITION_NOT_ALLOWED` | US2-CA08, US2-CA19 |
+| Validar con otro rol (CR-001) | validar con `X-Rol: APPROVER` | 403 `ROLE_NOT_ALLOWED` (`rule: RN-13`) | US2-CA18 |
 
 ## 5. Regla de arquitectura en vivo
 
