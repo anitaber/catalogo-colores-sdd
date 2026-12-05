@@ -254,6 +254,9 @@ paginadas; tareas marcadas y commits que las citan.
   eliminar una VERIFICADO, cualquier acción sobre una APROBADO, RECHAZADO o ELIMINADO.
 - Verificar, editar, corregir o eliminar la solicitud de otro Creador.
 - Comentario vacío, solo con espacios o de más de 1000 caracteres al observar o rechazar.
+- El mismo usuario repite una acción por doble clic o reintento (registrar, verificar, eliminar,
+  aprobar, observar o rechazar): la acción se aplica una sola vez y la repetición recibe el mismo
+  resultado; no se crean dos solicitudes ni dos colores, ni se consumen dos códigos.
 - El color padre deja de estar vigente entre la verificación y la aprobación: la aprobación
   procede igual (D1, US2-CA11).
 - Dos solicitudes con la misma denominación verificadas a la vez: se aprueba la primera; la
