@@ -48,7 +48,10 @@ Java puro (sin Spring, JPA ni Jackson). Records y `sealed interface` donde aport
 | `history` | `List<HistoryEntry>` | Una entrada por acción (D13) |
 
 Operaciones (cada una valida estado, rol y pertenencia, y agrega su entrada de historial):
-`register`, `edit`, `verify`, `delete`, `approve`, `returnWithComment`, `reject`.
+`register`, `edit`, `verify`, `validate` (CR-001), `delete`, `approve`, `returnWithComment`,
+`reject`. Desde el CR-001, `returnWithComment` y `reject` exigen el rol según el estado de origen
+(`VERIFIED` → `EVALUATOR`, `VALIDATED` → `APPROVER`) y comprueban primero la transición (R-16,
+R-19).
 
 ### 2.2 `ProposedColor` (objeto de valor)
 

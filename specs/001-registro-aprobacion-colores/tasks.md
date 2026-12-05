@@ -352,8 +352,9 @@ Checkpoint. Usuarios de las pruebas: `ana` (CREATOR), `eva` (EVALUATOR), `luis` 
 
 ### 8.1 Fundacional (bloquea el resto del CR)
 
-- [ ] T082 Línea base de regresión: en `main` (tag `v0.1.0`), `./gradlew check` en verde; anotar
-  aquí el número de pruebas y la cobertura antes de tocar código per R-20
+- [ ] T082 Línea base de regresión: en la rama del CR, antes de T083 (sin cambios de código
+  respecto de `v0.1.0`; solo documentos y el contrato 1.1.0), `./gradlew check` en verde; anotar
+  aquí el número de pruebas y la cobertura per R-20
 - [ ] T083 [Prueba] En `src/test/java/pe/sdd/colorcatalog/domain/model/RequestStatusTest.java`
   actualizar las transiciones permitidas de `RN11_lifecycleTransitions_areAllowed`: `VERIFIED` →
   `VALIDATED`, `RETURNED`, `REJECTED`; `VALIDATED` → `APPROVED`, `RETURNED`, `REJECTED`; y agregar a

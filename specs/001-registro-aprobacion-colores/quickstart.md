@@ -53,7 +53,7 @@ J='-H Content-Type:application/json'
 | Denominación repetida | `POST /color-requests` con `"name":"rojo"` | 422 `NAME_ALREADY_EXISTS` (`rule: RN-04`) | US1-CA09 |
 | CMYK fuera de rango | registrar `"group":"CMYK","value":"0,101,0,0"` y verificar | 422 `INVALID_VALUE_FORMAT` (`rule: RN-01`), sigue `DRAFTED` | US1-CA04 |
 | Observar sin comentario | `POST /{id}/return` con `{"comment":""}` | 422 `COMMENT_REQUIRED` (`rule: RN-08`) | US2-CA03 |
-| Rol equivocado | aprobar con `X-Rol: CREATOR` | 403 `ROLE_NOT_ALLOWED` (`rule: RN-07`) | US2-CA09 |
+| Rol equivocado | aprobar una solicitud `VALIDATED` con `X-Rol: CREATOR` (con una `VERIFIED` responde 409, CR-001, R-19) | 403 `ROLE_NOT_ALLOWED` (`rule: RN-07`) | US2-CA09 |
 | Reintento idempotente | repetir el paso 2 con la misma `Idempotency-Key` | misma respuesta 201, sin una segunda solicitud | R-05 |
 | Sin identidad | cualquier llamada sin `X-Usuario` | 401 `IDENTITY_MISSING` | R-04 |
 | Aprobar sin validar (CR-001) | aprobar una solicitud `VERIFIED` | 409 `TRANSITION_NOT_ALLOWED` | US2-CA08, US2-CA19 |

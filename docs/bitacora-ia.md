@@ -504,3 +504,16 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   el ROJO esperado. Las pruebas que cambian lo hacen solo por un escenario «modificado por
   CR-001» (R-20). Al final, una tabla de trazabilidad del CR.
 - Aceptado: la Phase 8 con T082 a T103.
+
+## 2026-12-05 · CR-001 — paso 7: /speckit-analyze
+
+- Analicé solo el CR (Phase 8). Resultado: 0 CRITICAL, 0 HIGH, 2 MEDIUM y 3 LOW; cobertura del
+  100 % (11 requisitos del CR, 22 tareas).
+- Correcciones aprobadas y aplicadas, como en el commit de análisis del CR del profesor:
+  - I1: el caso «Rol equivocado» del quickstart ahora dice que se aprueba una solicitud
+    VALIDATED, porque con R-19 una VERIFIED responde 409.
+  - U1: `validate` agregado a las operaciones de `ColorRequest` en `data-model.md` §2.1.
+  - A1: T082 corre la línea base en la rama del CR, antes de T083.
+- C1 (el motivo del rechazo en US2-CA17) y T1 (el glosario base de la constitución) quedan sin
+  cambios, con su justificación.
+- Aceptado: las correcciones de I1, U1 y A1.
