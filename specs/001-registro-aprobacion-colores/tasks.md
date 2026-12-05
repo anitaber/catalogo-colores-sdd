@@ -324,3 +324,9 @@ T038 RegisterColorRequestIT · T039 EditColorRequestIT · T040 VerifyColorReques
 | Acciones repetidas (R-05) | US1, US2 | T016, T038, T058 | T025, T026 |
 | Contrato `api/openapi.yaml` (Principio II) | Todas | T029, T050, T064 | T004, T048, T063, T075 |
 | Arquitectura (Principio IV, R-01) | Todas | T010 | T017–T028 |
+
+---
+
+## Phase 7: Convergence
+
+- [ ] T081 CRITICAL: Devolver en Problem Details (RFC 9457), en español y con código de error, las respuestas de ruta inexistente (404), método no soportado (405), tipo de contenido no soportado (415) y error inesperado (500), que hoy salen con el formato por defecto de Spring y en inglés; agregar antes sus códigos al catálogo de errores de `data-model.md` y una prueba en `test/contract/` por cada caso, per Constitution II, FR-018 (contradicts)

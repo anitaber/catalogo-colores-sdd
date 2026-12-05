@@ -395,3 +395,14 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Aceptado: el Pulido completo, el ajuste del quickstart (el health responde `"status":"UP"`
   junto con `groups`) y las notas del glosario sobre `comment` y `HistoryEntry`.
 
+
+## 2026-12-05 · /speckit-converge — feature 001
+
+- Revisado contra el código: 18 FR, SC-002 a SC-006, RN-01 a RN-12, los 32 criterios de
+  aceptación (cada uno con su prueba), las decisiones del plan y los principios de la
+  constitución.
+- Hallazgo único (F1, CRITICAL): una ruta inexistente (404), un método no soportado (405), un
+  tipo de contenido no soportado (415) y un error inesperado (500) responden con el formato por
+  defecto de Spring y en inglés, no en Problem Details en español (Constitución II, FR-018). Se
+  agregó la tarea T081 en la fase 7 (Convergence) de `tasks.md`.
+- Aceptado: el hallazgo F1 y la tarea T081 en la fase 7 (Convergence).
