@@ -52,7 +52,7 @@ JaCoCo (≥ 80 % de líneas), Postman/Newman y `curl`
 | I. Especificación como fuente de verdad | El plan solo toma reglas de `spec.md` (D1–D13); no la modifica; prompt versionado en `docs/prompts/`; toda tarea citará FR/RN | ✅ PASS | ✅ PASS |
 | II. API-First (v1.1.0) | `api/openapi.yaml` escrito antes del código, versionado `/api/v1`; interfaces y DTOs generados con `org.openapi.generator` en `build/generated` (R-03); `Idempotency-Key` en los POST que crean o cambian de estado (R-05); errores RFC 9457 con `code` y mensaje en español (R-11); Postman derivado del contrato | ✅ PASS | ✅ PASS — contrato con 12 operaciones validado |
 | III. Test-First | Pruebas de dominio, integración con Testcontainers MySQL, ArchUnit, Postman; ≥ 1 prueba por criterio; JaCoCo 80 % (R-13); `tasks.md` listará cada prueba antes de su implementación | ✅ PASS | ✅ PASS |
-| IV. Hexagonal en un solo módulo | Un proyecto Gradle; `domain` Java puro con agregados, objetos de valor y **puertos de salida**; `application` con un caso de uso por operación; `infrastructure` rest/persistence/config (R-01) | ✅ PASS | ✅ PASS — estructura abajo |
+| IV. Hexagonal en un solo módulo | Un proyecto Gradle; `domain` Java puro con agregados, objetos de valor y **puertos de salida**; `application` con un caso de uso por operación y **sin Spring** (`jakarta.transaction.Transactional`, beans en `infrastructure.config`); `infrastructure` rest/persistence/config (R-01); ArchUnit lo verifica | ✅ PASS | ✅ PASS — estructura abajo |
 | V. Integridad del catálogo | Reglas RN-01 a RN-12 como invariantes del dominio; transiciones validadas en `ColorRequest`; datos iniciales como única excepción (v1.0.1); código inmutable; sin borrado de registros | ✅ PASS | ✅ PASS — `data-model.md` §3–§6 |
 | VI. Auditoría y trazabilidad | Historial de solo inserción, una entrada por acción (D13, R-09); tabla operación → FR/RN abajo; commits citarán tareas; bitácora de IA | ✅ PASS | ✅ PASS |
 | VII. Simplicidad | Sin multi-módulo, sin seguridad, sin `@Version`, sin `ClockPort`, sin observabilidad; código en inglés según glosario. El generador y la idempotencia los exige el Principio II; las demás complejidades, en Complexity Tracking | ✅ PASS (con justificación) | ✅ PASS (con justificación) |
@@ -111,13 +111,14 @@ src/main/java/pe/sdd/colorcatalog/
 │                     # ColorCodeGeneratorPort, IdempotencyPort
 ├── application/
 │   ├── usecase/      # 12 puertos de entrada <Verbo>…UseCase (una operación cada uno)
-│   ├── service/      # Implementaciones de los casos de uso (@Transactional)
+│   ├── service/      # Implementaciones de los casos de uso (jakarta.transaction.Transactional,
+│   │                 # sin @Service ni nada de Spring)
 │   └── idempotency/  # IdempotentExecution (R-05)
 └── infrastructure/
     ├── rest/         # Controladores que implementan las interfaces generadas, ActorResolver
     │                 # (X-Usuario/X-Rol), mapeadores, ProblemDetailsHandler
     ├── persistence/  # Entidades JPA, repositorios Spring Data, adaptadores de los puertos
-    └── config/       # Configuración de Spring y wiring
+    └── config/       # Configuración de Spring; crea los beans de los casos de uso
 
 src/main/resources/
 ├── application.yml
@@ -138,6 +139,8 @@ Dockerfile · docker-compose.yml · .env.example
 `pe.sdd.colorcatalog` (Principio IV). Los puertos de salida van en `domain.port` porque así lo
 fija la constitución (el prompt los ubicaba en `application`; prevalece la constitución). El
 código generado desde el contrato queda en `build/generated/openapi` y no se versiona.
+`application` no depende de Spring (como el profesor): transacciones con
+`jakarta.transaction.Transactional` y beans creados en `infrastructure.config`.
 
 ## Complexity Tracking
 

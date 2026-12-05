@@ -15,10 +15,14 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
   `pe.sdd.colorcatalog` (decisión de Anita, P3) y capas por paquete: `domain`, `application`,
   `infrastructure` (`rest`, `persistence`, `config`). Los **puertos de salida viven en
   `domain.port`** y los **puertos de entrada** (un caso de uso por operación) en
-  `application.usecase`.
+  `application.usecase`. **`application` tampoco depende de Spring**: las transacciones usan
+  `jakarta.transaction.Transactional` (estándar de Jakarta EE, que Spring respeta), sin
+  `@Service`; los casos de uso se crean como beans en `infrastructure.config`.
 - **Razón**: Principio IV de la constitución («`domain`: reglas, agregados, objetos de valor y
   puertos de salida»; «`application`: casos de uso, uno por operación»). El prompt proponía los
-  puertos de salida en `application`; prevalece la constitución.
+  puertos de salida en `application`; prevalece la constitución. Lo de Spring sigue al profesor
+  (clase del 22/11: poner anotaciones de Spring en `application` «rompe la flecha» de
+  dependencias; su `OrderService` usa `jakarta.transaction.Transactional`).
 - **Alternativas**: multi-módulo como el profesor (`:domain`, `:application`, `:adapters:*`) —
   rechazada por la constitución (complejidad sin valor en una prueba de concepto); capas
   simples sin puertos — rechazada: no permite probar el dominio sin Spring ni verificar la
@@ -195,7 +199,8 @@ Formato de cada decisión: **Decisión / Razón / Alternativas**. Las decisiones
   - **Casos de uso**: dobles en memoria de los puertos de salida (o Mockito).
   - **Integración**: `@SpringBootTest` + MockMvc + Testcontainers `mysql:8.4` (**H2 prohibido**),
     al menos una prueba por criterio de aceptación (US1-CA01…US3-CA07).
-  - **Arquitectura** (ArchUnit): `domain` sin frameworks; dependencias hacia el dominio; un
+  - **Arquitectura** (ArchUnit): `domain` sin frameworks; `application` sin
+    `org.springframework..` (R-01); dependencias hacia el dominio; un
     método público por puerto de entrada; adaptadores sin dependencias a implementaciones de
     `application`.
   - **Funcionales**: colección Postman `docs/postman/` derivada del contrato, ejecutable con

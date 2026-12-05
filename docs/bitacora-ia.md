@@ -137,6 +137,15 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   Spec Kit limita clarify a 5 preguntas interactivas; al traer las decisiones ya tomadas en el
   prompt se aplicaron las 11 sin preguntas.
 
+## 2026-12-05 · Corrección del plan: `application` sin Spring
+
+- Detectado por la segunda sesión de IA (revisora) y aprobado por mí: el plan ponía
+  `@Transactional` en `application` sin decir de qué librería; con la de Spring, `application`
+  dependería del framework, lo que el profesor advirtió en clase (22/11).
+- Cambio: `jakarta.transaction.Transactional` en `application`, sin `@Service`; beans de los casos
+  de uso en `infrastructure.config`; regla ArchUnit «`application` no depende de Spring». Sin
+  enmienda: el Principio IV solo prohíbe frameworks en `domain`.
+
 ## 2026-12-05 · Enmienda de la constitución v1.1.0
 
 - Decisión mía: la generación de interfaces desde OpenAPI (P2) y la idempotencia (P4) pasan de
