@@ -35,6 +35,7 @@ import pe.sdd.colorcatalog.application.usecase.EditColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.RegisterColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.RejectColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.ReturnColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.ValidateColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.VerifyColorRequestUseCase;
 import pe.sdd.colorcatalog.domain.exception.BusinessRuleException;
 import pe.sdd.colorcatalog.domain.exception.RoleNotAllowedException;
@@ -76,6 +77,7 @@ class ColorRequestsUS2ContractTest {
   @MockitoBean private ApproveColorRequestUseCase approve;
   @MockitoBean private ReturnColorRequestUseCase returnRequest;
   @MockitoBean private RejectColorRequestUseCase reject;
+  @MockitoBean private ValidateColorRequestUseCase validate; // CR-001
   @MockitoBean private IdempotentExecution idempotentExecution;
   // Consultas de la US3: el controlador las necesita, esta prueba no las usa.
   @MockitoBean private SearchColorRequestsUseCase searchRequests;
@@ -89,17 +91,18 @@ class ColorRequestsUS2ContractTest {
         .thenAnswer(inv -> ((Supplier<IdempotentResponse>) inv.getArgument(1)).get());
   }
 
-  private static ColorRequest verified() {
+  private static ColorRequest validated() {
     ColorRequest request =
         ColorRequest.register(
             12L, ANA, ProposedColor.of("Turquesa", ColorGroup.BASIC, "#40E0D0", null), false, NOW);
     request.verify(ANA, Optional.empty(), false, NOW.toLocalDate(), NOW);
+    request.validate(new Actor("eva", Role.EVALUATOR), NOW); // CR-001: el Aprobador decide sobre VALIDATED
     return request;
   }
 
   @Test
   void approveColorRequest_returns200_withRequestAndColor() throws Exception {
-    ColorRequest request = verified();
+    ColorRequest request = validated();
     Color color = request.approve(LUIS, () -> "COL-000001", false, LocalDate.of(2026, 12, 5), NOW);
     when(approve.approve(LUIS, 12L)).thenReturn(new ApprovalOutcome(request, color));
 
@@ -121,7 +124,7 @@ class ColorRequestsUS2ContractTest {
 
   @Test
   void returnColorRequest_withComment_returns200() throws Exception {
-    ColorRequest request = verified();
+    ColorRequest request = validated();
     request.returnWithComment(LUIS, "Corregir el valor del color", NOW);
     when(returnRequest.returnWithComment(LUIS, 12L, "Corregir el valor del color")).thenReturn(request);
 
@@ -138,7 +141,7 @@ class ColorRequestsUS2ContractTest {
 
   @Test
   void rejectColorRequest_withComment_returns200() throws Exception {
-    ColorRequest request = verified();
+    ColorRequest request = validated();
     request.reject(LUIS, "No corresponde", NOW);
     when(reject.reject(LUIS, 12L, "No corresponde")).thenReturn(request);
 

@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class SearchColorRequestsIT extends AbstractIntegrationTest {
 
   private long returned(String creator) throws Exception {
-    long id = verifiedId(creator, proposal(uniqueName("Ocre"), "BASIC", "#CC7722", null));
+    long id = validatedId(creator, proposal(uniqueName("Ocre"), "BASIC", "#CC7722", null));
     decide("luis", "APPROVER", id, "return", "Corregir").andExpect(status().isOk());
     return id;
   }
@@ -38,14 +38,20 @@ class SearchColorRequestsIT extends AbstractIntegrationTest {
     delete("eva", ana).andExpect(status().isForbidden());
   }
 
+  /** CR-001 (US3-CA06 modificado): el Evaluador ve las VERIFIED y el Aprobador las VALIDATED. */
   @Test
-  void US3_CA06_approverSeesOnlyVerified() throws Exception {
-    long id = verifiedId("ana", proposal(uniqueName("Coral"), "BASIC", "#FF7F50", null));
+  void US3_CA06_evaluatorSeesVerified_approverSeesValidated() throws Exception {
+    long verified = verifiedId("ana", proposal(uniqueName("Coral"), "BASIC", "#FF7F50", null));
+    long validated = validatedId("ana", proposal(uniqueName("Salmón"), "BASIC", "#FA8072", null));
 
-    query("luis", "APPROVER", REQUESTS + "?status=VERIFIED&size=100")
+    query("eva", "EVALUATOR", REQUESTS + "?status=VERIFIED&size=100")
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.content[*].status", everyItem(is("VERIFIED"))))
-        .andExpect(jsonPath("$.content[*].id", hasItems((int) id)));
+        .andExpect(jsonPath("$.content[*].id", hasItems((int) verified)));
+    query("luis", "APPROVER", REQUESTS + "?status=VALIDATED&size=100")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content[*].status", everyItem(is("VALIDATED"))))
+        .andExpect(jsonPath("$.content[*].id", hasItems((int) validated)));
   }
 
   @Test

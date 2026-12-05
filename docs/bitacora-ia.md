@@ -517,3 +517,27 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - C1 (el motivo del rechazo en US2-CA17) y T1 (el glosario base de la constitución) quedan sin
   cambios, con su justificación.
 - Aceptado: las correcciones de I1, U1 y A1.
+
+## 2026-12-05 · CR-001 — paso 8: /speckit-implement (T082 a T098)
+
+- T082, línea base: 260 pruebas en verde, con cobertura de 96,3 % en líneas y 88,9 % en ramas.
+- Test-first, con el ROJO de cada prueba visto antes de su código:
+  - T083: no compila (falta `VALIDATED`).
+  - T086 y T089: no compilan (faltan `validate` y el servicio).
+  - T092: responde 501.
+- Código:
+  - T084: `Role.EVALUATOR`, `RequestStatus.VALIDATED`, `HistoryAction.VALIDATED` y la tabla de
+    transiciones.
+  - T088: `ColorRequest.validate` y el rol según el estado de origen; primero la transición
+    (409) y después el rol (403).
+  - T091: `ValidateColorRequestService`.
+  - T093: `validateColorRequest` en el controlador.
+  - Sin migración.
+- Desvíos respecto de las tareas (anotados en `tasks.md`):
+  - El checkpoint 8.1 no pudo quedar en verde, porque 23 pruebas aprueban desde `VERIFIED`.
+    Por eso un solo commit para T082 a T098.
+  - Dos pruebas no listadas cambian: `ActorTest` y `ColorRequestsUS2ContractTest`.
+  - T085 usa el controlador de prueba de `IdentityIT`.
+- Resultado: 296 pruebas en verde (36 nuevas), con cobertura de 96,4 % en líneas y 89,1 % en
+  ramas.
+- Aceptado: T082 a T098 y los desvíos anotados, en un solo commit.

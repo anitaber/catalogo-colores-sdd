@@ -15,6 +15,7 @@ import pe.sdd.colorcatalog.application.service.GetColorDetailService;
 import pe.sdd.colorcatalog.application.service.GetColorRequestService;
 import pe.sdd.colorcatalog.application.service.GetRequestHistoryService;
 import pe.sdd.colorcatalog.application.service.RegisterColorRequestService;
+import pe.sdd.colorcatalog.application.service.ValidateColorRequestService;
 import pe.sdd.colorcatalog.application.service.VerifyColorRequestService;
 import pe.sdd.colorcatalog.domain.port.ColorCodeGeneratorPort;
 import pe.sdd.colorcatalog.domain.port.ColorRepositoryPort;
@@ -55,6 +56,13 @@ public class UseCaseConfig {
   public VerifyColorRequestService verifyColorRequestService(
       ColorRequestRepositoryPort requests, ColorRepositoryPort colors, Clock clock) {
     return new VerifyColorRequestService(requests, colors, clock);
+  }
+
+  /** CR-001 (FR-019). */
+  @Bean
+  public ValidateColorRequestService validateColorRequestService(
+      ColorRequestRepositoryPort requests, Clock clock) {
+    return new ValidateColorRequestService(requests, clock);
   }
 
   @Bean

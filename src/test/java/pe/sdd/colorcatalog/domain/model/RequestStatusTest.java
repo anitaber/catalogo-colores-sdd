@@ -16,14 +16,17 @@ import org.junit.jupiter.params.provider.MethodSource;
 import pe.sdd.colorcatalog.domain.exception.FinalStateException;
 import pe.sdd.colorcatalog.domain.exception.TransitionNotAllowedException;
 
-/** Ciclo de vida de la solicitud (spec, RN-10 y RN-11). T011. */
+/** Ciclo de vida de la solicitud (spec, RN-10 y RN-11). T011; CR-001: T083. */
 class RequestStatusTest {
 
   private static final Map<RequestStatus, Set<RequestStatus>> ALLOWED =
       Map.of(
           RequestStatus.DRAFTED,
               EnumSet.of(RequestStatus.DRAFTED, RequestStatus.VERIFIED, RequestStatus.DELETED),
+          // CR-001 (R-16): VERIFIED ya no pasa a APPROVED; primero la valida el Evaluador.
           RequestStatus.VERIFIED,
+              EnumSet.of(RequestStatus.VALIDATED, RequestStatus.RETURNED, RequestStatus.REJECTED),
+          RequestStatus.VALIDATED,
               EnumSet.of(RequestStatus.APPROVED, RequestStatus.RETURNED, RequestStatus.REJECTED),
           RequestStatus.RETURNED, EnumSet.of(RequestStatus.DRAFTED, RequestStatus.DELETED));
 
@@ -56,6 +59,13 @@ class RequestStatusTest {
     }
   }
 
+  @Test
+  void CR001_verifiedToApproved_isRejected() {
+    assertThat(RequestStatus.VERIFIED.canTransitionTo(RequestStatus.APPROVED)).isFalse();
+    assertThatThrownBy(() -> RequestStatus.VERIFIED.checkTransitionTo(RequestStatus.APPROVED))
+        .isInstanceOf(TransitionNotAllowedException.class);
+  }
+
   @ParameterizedTest
   @EnumSource(names = {"APPROVED", "REJECTED", "DELETED"})
   void RN10_finalStates_admitNoAction(RequestStatus finalStatus) {
@@ -70,7 +80,7 @@ class RequestStatusTest {
   }
 
   @ParameterizedTest
-  @EnumSource(names = {"DRAFTED", "VERIFIED", "RETURNED"})
+  @EnumSource(names = {"DRAFTED", "VERIFIED", "VALIDATED", "RETURNED"})
   void RN10_openStates_areNotFinal(RequestStatus status) {
     assertThat(status.isFinal()).isFalse();
   }

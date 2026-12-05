@@ -33,7 +33,7 @@ class ActorTest {
   }
 
   @Test
-  void roles_areOnlyCreatorAndApprover() {
-    assertThat(Role.values()).containsExactly(Role.CREATOR, Role.APPROVER);
+  void CR001_roles_areCreatorEvaluatorAndApprover() {
+    assertThat(Role.values()).containsExactly(Role.CREATOR, Role.EVALUATOR, Role.APPROVER);
   }
 }

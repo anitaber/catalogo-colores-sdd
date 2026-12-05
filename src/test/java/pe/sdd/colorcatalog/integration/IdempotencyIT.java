@@ -47,6 +47,12 @@ class IdempotencyIT extends AbstractIntegrationTest {
     assertThat(countRequests(name)).isEqualTo(1L);
 
     twice("ana", "CREATOR", "/" + id + "/verification", null);
+    String validation = twice("eva", "EVALUATOR", "/" + id + "/validation", null); // CR-001
+    assertThat((String) JsonPath.read(validation, "$.status")).isEqualTo("VALIDATED");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT COUNT(*) FROM request_history WHERE request_id = ? AND action = 'VALIDATED'", Long.class, id))
+        .isEqualTo(1L);
     Long codesBefore = jdbc.queryForObject("SELECT next_value FROM sequence_counter WHERE name = 'COLOR'", Long.class);
 
     String approval = twice("luis", "APPROVER", "/" + id + "/approval", null);
@@ -67,8 +73,8 @@ class IdempotencyIT extends AbstractIntegrationTest {
 
   @Test
   void return_and_reject_twice_returnSameResponse() throws Exception {
-    long returned = verifiedId("ana", proposal(uniqueName("Ocre"), "BASIC", "#CC7722", null));
-    long rejected = verifiedId("ana", proposal(uniqueName("Ámbar"), "BASIC", "#FFBF00", null));
+    long returned = validatedId("ana", proposal(uniqueName("Ocre"), "BASIC", "#CC7722", null));
+    long rejected = validatedId("ana", proposal(uniqueName("Ámbar"), "BASIC", "#FFBF00", null));
 
     twice("luis", "APPROVER", "/" + returned + "/return", "{\"comment\":\"Corregir\"}");
     twice("luis", "APPROVER", "/" + rejected + "/rejection", "{\"comment\":\"No\"}");

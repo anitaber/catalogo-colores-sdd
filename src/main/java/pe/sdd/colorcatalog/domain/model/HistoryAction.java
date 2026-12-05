@@ -5,6 +5,8 @@ public enum HistoryAction {
   REGISTERED,
   EDITED,
   VERIFIED,
+  /** El Evaluador validó la solicitud (CR-001). */
+  VALIDATED,
   DELETED,
   APPROVED,
   RETURNED,

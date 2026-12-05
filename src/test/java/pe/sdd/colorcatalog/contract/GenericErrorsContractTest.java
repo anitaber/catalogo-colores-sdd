@@ -30,6 +30,7 @@ import pe.sdd.colorcatalog.application.usecase.RejectColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.ReturnColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.SearchColorRequestsUseCase;
 import pe.sdd.colorcatalog.application.usecase.SearchColorsUseCase;
+import pe.sdd.colorcatalog.application.usecase.ValidateColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.VerifyColorRequestUseCase;
 import pe.sdd.colorcatalog.infrastructure.rest.ActorResolver;
 import pe.sdd.colorcatalog.infrastructure.rest.ColorController;
@@ -53,6 +54,7 @@ class GenericErrorsContractTest {
   @MockitoBean private ApproveColorRequestUseCase approve;
   @MockitoBean private ReturnColorRequestUseCase returnRequest;
   @MockitoBean private RejectColorRequestUseCase reject;
+  @MockitoBean private ValidateColorRequestUseCase validate; // CR-001
   @MockitoBean private IdempotentExecution idempotentExecution;
   @MockitoBean private SearchColorsUseCase searchColors;
   @MockitoBean private GetColorDetailUseCase colorDetail;
