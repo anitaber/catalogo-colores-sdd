@@ -1,3 +1,19 @@
+<!--
+Sync Impact Report
+- Version: 1.0.0 → 1.0.1 (PATCH: aclaración, sin cambios de principios)
+- Principio modificado: V. Integridad del catálogo de colores — la regla «un color MUST NOT
+  entrar al catálogo sin una solicitud aprobada» admite como única excepción los datos iniciales
+  (semilla) que defina la especificación, sin solicitud de origen.
+- Ajustes derivados: Contexto del producto (misma excepción); Governance (nuevo «Historial de
+  enmiendas»).
+- Motivo: la spec 001 (FR-017 y D8 de clarify) carga 16 colores iniciales sin solicitud, como el
+  sistema real; sin la aclaración, /speckit-analyze lo marcaría CRITICAL.
+- Plantillas: plan-template ✅ sin cambios · spec-template ✅ sin cambios · tasks-template ✅ sin
+  cambios.
+- Artefactos afectados (✅ actualizados): specs/001-registro-aprobacion-colores/spec.md (FR-017,
+  SC-005 «salvo los datos iniciales», sección «Datos iniciales (semilla)»).
+-->
+
 # Constitución del Catálogo de Colores del Bien
 
 Esta constitución es la fuente de verdad no negociable para todas las fases de Spec Kit
