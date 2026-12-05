@@ -14,109 +14,109 @@ escrita la spec, no si el sistema funciona.
 
 ## 1. Completitud
 
-- [ ] CHK001 ¿Está definido el formato del valor para los 8 grupos de color, indicando en cada
+- [x] CHK001 ¿Está definido el formato del valor para los 8 grupos de color, indicando en cada
   uno si el valor es obligatorio u opcional? [Completitud, Spec §RN-01]
-- [ ] CHK002 ¿Está definida la regla de color padre (no admite, obligatorio u opcional con
+- [x] CHK002 ¿Está definida la regla de color padre (no admite, obligatorio u opcional con
   advertencia) para cada uno de los 8 grupos, sin dejar ninguno fuera? [Completitud, Spec §RN-02]
-- [ ] CHK003 ¿Se especifican los «datos mínimos» que se comprueban al verificar, y cuáles de ellos
+- [x] CHK003 ¿Se especifican los «datos mínimos» que se comprueban al verificar, y cuáles de ellos
   se exigen ya al registrar (por ejemplo, si el grupo de color es obligatorio al registrar)?
   [Completitud, Spec §FR-001, §FR-005]
-- [ ] CHK004 ¿Se especifica qué ocurre al aprobar si la denominación ya se usó en un color Activo
+- [x] CHK004 ¿Se especifica qué ocurre al aprobar si la denominación ya se usó en un color Activo
   (D2) y si el color padre dejó de estar vigente (D1), incluido el estado en que queda la
   solicitud? [Completitud, Spec §FR-007, US2-CA11, US2-CA12]
-- [ ] CHK005 ¿Están definidos, para cada estado de la solicitud, quién puede editar, verificar,
+- [x] CHK005 ¿Están definidos, para cada estado de la solicitud, quién puede editar, verificar,
   eliminar, aprobar, observar y rechazar? [Completitud, Spec §RN-06, §RN-07, §RN-11, Ciclo de vida]
-- [ ] CHK006 ¿Se especifica si un mismo usuario puede tener los roles Creador y Aprobador a la vez
+- [x] CHK006 ¿Se especifica si un mismo usuario puede tener los roles Creador y Aprobador a la vez
   y, en ese caso, si puede aprobar una solicitud que él mismo registró? [Gap, Spec §RN-06, §RN-07,
   Assumptions]
-- [ ] CHK007 ¿Están definidos los datos mínimos de cada entrada del historial para todas las
+- [x] CHK007 ¿Están definidos los datos mínimos de cada entrada del historial para todas las
   acciones, incluidas registrar, editar y eliminar? [Completitud, Spec §FR-012]
-- [ ] CHK008 ¿Se especifica cómo se identifica el número de la solicitud para el negocio (si es
+- [x] CHK008 ¿Se especifica cómo se identifica el número de la solicitud para el negocio (si es
   único y correlativo)? [Gap, Spec §Key Entities]
-- [ ] CHK009 ¿Se especifica el orden en que se muestran los resultados de las consultas del
+- [x] CHK009 ¿Se especifica el orden en que se muestran los resultados de las consultas del
   catálogo y de las solicitudes? [Gap, Spec §FR-013, §FR-015]
-- [ ] CHK010 ¿Se especifica si la lista de colores hijos del detalle incluye solo los Activos o
+- [x] CHK010 ¿Se especifica si la lista de colores hijos del detalle incluye solo los Activos o
   también los Inactivos? [Gap, Spec §FR-014]
 
 ## 2. Claridad
 
-- [ ] CHK011 ¿Está definido «vigente» sin ambigüedad, incluido el caso de la fecha de vigencia
+- [x] CHK011 ¿Está definido «vigente» sin ambigüedad, incluido el caso de la fecha de vigencia
   hasta igual a hoy? [Claridad, Spec §Key Entities, D9, D16]
-- [ ] CHK012 ¿La regla de denominación única dice con precisión cómo se normaliza la comparación
+- [x] CHK012 ¿La regla de denominación única dice con precisión cómo se normaliza la comparación
   (mayúsculas, tildes, espacios a los lados y repetidos)? [Claridad, Spec §RN-04, D14]
-- [ ] CHK013 ¿Se especifica si la denominación se guarda tal como la escribe el Creador o ya
+- [x] CHK013 ¿Se especifica si la denominación se guarda tal como la escribe el Creador o ya
   normalizada (por ejemplo, sin los espacios sobrantes)? [Gap, Spec §RN-04, D14]
-- [ ] CHK014 ¿Están cuantificadas las longitudes: comentario de 1 a 1000 caracteres y
+- [x] CHK014 ¿Están cuantificadas las longitudes: comentario de 1 a 1000 caracteres y
   denominación de hasta 150? [Claridad, Spec §RN-08, §FR-001, D15]
-- [ ] CHK015 ¿Se aclara si el límite de 1000 caracteres del comentario cuenta los espacios a los
+- [x] CHK015 ¿Se aclara si el límite de 1000 caracteres del comentario cuenta los espacios a los
   lados, dado que un comentario solo con espacios se rechaza? [Claridad, Spec §RN-08, Edge Cases]
-- [ ] CHK016 ¿Los formatos de RN-01 son inequívocos en sus detalles: si las letras hexadecimales
+- [x] CHK016 ¿Los formatos de RN-01 son inequívocos en sus detalles: si las letras hexadecimales
   pueden ser minúsculas, si «RAL» lleva espacio antes de los dígitos, si CMYK admite espacios
   tras las comas, y si la lista de EXCEPCION distingue mayúsculas? [Claridad, Spec §RN-01]
-- [ ] CHK017 ¿Está definido con criterios verificables el formato del valor de INDICE_COLOR
+- [x] CHK017 ¿Está definido con criterios verificables el formato del valor de INDICE_COLOR
   («texto del índice de color»), incluido su largo máximo? [Ambigüedad, Spec §RN-01]
-- [ ] CHK018 ¿Está definido el formato del código del color aprobado (`COL-` y 6 dígitos) y de los
+- [x] CHK018 ¿Está definido el formato del código del color aprobado (`COL-` y 6 dígitos) y de los
   datos iniciales (`BAS-…`, `EXC-…`), y si el correlativo es único para todos los grupos?
   [Claridad, Spec §RN-09, §FR-007, D8]
-- [ ] CHK019 ¿Los criterios de éxito tienen números medibles y está claro cómo se mide SC-001
+- [x] CHK019 ¿Los criterios de éxito tienen números medibles y está claro cómo se mide SC-001
   (los 3 minutos incluyen la espera hasta que el Aprobador decide)? [Medibilidad, Spec §SC-001,
   §SC-006]
 
 ## 3. Consistencia
 
-- [ ] CHK020 ¿El diagrama del ciclo de vida coincide con FR-003, FR-004, FR-005, FR-010, RN-10 y
+- [x] CHK020 ¿El diagrama del ciclo de vida coincide con FR-003, FR-004, FR-005, FR-010, RN-10 y
   RN-11 y con los escenarios de US1 y US2? [Consistencia, Spec §Ciclo de vida]
-- [ ] CHK021 ¿Se usan los mismos nombres de roles, estados y grupos de color en historias, reglas,
+- [x] CHK021 ¿Se usan los mismos nombres de roles, estados y grupos de color en historias, reglas,
   entidades y datos iniciales? [Consistencia]
-- [ ] CHK022 ¿Los límites son los mismos en reglas, casos límite y escenarios (1000 caracteres,
+- [x] CHK022 ¿Los límites son los mismos en reglas, casos límite y escenarios (1000 caracteres,
   150 caracteres, porcentajes CMYK de 0 a 100)? [Consistencia, Spec §RN-01, §RN-08, Edge Cases,
   US1-CA04, US2-CA04]
-- [ ] CHK023 ¿La denominación única dice lo mismo («color Activo») en FR-002, FR-003, FR-007,
+- [x] CHK023 ¿La denominación única dice lo mismo («color Activo») en FR-002, FR-003, FR-007,
   RN-04, casos límite y escenarios? [Consistencia, Spec §FR-002, §RN-04, D4]
-- [ ] CHK024 ¿D12 y D13 están reflejadas por igual en FR-003, FR-010, FR-012 y US3-CA07 (editar
+- [x] CHK024 ¿D12 y D13 están reflejadas por igual en FR-003, FR-010, FR-012 y US3-CA07 (editar
   una OBSERVADO es corregirla y deja una sola entrada)? [Consistencia, Spec §FR-010, §FR-012]
-- [ ] CHK025 ¿La búsqueda por texto del catálogo (US3-CA03, «sin importar mayúsculas») es
+- [x] CHK025 ¿La búsqueda por texto del catálogo (US3-CA03, «sin importar mayúsculas») es
   coherente con la normalización de la denominación (D14), por ejemplo al buscar «marron»?
   [Consistencia, Spec §FR-013, US3-CA03, D14]
-- [ ] CHK026 ¿La regla de relación circular de RN-03 es coherente con que solo un BASICO puede ser
+- [x] CHK026 ¿La regla de relación circular de RN-03 es coherente con que solo un BASICO puede ser
   padre y un BASICO no admite padre (lo que hace imposible el ciclo)? [Consistencia, Spec §RN-02,
   §RN-03]
-- [ ] CHK027 ¿Los datos iniciales (valores y regla de padre) cumplen RN-01 y RN-02, incluidas las
+- [x] CHK027 ¿Los datos iniciales (valores y regla de padre) cumplen RN-01 y RN-02, incluidas las
   4 excepciones sin valor? [Consistencia, Spec §Datos iniciales, §RN-01, D7]
 
 ## 4. Cobertura de escenarios
 
-- [ ] CHK028 ¿Están cubiertos los valores frontera: CMYK 100 / 101, comentario 1000 / 1001,
+- [x] CHK028 ¿Están cubiertos los valores frontera: CMYK 100 / 101, comentario 1000 / 1001,
   denominación 150 / 151 y vigencia hasta igual a hoy? [Cobertura, Edge Cases, US1-CA04, US2-CA04]
-- [ ] CHK029 ¿Está cubierta la denominación repetida al registrar, al editar y al aprobar, incluida
+- [x] CHK029 ¿Está cubierta la denominación repetida al registrar, al editar y al aprobar, incluida
   una que solo difiere en tildes o espacios de un dato inicial (por ejemplo «Marron» frente a
   «Marrón»)? [Cobertura, US1-CA09, US2-CA12, Edge Cases]
-- [ ] CHK030 ¿Hay escenarios para las acciones sobre estados finales (APROBADO, RECHAZADO y
+- [x] CHK030 ¿Hay escenarios para las acciones sobre estados finales (APROBADO, RECHAZADO y
   ELIMINADO)? [Cobertura, Spec §RN-10, US1-CA11]
-- [ ] CHK031 ¿Hay escenarios para el rol equivocado y para un Creador que no es el dueño, en todas
+- [x] CHK031 ¿Hay escenarios para el rol equivocado y para un Creador que no es el dueño, en todas
   las acciones afectadas? [Cobertura, US1-CA10, US2-CA09]
-- [ ] CHK032 ¿Las acciones repetidas por doble clic o reintento tienen requisitos verificables
+- [x] CHK032 ¿Las acciones repetidas por doble clic o reintento tienen requisitos verificables
   para todas las acciones que cambian el estado? [Cobertura, Edge Cases]
-- [ ] CHK033 ¿Está cubierto el grupo EXCEPCION con valor de la lista cerrada, sin valor y con un
+- [x] CHK033 ¿Está cubierto el grupo EXCEPCION con valor de la lista cerrada, sin valor y con un
   valor fuera de la lista? [Cobertura, US1-CA13, Edge Cases, D7]
-- [ ] CHK034 ¿Hay escenarios para el filtro por estado del registro Inactivo, aunque en esta
+- [x] CHK034 ¿Hay escenarios para el filtro por estado del registro Inactivo, aunque en esta
   feature todavía no se inactivan colores? [Cobertura, Spec §FR-013, Out of Scope]
-- [ ] CHK035 ¿Hay escenarios para las consultas sin resultados (filtros que no encuentran nada y
+- [x] CHK035 ¿Hay escenarios para las consultas sin resultados (filtros que no encuentran nada y
   solicitud o color inexistente)? [Cobertura, Gap, Spec §FR-013, §FR-014]
 
 ## 5. Separación negocio / técnica
 
-- [ ] CHK036 ¿La spec evita nombrar tecnologías, cabeceras, códigos HTTP, tablas o formatos
+- [x] CHK036 ¿La spec evita nombrar tecnologías, cabeceras, códigos HTTP, tablas o formatos
   técnicos? [Separación, Spec completa]
-- [ ] CHK037 ¿Los supuestos que dependen de otros sistemas (autenticación y rol externos) están
+- [x] CHK037 ¿Los supuestos que dependen de otros sistemas (autenticación y rol externos) están
   marcados como supuestos y no como requisitos? [Separación, Spec §Assumptions]
 
 ## 6. Cierre de clarificaciones
 
-- [ ] CHK038 ¿No queda ningún marcador `[NEEDS CLARIFICATION]` en la spec? [Cierre]
-- [ ] CHK039 ¿Las decisiones D1–D23 están integradas en las secciones que afectan, sin texto
+- [x] CHK038 ¿No queda ningún marcador `[NEEDS CLARIFICATION]` en la spec? [Cierre]
+- [x] CHK039 ¿Las decisiones D1–D31 están integradas en las secciones que afectan, sin texto
   anterior que las contradiga? [Cierre, Spec §Clarifications]
-- [ ] CHK040 ¿La sección Clarifications lista cada decisión una sola vez y con la misma redacción
+- [x] CHK040 ¿La sección Clarifications lista cada decisión una sola vez y con la misma redacción
   que el registro de `02-clarify.md`? [Cierre, Spec §Clarifications]
 
 ## Notes
@@ -134,4 +134,11 @@ escrita la spec, no si el sistema funciona.
 - Decisiones de Anita al revisar los huecos (2026-12-05), integradas en la spec: CHK006 → D17,
   CHK008 → D18, CHK009 → D19, CHK010 → D20, CHK013 → D21, CHK016 y CHK017 → D22, y la fecha de
   vigencia desde de los datos iniciales → D23.
-- Evaluación 1: pendiente de la revisión de Anita.
+- Evaluación 1 (2026-12-05, pre-evaluación de la IA revisada por Anita): 30/40 ítems pasan.
+  Fallan CHK003, CHK007, CHK015, CHK017, CHK019, CHK025, CHK031, CHK034, CHK035 y CHK040.
+- Correcciones: CHK040, redacción de D4 en `02-clarify.md` («Activos» en lugar de «vigentes»);
+  CHK031, nuevo escenario US1-CA14 (un usuario solo Aprobador no puede registrar).
+- Decisiones de Anita sobre los demás (integradas en la spec): CHK003 → D24, CHK007 → D25,
+  CHK015 → D26, CHK017 → D27, CHK025 → D28, CHK034 → D29 (US2-CA11 pasa a la feature 002),
+  CHK035 → D30. CHK040 también corrigió la fuente de D2. CHK019 → D31 (se quitan los 3 minutos de SC-001: eran un error).
+- Evaluación 2 (2026-12-05): 40/40 ítems pasan. Anita aprobó marcarlos.
