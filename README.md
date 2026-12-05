@@ -38,7 +38,7 @@ aprobarse, el color entra al catálogo con su código y vigencia.
 
 ## Estado
 
-✅ Feature 001 implementada con Test-First: 256 pruebas (unitarias, de contrato, de integración
+✅ Feature 001 implementada con Test-First: 260 pruebas (unitarias, de contrato, de integración
 con MySQL y de arquitectura) y cobertura de líneas mayor que 80 %. Ver `specs/` y
 `docs/bitacora-ia.md`.
 

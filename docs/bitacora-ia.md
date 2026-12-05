@@ -421,3 +421,19 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   `docker compose`.
 - Aceptado: T081 con los cuatro códigos nuevos; el 406 y los demás 4xx de Spring quedan con
   `MALFORMED_REQUEST`.
+
+## 2026-12-05 · /speckit-converge (segunda vez) — feature 001
+
+- Resultado: ✅ Converged. Las 81 tareas están [x] y T081 se cumple: con `docker compose`, los
+  errores 404, 405 y 415 responden en Problem Details, en español y con su código. No hay
+  hallazgos nuevos y `tasks.md` no cambió.
+- Aceptado: el resultado ✅ Converged.
+
+## 2026-12-05 · Cierre de la feature 001: CHANGELOG
+
+- Borrador de `CHANGELOG.md` con el formato del profesor (Keep a Changelog), con la versión
+  `[0.1.0]` en lugar de `[Unreleased]` porque esta feature se etiqueta. README: 260 pruebas.
+- Corrección propia antes de mostrarlo: el borrador decía «nadie aprueba lo que registró», pero
+  RN-07 y D17 permiten que un usuario con los dos roles decida sobre sus solicitudes; se
+  reescribió según RN-06 y RN-07.
+- Aceptado: el CHANGELOG `[0.1.0]` con la corrección de RN-07, y el README con 260 pruebas.
