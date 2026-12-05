@@ -437,3 +437,24 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   RN-07 y D17 permiten que un usuario con los dos roles decida sobre sus solicitudes; se
   reescribió según RN-06 y RN-07.
 - Aceptado: el CHANGELOG `[0.1.0]` con la corrección de RN-07, y el README con 260 pruebas.
+
+## 2026-12-05 · CR-001 (validación del Evaluador) — pasos 1 y 2: constitución y especificación
+
+- Rama `cr/001-validacion-evaluador` desde `main` (v0.1.0), con el mismo formato de nombre que
+  la rama del CR del profesor (`cr/001-nivel-gerente-general`). Recuperé el prompt del CR en
+  `docs/prompts/change-requests/` desde la copia guardada, que es idéntica a la versión
+  retirada.
+- Paso 1 (constitución): sin impacto en la v1.1.0, porque el contexto permite agregar roles y
+  estados entre VERIFICADO y la decisión del Aprobador.
+- Paso 2 (spec viva, como el profesor): edité `specs/001-.../spec.md` sin renumerar nada. Lo
+  nuevo lleva «(CR-001)» (FR-019, RN-13, SC-007, US2-CA13 a CA20) y lo cambiado lleva
+  «(modificado por CR-001)» (RN-07, RN-08, FR-007 a FR-009, FR-015, SC-001, US2-CA01 a CA05,
+  CA08, CA09 y CA12). Agregué una subsección «CR-001» en Clarifications y la línea de estado
+  dice que la spec fue enmendada.
+- No usé `/speckit-specify` tal cual porque crearía una carpeta de feature nueva; el profesor
+  también editó la spec existente.
+- Decisiones mías sobre los 3 puntos abiertos: las VERIFICADO anteriores al cambio también pasan
+  por el Evaluador (el profesor, en su CR, dejó las reglas anteriores para los pedidos ya
+  enviados); un mismo usuario actúa según sus roles, como D17; al validar no se comprueba la
+  denominación única, que se comprueba otra vez al aprobar.
+- Aceptado: el delta del CR-001 en la spec 001 con las 3 decisiones.
