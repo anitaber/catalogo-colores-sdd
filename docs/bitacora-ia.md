@@ -406,3 +406,18 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   defecto de Spring y en inglés, no en Problem Details en español (Constitución II, FR-018). Se
   agregó la tarea T081 en la fase 7 (Convergence) de `tasks.md`.
 - Aceptado: el hallazgo F1 y la tarea T081 en la fase 7 (Convergence).
+
+## 2026-12-05 · /speckit-implement — Fase 7 (Convergence): T081
+
+- Decisión mía: un código por caso: `ROUTE_NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405),
+  `UNSUPPORTED_MEDIA_TYPE` (415) e `INTERNAL_ERROR` (500). Se agregaron al catálogo de errores de
+  `data-model.md` §7.
+- Rojo → verde: `GenericErrorsContractTest` (4 pruebas) falló primero; luego se agregaron los
+  manejadores en `ProblemDetailsHandler`. El 500 se registra en el log y no muestra detalles
+  internos.
+- Los demás errores de Spring con estado 4xx propio (por ejemplo el 406 por un `Accept` no
+  soportado) conservan su estado y salen en Problem Details con `MALFORMED_REQUEST`.
+- `./gradlew check` en verde: 260 pruebas, cobertura de líneas 96,3 %. Newman 16/16. Probado con
+  `docker compose`.
+- Aceptado: T081 con los cuatro códigos nuevos; el 406 y los demás 4xx de Spring quedan con
+  `MALFORMED_REQUEST`.

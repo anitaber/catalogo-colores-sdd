@@ -256,3 +256,7 @@ tiene solicitud de origen.
 | `NAME_ALREADY_EXISTS` | 422 | RN-04 |
 | `COMMENT_REQUIRED`, `COMMENT_TOO_LONG` | 422 | RN-08 |
 | `IDEMPOTENCY_KEY_REUSED` | 422 | R-05 |
+| `ROUTE_NOT_FOUND` | 404 | Constitución II, FR-018 (T081) |
+| `METHOD_NOT_ALLOWED` | 405 | Constitución II, FR-018 (T081) |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | Constitución II, FR-018 (T081) |
+| `INTERNAL_ERROR` | 500 | Constitución II, FR-018 (T081); no expone detalles internos |

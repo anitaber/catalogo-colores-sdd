@@ -329,4 +329,4 @@ T038 RegisterColorRequestIT · T039 EditColorRequestIT · T040 VerifyColorReques
 
 ## Phase 7: Convergence
 
-- [ ] T081 CRITICAL: Devolver en Problem Details (RFC 9457), en español y con código de error, las respuestas de ruta inexistente (404), método no soportado (405), tipo de contenido no soportado (415) y error inesperado (500), que hoy salen con el formato por defecto de Spring y en inglés; agregar antes sus códigos al catálogo de errores de `data-model.md` y una prueba en `test/contract/` por cada caso, per Constitution II, FR-018 (contradicts)
+- [x] T081 CRITICAL: Devolver en Problem Details (RFC 9457), en español y con código de error, las respuestas de ruta inexistente (404), método no soportado (405), tipo de contenido no soportado (415) y error inesperado (500), que hoy salen con el formato por defecto de Spring y en inglés; agregar antes sus códigos al catálogo de errores de `data-model.md` y una prueba en `test/contract/` por cada caso, per Constitution II, FR-018 (contradicts)
