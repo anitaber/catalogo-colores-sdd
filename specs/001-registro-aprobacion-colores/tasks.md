@@ -495,19 +495,32 @@ desde `VERIFIED`; en ese caso el checkpoint es el de 8.3).
 
 ### 8.5 Pulido y cierre del CR-001
 
-- [ ] T099 [P] Agregar a `docs/postman/catalogo-colores.postman_collection.json` el paso
+- [x] T099 [P] Agregar a `docs/postman/catalogo-colores.postman_collection.json` el paso
   «Validar» (`X-Rol: EVALUATOR`) antes de cada aprobación y de cada decisión del Aprobador, con
   su prueba de `status: VALIDATED`; Newman en verde contra `docker compose up` per R-18, R-20
-- [ ] T100 [P] Actualizar `docs/glossary.md` (Evaluador, VALIDADO, acción `VALIDATED`, con la
+  - Pasos nuevos: «3b. Validar» en la demo; «Observar sin comentario: validar»; y «Aprobar sin
+    validar» (409) y «Validar con otro rol» (403 RN-13) en los casos límite. El historial
+    espera 4 entradas. Newman: 22/22 aserciones, con la base existente y con la base limpia.
+- [x] T100 [P] Actualizar `docs/glossary.md` (Evaluador, VALIDADO, acción `VALIDATED`, con la
   nota «CR-001») y el README (flujo y paso «Validar» en la tabla de la demo) per Constitution
   (glosario)
-- [ ] T101 Ejecutar el quickstart con `docker compose up` (pasos 1 a 6 con el 3b y los dos casos
+- [x] T101 Ejecutar el quickstart con `docker compose up` (pasos 1 a 6 con el 3b y los dos casos
   límite del CR-001) y anotar el resultado per quickstart §4
-- [ ] T102 Agregar a `CHANGELOG.md` la versión `[0.2.0]` con `### Changed — CR-001: validación
+  - Con la base limpia: pasos 1 a 6 correctos (`COL-000001` Activo con vigencia de hoy; historial
+    REGISTERED, VERIFIED, VALIDATED, APPROVED). Casos límite: aprobar sin validar → 409
+    `TRANSITION_NOT_ALLOWED`; validar como Aprobador → 403 RN-13; aprobar una `VALIDATED` como
+    Creador → 403 RN-07; observar sin comentario → 422 RN-08. Nota: los `curl` del quickstart
+    necesitan bash (en zsh, `$C` no se separa en cabeceras).
+- [x] T102 Agregar a `CHANGELOG.md` la versión `[0.2.0]` con `### Changed — CR-001: validación
   del Evaluador` (rol, estado, operación, contrato 1.1.0, sin migración, regresión); el tag
   `v0.2.0` se crea al integrar a `main` per Constitution (versionado)
-- [ ] T103 Regresión completa: `./gradlew check` en verde, cobertura ≥ 80 % y comparación con la
+- [x] T103 Regresión completa: `./gradlew check` en verde, cobertura ≥ 80 % y comparación con la
   línea base de T082 (pruebas nuevas, modificadas por el CR y sin cambios) per R-20, SC-007
+  - `./gradlew clean check` en verde: 296 pruebas (línea base: 260), cobertura de líneas 96,4 %
+    (antes 96,3 %) y de ramas 89,1 % (antes 88,9 %). Nuevas: 30 en 4 clases nuevas y 6 en
+    clases existentes. Modificadas por escenarios «modificado por CR-001»: 19 clases de prueba
+    y el helper `AbstractIntegrationTest`. Sin cambios: las otras 23 clases (US1, US3, semilla,
+    rendimiento, idempotencia de eliminación y arquitectura) siguen en verde.
 
 **Checkpoint 8.5**: commit `docs: T099-T103 Postman, glosario, quickstart y CHANGELOG del CR-001`.
 Después: `/speckit-analyze` y `/speckit-converge`.

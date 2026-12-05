@@ -27,19 +27,20 @@ color, Excepción) que define cómo se valida su valor y si puede o debe tener u
 padre** Básico.
 
 Ningún color entra al catálogo sin una **solicitud**: el **Creador** la elabora y la verifica
-(el sistema valida los datos mínimos) y el **Aprobador** la aprueba, observa o rechaza. Al
-aprobarse, el color entra al catálogo con su código y vigencia.
+(el sistema valida los datos mínimos), el **Evaluador** la valida, observa o rechaza (CR-001) y
+el **Aprobador** la aprueba, observa o rechaza. Al aprobarse, el color entra al catálogo con su
+código y vigencia.
 
 | Feature | Estado | Qué resuelve |
 |---|---|---|
-| `001-registro-aprobacion-colores` | Implementada (US1, US2 y US3) | Registro de colores con reglas por grupo y color padre, flujo ELABORADO → VERIFICADO → APROBADO / OBSERVADO / RECHAZADO, y consulta del catálogo |
+| `001-registro-aprobacion-colores` | Implementada (US1, US2 y US3; v0.1.0) | Registro de colores con reglas por grupo y color padre, flujo ELABORADO → VERIFICADO → VALIDADO → APROBADO / OBSERVADO / RECHAZADO, y consulta del catálogo |
 | `002-modificacion-vigencia-colores` | Planificada como propuesta (solo especificación) | Modificar o inactivar colores aprobados |
-| `CR-001` | Planificado: se hará al cerrar la 001, en su propia rama | Nuevo rol Evaluador (estado VALIDADO) antes del Aprobador |
+| `CR-001` | Implementado sobre la 001 (v0.2.0) | Nuevo rol Evaluador (estado VALIDADO) antes del Aprobador |
 
 ## Estado
 
-✅ Feature 001 implementada con Test-First: 260 pruebas (unitarias, de contrato, de integración
-con MySQL y de arquitectura) y cobertura de líneas mayor que 80 %. Ver `specs/` y
+✅ Feature 001 y CR-001 implementados con Test-First: 296 pruebas (unitarias, de contrato, de
+integración con MySQL y de arquitectura) y cobertura de líneas mayor que 80 %. Ver `specs/` y
 `docs/bitacora-ia.md`.
 
 | Pieza | Tecnología |
@@ -68,7 +69,7 @@ docker compose down -v                          # apagar y borrar la base
 ```
 
 No hay login: cada llamada indica el usuario y su rol en las cabeceras `X-Usuario` y `X-Rol`
-(`CREATOR` o `APPROVER`). Las operaciones que cambian datos piden además `Idempotency-Key`.
+(`CREATOR`, `EVALUATOR` o `APPROVER`). Las operaciones que cambian datos piden además `Idempotency-Key`.
 
 ### Recorrido de la demo
 
@@ -77,9 +78,10 @@ No hay login: cada llamada indica el usuario y su rol en las cabeceras `X-Usuari
 | 1 | Datos iniciales | `GET /api/v1/colors?group=BASIC` | 12 colores `BAS-001`…`BAS-012`, Activos |
 | 2 | El Creador registra «Turquesa» | `POST /api/v1/color-requests` | 201, `DRAFTED` |
 | 3 | El Creador la verifica | `POST /api/v1/color-requests/{id}/verification` | 200, `VERIFIED` |
+| 3b | El Evaluador la valida (CR-001) | `POST /api/v1/color-requests/{id}/validation` | 200, `VALIDATED` |
 | 4 | El Aprobador la aprueba | `POST /api/v1/color-requests/{id}/approval` | 200, `APPROVED`; color `COL-000001` Activo con vigencia desde hoy |
 | 5 | Consultar el catálogo | `GET /api/v1/colors?text=turquesa` | Aparece `COL-000001` |
-| 6 | Ver el historial | `GET /api/v1/color-requests/{id}/history` | REGISTERED, VERIFIED, APPROVED |
+| 6 | Ver el historial | `GET /api/v1/color-requests/{id}/history` | REGISTERED, VERIFIED, VALIDATED, APPROVED |
 
 Los comandos `curl` de cada paso y los casos límite están en
 `specs/001-registro-aprobacion-colores/quickstart.md`.

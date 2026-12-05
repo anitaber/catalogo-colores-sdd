@@ -541,3 +541,15 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Resultado: 296 pruebas en verde (36 nuevas), con cobertura de 96,4 % en líneas y 89,1 % en
   ramas.
 - Aceptado: T082 a T098 y los desvíos anotados, en un solo commit.
+
+## 2026-12-05 · CR-001 — paso 8: /speckit-implement (T099 a T103, pulido y cierre)
+
+- T099, Postman: paso «3b. Validar» en la demo y en la preparación de los casos del Aprobador.
+  Dos casos nuevos: aprobar sin validar (409) y validar con otro rol (403 RN-13). Newman: 22/22.
+- T100: el glosario incluye el Evaluador, VALIDADO y la acción `VALIDATED`. El README incluye el
+  flujo, los roles y el paso 3b.
+- T101, quickstart con `docker compose` y la base limpia: todos los pasos y casos límite salen
+  como se espera. Mi primer intento falló por usar zsh; lo corrí con bash.
+- T102: CHANGELOG `[0.2.0]` con «Changed — CR-001». El tag `v0.2.0` se crea al integrar a `main`.
+- T103, regresión: 296 pruebas en verde contra 260 de la línea base, con cobertura de 96,4 %.
+- Aceptado: T099 a T103.
