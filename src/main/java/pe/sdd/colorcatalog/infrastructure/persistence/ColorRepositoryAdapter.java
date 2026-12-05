@@ -1,13 +1,19 @@
 package pe.sdd.colorcatalog.infrastructure.persistence;
 
+import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import pe.sdd.colorcatalog.domain.exception.ActiveNameTakenException;
 import pe.sdd.colorcatalog.domain.model.Color;
+import pe.sdd.colorcatalog.domain.model.ColorFilter;
 import pe.sdd.colorcatalog.domain.model.ColorGroup;
 import pe.sdd.colorcatalog.domain.model.ColorName;
 import pe.sdd.colorcatalog.domain.model.RecordStatus;
+import pe.sdd.colorcatalog.domain.model.ResultPage;
 import pe.sdd.colorcatalog.domain.port.ColorRepositoryPort;
 
 /**
@@ -34,6 +40,46 @@ public class ColorRepositoryAdapter implements ColorRepositoryPort {
   @Override
   public boolean existsActiveName(String nameKey) {
     return repository.countActiveName(nameKey) > 0;
+  }
+
+  /** D19: fecha de aprobación descendente (MySQL deja los nulos al final) y luego el código. */
+  private static final Sort CATALOG_ORDER =
+      Sort.by(Sort.Order.desc("validFrom"), Sort.Order.asc("code"));
+
+  @Override
+  public ResultPage<Color> search(ColorFilter filter, int page, int size) {
+    Long parentId = null;
+    if (filter.parentCode() != null) {
+      Optional<ColorEntity> parent = repository.findByCode(filter.parentCode());
+      if (parent.isEmpty()) {
+        return new ResultPage<>(List.of(), page, size, 0);
+      }
+      parentId = parent.get().getId();
+    }
+    String text =
+        filter.text() == null || filter.text().isBlank()
+            ? null
+            : "%" + ColorName.of(filter.text()).key() + "%";
+    Page<ColorEntity> found =
+        repository.search(
+            filter.group() == null ? null : filter.group().name(),
+            filter.status() == null ? null : filter.status().name(),
+            parentId,
+            text,
+            PageRequest.of(page, size, CATALOG_ORDER));
+    return new ResultPage<>(
+        found.getContent().stream().map(this::toDomain).toList(), page, size, found.getTotalElements());
+  }
+
+  @Override
+  public List<Color> findChildren(String code) {
+    return repository
+        .findByCode(code)
+        .map(parent -> repository.findByParentColorIdOrderByCodeAsc(parent.getId()))
+        .orElse(List.of())
+        .stream()
+        .map(this::toDomain)
+        .toList();
   }
 
   @Override

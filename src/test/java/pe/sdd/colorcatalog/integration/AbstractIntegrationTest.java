@@ -1,5 +1,6 @@
 package pe.sdd.colorcatalog.integration;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
@@ -123,5 +124,21 @@ public abstract class AbstractIntegrationTest {
 
   protected String statusOf(long id) {
     return jdbc.queryForObject("SELECT status FROM color_request WHERE id = ?", String.class, id);
+  }
+
+  // --- US3 ---
+
+  /** Aprueba un color nuevo y devuelve su código {@code COL-}. */
+  protected String approvedCode(String name, String group, String value, String parentCode) throws Exception {
+    String json =
+        approve("luis", verifiedId("ana", proposal(name, group, value, parentCode)))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    return JsonPath.read(json, "$.color.code");
+  }
+
+  protected ResultActions query(String user, String role, String url) throws Exception {
+    return mvc.perform(get(url).header("X-Usuario", user).header("X-Rol", role));
   }
 }

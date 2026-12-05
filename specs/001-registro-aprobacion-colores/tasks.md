@@ -185,27 +185,27 @@ pasos 1, 5 y 6).
 
 ### Pruebas de contrato US3 (primero, deben fallar)
 
-- [ ] T064 [P] [US3] Prueba de contrato en `test/contract/QueriesUS3ContractTest.java` (`@WebMvcTest` de `ColorController` y `ColorRequestController` con los casos de uso simulados): `searchColors` y `searchColorRequests` devuelven páginas `{content, page, size, totalElements, totalPages, message}`, `getColorDetail` con `children`, `getColorRequest`, `getColorRequestHistory` como lista de `HistoryEntry`; parámetros `page` (≥ 0) y `size` (1–100); 404 en problem+json según `api/openapi.yaml`
+- [x] T064 [P] [US3] Prueba de contrato en `test/contract/QueriesUS3ContractTest.java` (`@WebMvcTest` de `ColorController` y `ColorRequestController` con los casos de uso simulados): `searchColors` y `searchColorRequests` devuelven páginas `{content, page, size, totalElements, totalPages, message}`, `getColorDetail` con `children`, `getColorRequest`, `getColorRequestHistory` como lista de `HistoryEntry`; parámetros `page` (≥ 0) y `size` (1–100); 404 en problem+json según `api/openapi.yaml`
 
 ### Pruebas de caso de uso US3
 
-- [ ] T065 [P] [US3] Pruebas en `test/application/service/SearchColorsServiceTest.java` y `test/application/service/GetColorDetailServiceTest.java`: filtros combinados; sin resultados → página vacía con el mensaje de D30; detalle con hijos Activos e Inactivos (D20); código inexistente → `ColorNotFoundException`
-- [ ] T066 [P] [US3] Pruebas en `test/application/service/SearchColorRequestsServiceTest.java`, `GetColorRequestServiceTest.java` y `GetRequestHistoryServiceTest.java`: el Creador ve todas las solicitudes (D6); orden por fecha de registro descendente (D19); historial en orden cronológico (FR-016)
+- [x] T065 [P] [US3] Pruebas en `test/application/service/SearchColorsServiceTest.java` y `test/application/service/GetColorDetailServiceTest.java`: filtros combinados; sin resultados → página vacía con el mensaje de D30; detalle con hijos Activos e Inactivos (D20); código inexistente → `ColorNotFoundException`
+- [x] T066 [P] [US3] Pruebas en `test/application/service/SearchColorRequestsServiceTest.java`, `GetColorRequestServiceTest.java` y `GetRequestHistoryServiceTest.java`: el Creador ve todas las solicitudes (D6); orden por fecha de registro descendente (D19); historial en orden cronológico (FR-016)
 
 ### Pruebas de integración US3 (MySQL)
 
-- [ ] T067 [P] [US3] `test/integration/SearchColorsIT.java`: `GET /api/v1/colors?group=RAL` solo RAL (US3-CA01); `?parentCode=BAS-004` sus hijos (US3-CA02); `?status=ACTIVE` todos Activos (FR-013, D29); `?text=rojo` y `?text=marron` sin importar mayúsculas ni tildes (US3-CA03, D28); orden por fecha de aprobación descendente con los datos iniciales al final por código (D19); sin coincidencias → 200 con `content` vacío y `message` «No hay coincidencias con la búsqueda.» (D30); paginación `page`/`size` (FR-013)
-- [ ] T068 [P] [US3] `test/integration/ColorDetailIT.java`: `GET /api/v1/colors/BAS-004` con sus hijos (US3-CA04, FR-014); código inexistente → 404 `COLOR_NOT_FOUND`
-- [ ] T069 [P] [US3] `test/integration/SearchColorRequestsIT.java`: `GET /api/v1/color-requests?status=RETURNED` muestra las de todos los Creadores y sobre las ajenas las acciones → 403 (US3-CA05, RN-06); `?status=VERIFIED` para el Aprobador solo VERIFIED (US3-CA06); orden por fecha de registro descendente (D19); sin coincidencias → mensaje de D30; `GET /api/v1/color-requests/{id}` inexistente → 404
-- [ ] T070 [P] [US3] `test/integration/RequestHistoryIT.java`: solicitud DRAFTED→VERIFIED→RETURNED→DRAFTED (editar)→VERIFIED→APPROVED muestra 6 entradas en orden, una por acción, con usuario, rol, fecha y hora, estado anterior (vacío al registrar), estado nuevo y comentario cuando corresponde (US3-CA07, FR-012, D13, D25)
-- [ ] T071 [US3] `test/integration/CatalogPerformanceIT.java`: con ≥ 1000 colores cargados, una consulta filtrada responde en menos de 2 segundos (SC-006)
+- [x] T067 [P] [US3] `test/integration/SearchColorsIT.java`: `GET /api/v1/colors?group=RAL` solo RAL (US3-CA01); `?parentCode=BAS-004` sus hijos (US3-CA02); `?status=ACTIVE` todos Activos (FR-013, D29); `?text=rojo` y `?text=marron` sin importar mayúsculas ni tildes (US3-CA03, D28); orden por fecha de aprobación descendente con los datos iniciales al final por código (D19); sin coincidencias → 200 con `content` vacío y `message` «No hay coincidencias con la búsqueda.» (D30); paginación `page`/`size` (FR-013)
+- [x] T068 [P] [US3] `test/integration/ColorDetailIT.java`: `GET /api/v1/colors/BAS-004` con sus hijos (US3-CA04, FR-014); código inexistente → 404 `COLOR_NOT_FOUND`
+- [x] T069 [P] [US3] `test/integration/SearchColorRequestsIT.java`: `GET /api/v1/color-requests?status=RETURNED` muestra las de todos los Creadores y sobre las ajenas las acciones → 403 (US3-CA05, RN-06); `?status=VERIFIED` para el Aprobador solo VERIFIED (US3-CA06); orden por fecha de registro descendente (D19); sin coincidencias → mensaje de D30; `GET /api/v1/color-requests/{id}` inexistente → 404
+- [x] T070 [P] [US3] `test/integration/RequestHistoryIT.java`: solicitud DRAFTED→VERIFIED→RETURNED→DRAFTED (editar)→VERIFIED→APPROVED muestra 6 entradas en orden, una por acción, con usuario, rol, fecha y hora, estado anterior (vacío al registrar), estado nuevo y comentario cuando corresponde (US3-CA07, FR-012, D13, D25)
+- [x] T071 [US3] `test/integration/CatalogPerformanceIT.java`: con ≥ 1000 colores cargados, una consulta filtrada responde en menos de 2 segundos (SC-006)
 
 ### Implementación US3
 
-- [ ] T072 [P] [US3] Crear los puertos de entrada `SearchColorsUseCase`, `GetColorDetailUseCase`, `SearchColorRequestsUseCase`, `GetColorRequestUseCase`, `GetRequestHistoryUseCase` en `main/application/usecase/`
-- [ ] T073 [US3] Agregar a los adaptadores de persistencia las búsquedas paginadas: colores por `group_code`, `parent_color_id`, `status` y texto sobre código o `name_key` (D28), orden `valid_from` descendente con nulos al final y luego código (D19); solicitudes por estado y creador, orden por fecha de registro descendente; hijos de un color
-- [ ] T074 [US3] Crear los servicios `SearchColorsService`, `GetColorDetailService`, `SearchColorRequestsService`, `GetColorRequestService`, `GetRequestHistoryService` en `main/application/service/` (mensaje de D30 cuando no hay resultados)
-- [ ] T075 [US3] Crear `main/infrastructure/rest/ColorController.java` (implementa la interfaz generada `ColorsApi`: `searchColors`, `getColorDetail`), agregar `searchColorRequests`, `getColorRequest` y `getColorRequestHistory` al `ColorRequestController` y registrar los beans en `UseCaseConfig`
+- [x] T072 [P] [US3] Crear los puertos de entrada `SearchColorsUseCase`, `GetColorDetailUseCase`, `SearchColorRequestsUseCase`, `GetColorRequestUseCase`, `GetRequestHistoryUseCase` en `main/application/usecase/`
+- [x] T073 [US3] Agregar a los adaptadores de persistencia las búsquedas paginadas: colores por `group_code`, `parent_color_id`, `status` y texto sobre código o `name_key` (D28), orden `valid_from` descendente con nulos al final y luego código (D19); solicitudes por estado y creador, orden por fecha de registro descendente; hijos de un color
+- [x] T074 [US3] Crear los servicios `SearchColorsService`, `GetColorDetailService`, `SearchColorRequestsService`, `GetColorRequestService`, `GetRequestHistoryService` en `main/application/service/` (mensaje de D30 cuando no hay resultados)
+- [x] T075 [US3] Crear `main/infrastructure/rest/ColorController.java` (implementa la interfaz generada `ColorsApi`: `searchColors`, `getColorDetail`), agregar `searchColorRequests`, `getColorRequest` y `getColorRequestHistory` al `ColorRequestController` y registrar los beans en `UseCaseConfig`
 
 **Checkpoint**: T064–T071 en verde; quickstart pasos 1, 5 y 6.
 

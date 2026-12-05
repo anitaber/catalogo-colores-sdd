@@ -6,6 +6,9 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import pe.sdd.colorcatalog.domain.model.ActionType;
 import pe.sdd.colorcatalog.domain.model.ColorGroup;
@@ -14,7 +17,9 @@ import pe.sdd.colorcatalog.domain.model.ColorRequest;
 import pe.sdd.colorcatalog.domain.model.HistoryAction;
 import pe.sdd.colorcatalog.domain.model.HistoryEntry;
 import pe.sdd.colorcatalog.domain.model.ProposedColor;
+import pe.sdd.colorcatalog.domain.model.RequestFilter;
 import pe.sdd.colorcatalog.domain.model.RequestStatus;
+import pe.sdd.colorcatalog.domain.model.ResultPage;
 import pe.sdd.colorcatalog.domain.model.Role;
 import pe.sdd.colorcatalog.domain.port.ColorRequestRepositoryPort;
 
@@ -70,6 +75,20 @@ public class ColorRequestRepositoryAdapter implements ColorRequestRepositoryPort
               e.comment()));
     }
     return request;
+  }
+
+  /** D19: fecha de registro descendente; a igual fecha, el número más alto primero. */
+  private static final Sort NEWEST_FIRST = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
+
+  @Override
+  public ResultPage<ColorRequest> search(RequestFilter filter, int page, int size) {
+    Page<ColorRequestEntity> found =
+        requests.search(
+            filter.status() == null ? null : filter.status().name(),
+            filter.creatorId(),
+            PageRequest.of(page, size, NEWEST_FIRST));
+    return new ResultPage<>(
+        found.getContent().stream().map(this::toDomain).toList(), page, size, found.getTotalElements());
   }
 
   @Override

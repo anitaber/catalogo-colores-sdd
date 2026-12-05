@@ -357,3 +357,21 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   `REQUIRED_FIELD` como manda el contrato; `SeedDataIT` cuenta solo los datos iniciales.
 - Aceptado: la US2 completa y los cuatro ajustes propuestos.
 
+## 2026-12-05 · /speckit-implement — Fase 5 (US3: consultar el catálogo y el historial)
+
+- Generado: prueba de contrato de las consultas, pruebas de casos de uso (con dobles en memoria)
+  y de integración con MySQL (filtros del catálogo, detalle con hijos, solicitudes por estado,
+  historial completo y rendimiento con 1000 colores); luego `ResultPage`, `ColorFilter`,
+  `RequestFilter`, `ColorDetail`, los cinco casos de uso con sus servicios, las búsquedas
+  paginadas de los adaptadores, `ColorController` y las tres consultas del controlador de
+  solicitudes.
+- Test-First: Rojo (148 errores de compilación) → Verde: 256 pruebas; `./gradlew check` en verde
+  con 96,7 % de cobertura. Quickstart pasos 1, 5 y 6 probados con `docker compose up`.
+- Ajustes propuestos por la IA (pendientes de mi revisión): `page` o `size` fuera de rango
+  responden 400 `REQUIRED_FIELD`, como los demás datos no válidos; a igual fecha de aprobación el
+  catálogo ordena por código ascendente, y a igual fecha de registro las solicitudes por número
+  descendente; la prueba de rendimiento carga los 1000 colores en una transacción que se deshace
+  al terminar; el mensaje de D30 lo arma `ResultPage` en el dominio.
+- Aceptado: la US3 completa y los cinco ajustes propuestos. Queda para el Pulido revisar por qué,
+  en una corrida, el número de dos solicitudes no siguió el orden de su fecha de registro.
+

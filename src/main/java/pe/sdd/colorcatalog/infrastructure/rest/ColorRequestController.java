@@ -1,5 +1,6 @@
 package pe.sdd.colorcatalog.infrastructure.rest;
 
+import java.util.List;
 import java.util.function.Supplier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,16 +12,23 @@ import pe.sdd.colorcatalog.application.usecase.ApproveColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.DeleteColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.RejectColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.ReturnColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.SearchColorRequestsUseCase;
 import pe.sdd.colorcatalog.application.usecase.EditColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.GetColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.GetRequestHistoryUseCase;
 import pe.sdd.colorcatalog.application.usecase.RegisterColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.VerifyColorRequestUseCase;
 import pe.sdd.colorcatalog.domain.model.Actor;
 import pe.sdd.colorcatalog.domain.model.ProposedColor;
+import pe.sdd.colorcatalog.domain.model.RequestFilter;
 import pe.sdd.colorcatalog.infrastructure.rest.api.ColorRequestsApi;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.ApprovalResult;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.ColorProposal;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.ColorRequest;
+import pe.sdd.colorcatalog.infrastructure.rest.api.model.ColorRequestPage;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.DecisionComment;
+import pe.sdd.colorcatalog.infrastructure.rest.api.model.HistoryEntry;
+import pe.sdd.colorcatalog.infrastructure.rest.api.model.RequestStatus;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.Role;
 import pe.sdd.colorcatalog.infrastructure.rest.api.model.VerificationResult;
 import tools.jackson.databind.json.JsonMapper;
@@ -28,7 +36,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Operaciones de las solicitudes de color: implementa la interfaz generada desde
  * {@code api/openapi.yaml} (Principio II). Los POST pasan por {@link IdempotentExecution}
- * (research R-05). Las operaciones de la US3 responden 501 hasta implementarse.
+ * (research R-05).
  */
 @RestController
 public class ColorRequestController implements ColorRequestsApi {
@@ -42,6 +50,9 @@ public class ColorRequestController implements ColorRequestsApi {
   private final ApproveColorRequestUseCase approve;
   private final ReturnColorRequestUseCase returnRequest;
   private final RejectColorRequestUseCase reject;
+  private final SearchColorRequestsUseCase searchRequests;
+  private final GetColorRequestUseCase getRequest;
+  private final GetRequestHistoryUseCase history;
   private final IdempotentExecution idempotentExecution;
   private final ActorResolver actorResolver;
   private final ColorRequestMapper mapper;
@@ -55,6 +66,9 @@ public class ColorRequestController implements ColorRequestsApi {
       ApproveColorRequestUseCase approve,
       ReturnColorRequestUseCase returnRequest,
       RejectColorRequestUseCase reject,
+      SearchColorRequestsUseCase searchRequests,
+      GetColorRequestUseCase getRequest,
+      GetRequestHistoryUseCase history,
       IdempotentExecution idempotentExecution,
       ActorResolver actorResolver,
       ColorRequestMapper mapper,
@@ -66,6 +80,9 @@ public class ColorRequestController implements ColorRequestsApi {
     this.approve = approve;
     this.returnRequest = returnRequest;
     this.reject = reject;
+    this.searchRequests = searchRequests;
+    this.getRequest = getRequest;
+    this.history = history;
     this.idempotentExecution = idempotentExecution;
     this.actorResolver = actorResolver;
     this.mapper = mapper;
@@ -162,6 +179,32 @@ public class ColorRequestController implements ColorRequestsApi {
         HttpStatus.OK,
         () -> mapper.toDto(reject.reject(actor, id, decisionComment.getComment())),
         ColorRequest.class);
+  }
+
+  @Override
+  public ResponseEntity<ColorRequestPage> searchColorRequests(
+      String xUsuario, Role xRol, RequestStatus status, String creator, Integer page, Integer size) {
+    actorResolver.resolve(xUsuario, xRol);
+    RequestFilter filter =
+        new RequestFilter(
+            status == null
+                ? null
+                : pe.sdd.colorcatalog.domain.model.RequestStatus.valueOf(status.name()),
+            creator == null || creator.isBlank() ? null : creator);
+    return ResponseEntity.ok(mapper.toRequestPage(searchRequests.search(filter, page, size)));
+  }
+
+  @Override
+  public ResponseEntity<ColorRequest> getColorRequest(String xUsuario, Role xRol, Long id) {
+    actorResolver.resolve(xUsuario, xRol);
+    return ResponseEntity.ok(mapper.toDto(getRequest.get(id)));
+  }
+
+  @Override
+  public ResponseEntity<List<HistoryEntry>> getColorRequestHistory(
+      Long id, String xUsuario, Role xRol) {
+    actorResolver.resolve(xUsuario, xRol);
+    return ResponseEntity.ok(history.history(id).stream().map(mapper::toDto).toList());
   }
 
   /** Ejecuta la operación una sola vez por clave y devuelve la respuesta guardada (R-05). */

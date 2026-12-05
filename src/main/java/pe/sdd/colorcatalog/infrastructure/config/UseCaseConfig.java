@@ -8,7 +8,12 @@ import pe.sdd.colorcatalog.application.service.ApproveColorRequestService;
 import pe.sdd.colorcatalog.application.service.DeleteColorRequestService;
 import pe.sdd.colorcatalog.application.service.RejectColorRequestService;
 import pe.sdd.colorcatalog.application.service.ReturnColorRequestService;
+import pe.sdd.colorcatalog.application.service.SearchColorRequestsService;
+import pe.sdd.colorcatalog.application.service.SearchColorsService;
 import pe.sdd.colorcatalog.application.service.EditColorRequestService;
+import pe.sdd.colorcatalog.application.service.GetColorDetailService;
+import pe.sdd.colorcatalog.application.service.GetColorRequestService;
+import pe.sdd.colorcatalog.application.service.GetRequestHistoryService;
 import pe.sdd.colorcatalog.application.service.RegisterColorRequestService;
 import pe.sdd.colorcatalog.application.service.VerifyColorRequestService;
 import pe.sdd.colorcatalog.domain.port.ColorCodeGeneratorPort;
@@ -79,5 +84,32 @@ public class UseCaseConfig {
   public RejectColorRequestService rejectColorRequestService(
       ColorRequestRepositoryPort requests, Clock clock) {
     return new RejectColorRequestService(requests, clock);
+  }
+
+  // --- US3: consultas (T075) ---
+
+  @Bean
+  public SearchColorsService searchColorsService(ColorRepositoryPort colors) {
+    return new SearchColorsService(colors);
+  }
+
+  @Bean
+  public GetColorDetailService getColorDetailService(ColorRepositoryPort colors) {
+    return new GetColorDetailService(colors);
+  }
+
+  @Bean
+  public SearchColorRequestsService searchColorRequestsService(ColorRequestRepositoryPort requests) {
+    return new SearchColorRequestsService(requests);
+  }
+
+  @Bean
+  public GetColorRequestService getColorRequestService(ColorRequestRepositoryPort requests) {
+    return new GetColorRequestService(requests);
+  }
+
+  @Bean
+  public GetRequestHistoryService getRequestHistoryService(ColorRequestRepositoryPort requests) {
+    return new GetRequestHistoryService(requests);
   }
 }

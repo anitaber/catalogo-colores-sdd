@@ -28,6 +28,9 @@ import pe.sdd.colorcatalog.application.idempotency.IdempotentExecution;
 import pe.sdd.colorcatalog.application.idempotency.IdempotentResponse;
 import pe.sdd.colorcatalog.application.usecase.ApproveColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.DeleteColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.GetColorRequestUseCase;
+import pe.sdd.colorcatalog.application.usecase.GetRequestHistoryUseCase;
+import pe.sdd.colorcatalog.application.usecase.SearchColorRequestsUseCase;
 import pe.sdd.colorcatalog.application.usecase.EditColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.RegisterColorRequestUseCase;
 import pe.sdd.colorcatalog.application.usecase.RejectColorRequestUseCase;
@@ -74,6 +77,10 @@ class ColorRequestsUS2ContractTest {
   @MockitoBean private ReturnColorRequestUseCase returnRequest;
   @MockitoBean private RejectColorRequestUseCase reject;
   @MockitoBean private IdempotentExecution idempotentExecution;
+  // Consultas de la US3: el controlador las necesita, esta prueba no las usa.
+  @MockitoBean private SearchColorRequestsUseCase searchRequests;
+  @MockitoBean private GetColorRequestUseCase getRequest;
+  @MockitoBean private GetRequestHistoryUseCase history;
 
   @BeforeEach
   @SuppressWarnings("unchecked")

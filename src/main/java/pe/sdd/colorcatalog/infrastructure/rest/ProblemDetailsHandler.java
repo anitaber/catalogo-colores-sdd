@@ -1,5 +1,6 @@
 package pe.sdd.colorcatalog.infrastructure.rest;
 
+import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import java.util.Map;
 import org.springframework.core.MethodParameter;
@@ -94,6 +95,19 @@ public class ProblemDetailsHandler {
     boolean identity =
         ex.getParameterValidationResults().stream()
             .anyMatch(r -> isIdentityHeader(headerName(r.getMethodParameter())));
+    if (identity) {
+      return respond(identityMissing("Faltan el usuario o el rol en las cabeceras."));
+    }
+    return respond(
+        problem(HttpStatus.BAD_REQUEST, "REQUIRED_FIELD", "Hay datos obligatorios vacíos o no válidos."));
+  }
+
+  /** Parámetros fuera de rango, como {@code page} negativo o {@code size} mayor que 100. */
+  @ExceptionHandler(ConstraintViolationException.class)
+  ResponseEntity<ProblemDetail> constraintViolation(ConstraintViolationException ex) {
+    boolean identity =
+        ex.getConstraintViolations().stream()
+            .anyMatch(v -> v.getPropertyPath().toString().matches(".*\\.(xUsuario|xRol)$"));
     if (identity) {
       return respond(identityMissing("Faltan el usuario o el rol en las cabeceras."));
     }
