@@ -1,17 +1,20 @@
 <!--
 Sync Impact Report
-- Version: 1.0.0 → 1.0.1 (PATCH: aclaración, sin cambios de principios)
-- Principio modificado: V. Integridad del catálogo de colores — la regla «un color MUST NOT
-  entrar al catálogo sin una solicitud aprobada» admite como única excepción los datos iniciales
-  (semilla) que defina la especificación, sin solicitud de origen.
-- Ajustes derivados: Contexto del producto (misma excepción); Governance (nuevo «Historial de
-  enmiendas»).
-- Motivo: la spec 001 (FR-017 y D8 de clarify) carga 16 colores iniciales sin solicitud, como el
-  sistema real; sin la aclaración, /speckit-analyze lo marcaría CRITICAL.
+- Version: 1.0.1 → 1.1.0 (MINOR: ampliación material de una regla, sin principios nuevos)
+- Principio modificado: II. API-First — se agregan dos reglas obligatorias: las interfaces y DTOs
+  del adaptador REST se generan desde el contrato con `org.openapi.generator` (código generado
+  en `build/generated`, no versionado ni editado a mano), y las operaciones que crean o cambian
+  de estado una solicitud aceptan `Idempotency-Key` sin efectos duplicados.
+- Ajustes derivados: Stack tecnológico (generador de OpenAPI); forma de verificación del
+  Principio II (prueba de idempotencia).
+- Motivo: decisiones P2 y P4 del plan de la feature 001, tomadas por la dueña del producto para
+  seguir el proyecto modelo del curso; pasan de decisión del plan a regla del proyecto.
 - Plantillas: plan-template ✅ sin cambios · spec-template ✅ sin cambios · tasks-template ✅ sin
   cambios.
-- Artefactos afectados (✅ actualizados): specs/001-registro-aprobacion-colores/spec.md (FR-017,
-  SC-005 «salvo los datos iniciales», sección «Datos iniciales (semilla)»).
+- Artefactos afectados (✅ actualizados): specs/001-registro-aprobacion-colores/spec.md (caso
+  límite de acciones repetidas), plan.md (Constitution Check del Principio II; ambos puntos salen
+  de Complexity Tracking), research.md (R-03, R-05).
+- Enmienda anterior: 1.0.0 → 1.0.1 (PATCH), excepción de los datos iniciales en el Principio V.
 -->
 
 # Constitución del Catálogo de Colores del Bien
@@ -133,12 +136,20 @@ leyendo los artefactos.
   cualquier endpoint, versionado por URL (`/api/v1/...`).
 - Los errores MUST devolverse en formato Problem Details (RFC 9457) con un código de error de
   negocio y un mensaje en español.
+- Las interfaces y DTOs del adaptador REST MUST generarse desde el contrato con el plugin
+  Gradle `org.openapi.generator`, como tarea de la que depende `compileJava`. El código generado
+  MUST ubicarse en `build/generated` y MUST NOT editarse a mano ni versionarse.
+- Las operaciones que crean o cambian de estado una solicitud MUST aceptar la cabecera
+  `Idempotency-Key`; repetir una petición con la misma clave MUST devolver el mismo resultado
+  sin efectos duplicados.
 
 **Justificación**: Definir el contrato primero evita retrabajo y permite derivar de él las
 pruebas funcionales con Postman.
 
 **Forma de verificación**: La colección Postman (`docs/postman/`) se deriva del contrato y pasa
-contra la aplicación levantada.
+contra la aplicación levantada; el build falla si un controlador no cumple la interfaz
+generada; una prueba de integración repite cada operación con la misma `Idempotency-Key` y
+comprueba que no hay efectos duplicados.
 
 ### III. Test-First (NO NEGOCIABLE)
 
@@ -294,6 +305,7 @@ Sustituir cualquier elemento requiere una enmienda.
 
 - **Lenguaje**: Java 25.
 - **Framework**: Spring Boot 4.x (Web MVC, Data JPA, Bean Validation, Actuator).
+- **Contrato**: OpenAPI 3.1 con el plugin Gradle `org.openapi.generator`.
 - **Base de datos**: MySQL 8 con migraciones Flyway (base liviana recomendada en el curso).
 - **Build**: un solo proyecto Gradle (Kotlin DSL) con Gradle Wrapper (`./gradlew`).
 - **Contenedores**: `docker-compose.yml` (aplicación + MySQL 8); la aplicación MUST levantar
@@ -334,6 +346,7 @@ Sustituir cualquier elemento requiere una enmienda.
 
 | Versión | Fecha | Cambio | Justificación | Impacto |
 |---|---|---|---|---|
+| 1.1.0 (MINOR) | 2026-12-05 | Principio II: interfaces generadas desde OpenAPI e idempotencia con `Idempotency-Key`; Stack | Decisiones P2 y P4 de la dueña del producto para seguir el proyecto modelo del curso; obligatorias también para futuras features y Change Requests | Spec 001 (caso límite de acciones repetidas), plan 001 (Constitution Check, Complexity Tracking), research R-03 y R-05 |
 | 1.0.1 (PATCH) | 2026-12-05 | Principio V y Contexto: excepción explícita para los datos iniciales (semilla) | La spec 001 (FR-017, D8) define 16 colores iniciales sin solicitud de origen, como en el sistema real; sin la aclaración, el principio V los prohibía | Aclaración: no cambia ningún principio. Afecta solo a la spec 001 (FR-017, SC-005) |
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-05
+**Version**: 1.1.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-05
