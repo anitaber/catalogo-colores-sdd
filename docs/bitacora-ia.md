@@ -670,3 +670,66 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
 - Pendiente de mi decisión: el plan B tiene respuestas de la API en texto, sin capturas de
   Postman ni video; el bloque del plan dura 1:30 en lugar de 2′.
 - Aceptado: las notas de la diapositiva 4 con los principios del curso, los agregados y el V como el que más me costó; el guion con los archivos abiertos en VS Code.
+
+## 2026-12-05 · Presentación — pasada de diseño
+
+- A pedido mío, mejoras de diseño en todo el deck, sin cambiar datos ni notas: portada con el
+  título a la izquierda y un muestrario de los colores del catálogo; títulos alineados a la
+  izquierda, como el contenido; letra más grande en las tarjetas (se leía chica en Zoom y
+  dejaba espacio vacío); margen interno en la lista de principios; código más legible en el
+  plan B.
+- Mis ediciones hechas en PowerPoint (mi nombre en la portada y notas de las diapositivas 1,
+  2 y 3) se pasaron al generador para no perderlas.
+- Agregado a pedido mío: los escenarios de aceptación (CA) por historia, contados en la spec:
+  41 en total (US1 14, US2 20 con 8 del CR-001, US3 7), en la diapositiva 5, sus notas y el anexo.
+- Corregido a pedido mío: no quedaba claro cuál era la feature 001 y cuál la 002. Ahora cada una
+  aparece con número, nombre y estado: alcance (diapositiva 2), una tercera fila «Feature 002»
+  en el flujo (specify y clarify; el resto pendiente), el título de la spec (diapositiva 5), el
+  cierre y el anexo. Datos de la 002 tomados de su rama: 3 historias, 22 escenarios, clarify sin
+  pendientes. Sigue lo que pidió el profesor: una feature terminada y otra en proceso.
+- Diapositiva 2, a pedido mío: rótulos cortos para las 4 causas del problema (Sin estándar,
+  Valores inválidos, Sin jerarquía, Sin control ni rastro). El título se volvió a «El problema y
+  cómo lo resuelve el catálogo», porque el paso 10 llama «Problema» a este bloque. Se mantienen
+  los actores y el alcance, que pide el paso 10.
+- Corregido a pedido mío (diapositiva 4): «3 que se verifican solos» exageraba (el ROJO de
+  Test-First queda en la bitácora, no lo verifica una herramienta). Ahora dice «3 clave y cómo se
+  verifican», como pide el paso 10, y cada principio muestra su «Forma de verificación» de la
+  constitución. La tarjeta «Versionada» parecía un principio más: las enmiendas pasan a una línea
+  de tiempo aparte (v1.0.0 → v1.0.1 PATCH → v1.1.0 MINOR).
+- Agregado a pedido mío: versión oscura de todo el deck,
+  `docs/presentacion/catalogo-colores-presentacion-dark.pptx`, generada desde el mismo código
+  que la clara (mismo texto y mismas notas; solo cambian la paleta y los fondos).
+- Diapositiva 12, a pedido mío: una de las cuatro correcciones a la IA se cambió por «Reglas en
+  la constitución» (reglas del negocio movidas a la spec), que se relaciona con el principio V.
+- Diapositiva 4: los tres principios clave de la lista llevan el color de su tarjeta.
+- Diapositiva 3, a pedido mío (idea tomada de la presentación de un compañero): un número por
+  fase bajo su flecha, todos sacados del repo (8 principios, 41 CA, 38 decisiones de clarify,
+  20 decisiones R-01 a R-20, checklist 71/71, 105 tareas, 0 CRITICAL pendientes, 297 pruebas y
+  3 brechas cerradas en converge: T081, T104 y T105). Debajo, en grande, lo que deja cada fase
+  (artefacto, prompt, commit con el ID de tarea y entrada en la bitácora) y el resumen de git
+  (44 commits y tags v0.1.0 y v0.2.0; se quitó «105 tareas» porque se repetía con la tarjeta).
+  A pedido mío, cada tarjeta muestra en pequeño lo que aportó el CR-001 (8 CA, 7 decisiones,
+  R-16 a R-20, CHK041 a CHK055, T082 a T105, 0 CRITICAL, 260 → 297 pruebas, T104 y T105) y la
+  constitución sus 2 enmiendas (v1.0.1 y v1.1.0).
+- Diapositiva 2, a pedido mío: la solución no mostraba cómo se resolvían los problemas 1 a 3.
+  Ahora cada problema tiene su solución en la misma fila (grupo de color, RN-01, RN-02 y RN-03,
+  aprobación por roles e historial) y el flujo queda en una línea con flechas. OBSERVADO y
+  RECHAZADO pasan a las notas.
+- Notas de la diapositiva 2, a pedido mío: el problema también se cuenta en cuatro puntos
+  numerados, igual que la solución; se corrigió la puntuación («negocio;» y «0,120,0,0.;»).
+- Corregido a pedido mío (diapositiva 2): el CR-001 no va en el alcance, porque el alcance se
+  definió al inicio y el Evaluador llegó después. El alcance queda con la feature 001, la 002 en
+  proceso y los actores iniciales (Creador y Aprobador), que pide el paso 10.
+- Diapositiva 6, a pedido mío: la cuarta tarjeta no es una decisión (D) sino la forma de trabajar
+  el clarify; ahora se distingue con fondo de color y el título «Cómo trabajé el clarify».
+- Corregido a pedido mío (diapositiva 2 y notas): el ejemplo «Pantone 286 C» es un azul, no un
+  rojo; se cambió por «rojo Pantone 485 C». La misma frase está en la spec (línea 22).
+- Corregido a pedido mío (diapositiva 2): «opcional en los demás» no era exacto según RN-02;
+  ahora dice que Hexadecimal exige color padre, Básico y Excepción no lo llevan y el resto es
+  opcional (con advertencia, en las notas).
+- Decisión mía: en el repositorio queda solo la versión oscura
+  (`docs/presentacion/catalogo-colores-presentacion-dark.pptx`); la clara se retira. La versión
+  que se sube incluye mis ediciones hechas en PowerPoint (títulos «Specify:» y «Clarify:», notas
+  de las diapositivas 2 y 4, «Denominación repetida» en la demo y «Gracias» en el cierre).
+- Aceptado: la presentación en versión oscura, con mis ediciones, para la sustentación del
+  2026-12-06.
