@@ -592,3 +592,81 @@ rechazó y por qué. Esta es la evidencia de criterio humano del proyecto.
   que registró». Ese error lo corregí yo antes de mostrarlo, así que no era un ejemplo válido de
   corrección a la IA. Lo cambié por el flujo BORRADOR → ENVIADA, que sí está en la bitácora.
 - Aceptado: la presentación con notas del orador y el anexo de criterios y plan B.
+
+## 2026-12-05 · Presentación — hoja de preguntas y respuestas
+
+- Completé todos los ⏳ COMPLETAR de mi hoja de preguntas (fuera de este repositorio, en la
+  carpeta del curso) con datos tomados del repositorio: spec, research, tasks, informe de analyze,
+  pruebas y esta bitácora. Agregué 4 preguntas sobre el CR-001, de la guía del paso 10.
+- Dato honesto que dejé en la hoja: hice un commit por fase (prueba y código juntos); la
+  evidencia de Test-First es el ROJO registrado en esta bitácora y el orden de `tasks.md`.
+- Aceptado: la hoja de preguntas completa, con las 4 preguntas del CR-001.
+
+## 2026-12-05 · Presentación — comandos para copiar y notas sin `mvn`
+
+- Corregido a pedido mío: dos notas del orador nombraban `mvn verify`, que no existe en este
+  proyecto (usa Gradle, R-01). Ahora dicen solo `./gradlew check`.
+- Propuse `docs/comandos-demo.md`, con todos los comandos en el orden de la presentación:
+  preparación, inicio de la demo, ArchUnit, `./gradlew check`, Newman, el plan B con `curl`,
+  la trazabilidad en vivo y el cierre. El guion lo enlaza. Probé el plan B con la base limpia:
+  12 Básicos, DRAFTED, VERIFIED, 409, VALIDATED, COL-000001, 4 entradas de historial y 422 RN-04.
+- Aceptado: `docs/comandos-demo.md` y las notas del orador solo con `./gradlew check`.
+
+## 2026-12-05 · Presentación — diapositiva 2: problema y solución
+
+- Corregido a pedido mío: el título decía «El problema», pero la diapositiva mostraba el flujo
+  que lo resuelve. Ahora tiene dos columnas: el problema, con las 4 causas de la sección
+  «Contexto y problema» de `spec.md`, y la solución, con el flujo y quién hace cada paso.
+- Corregido a pedido mío: «La demo es la API REST con Postman» estaba en la tarjeta «Fuera de
+  alcance» y se leía como si Postman no se hubiera hecho. Ahora dice que, sin pantallas, el
+  sistema se usa por su API REST y por eso la demo es con Postman. Ajusté las notas del orador.
+- Aceptado: la diapositiva 2 con el problema y la solución, y Postman fuera de «Fuera de alcance».
+
+## 2026-12-05 · Presentación — diapositiva 3: el flujo del CR-001
+
+- Corregido a pedido mío: el CR-001 solo aparecía como una línea de texto bajo el flujo. Ahora
+  tiene su propia fila de fases (de specify a converge; la constitución no cambió con el CR),
+  con la rama, los 8 commits y el merge con el tag v0.2.0. Agregué el commit del merge a la
+  lista y cambié «44 commits en main» por «44 commits hasta v0.2.0», porque main ya tiene más
+  commits de documentación.
+- Aceptado: la fila del CR-001 en la diapositiva 3, el commit del merge y «44 commits hasta v0.2.0».
+
+## 2026-12-05 · Presentación — notas de la diapositiva 4: las enmiendas
+
+- Corregido a pedido mío: la nota decía que la v1.1.0 «fue la que más me costó», sin explicar
+  ninguna enmienda (y esa valoración la había puesto la IA, no yo). Ahora explica las dos, con
+  los datos del historial de enmiendas de la constitución: la 1.0.1 (PATCH, excepción de los 16
+  colores iniciales en el principio V) y la 1.1.0 (MINOR, interfaces generadas desde OpenAPI e
+  `Idempotency-Key` en el principio II, para que rijan también en la 002 y en los CR).
+- Aceptado: las notas de la diapositiva 4 con las dos enmiendas explicadas.
+
+## 2026-12-05 · Presentación — revisión de datos y consistencia con el guion
+
+- Contrasté las cifras de las diapositivas con el repositorio: 105 tareas en [x], 19 FR, 13 RN,
+  7 SC, 38 clarificaciones, 0 NEEDS CLARIFICATION, checklists 16/16 y 55/55, 20 decisiones de
+  research, 8 principios, 44 commits hasta v0.2.0, línea base 260 → 297 y 23 clases sin cambios
+  (T103). Coinciden.
+- Corregido: la diapositiva 11 tomaba el impacto de la tabla del plan, que quedó atrás de la
+  spec. Ahora sigue las marcas de la spec: modificados RN-07, RN-08, FR-007 a FR-009, FR-011,
+  FR-015, SC-001, US2-CA01 a CA06, CA08, CA09, CA12 y US3-CA06.
+- Corregido: «36 entradas» de la bitácora (diapositivas 12 y anexo) pasa a «más de 40».
+- Consistencia con el guion: las notas de la demo ahora dicen la cifra de 297 pruebas en el paso
+  de ArchUnit y el cierre de 3:45, como el guion; el guion prepara la base con `--build`, como
+  `docs/comandos-demo.md`; la diapositiva 10 usa el mismo `grep` de RN-13 que los comandos.
+- Pendiente de mi decisión: la tabla «Análisis de impacto del CR-001» de `plan.md` no lista
+  FR-011, US2-CA06 ni US3-CA06, que la spec marca como modificados.
+- Aceptado: las correcciones de las diapositivas 8, 10, 11, 12 y el anexo, y el guion con `--build`. La tabla de impacto del plan queda como está: la spec es la fuente de verdad.
+
+## 2026-12-05 · Presentación — contraste con lo que pide el profesor
+
+- Contrasté la PPT con la clase S09 (29/11) y la guía del paso 10. Cumple problema, principios
+  verificables, spec y decisiones, R-01 con alternativas, demo, trazabilidad, CR y lecciones.
+- Corregido: el profesor pidió decir qué principios había, cuál agregué y cuál me costó. Las
+  notas de la diapositiva 4 ahora lo dicen, según esta bitácora: del curso API-First,
+  Test-First, Auditoría y Simplicidad; hexagonal del S05; agregados Especificación como fuente
+  de verdad, Integridad del catálogo y SOLID. El que más me costó lo elegí yo: el V.
+- Agregado al guion: tener abiertos en VS Code spec, plan, tasks (matrices), el informe de
+  analyze y el documento del CR-001, como pide el paso 10.
+- Pendiente de mi decisión: el plan B tiene respuestas de la API en texto, sin capturas de
+  Postman ni video; el bloque del plan dura 1:30 en lugar de 2′.
+- Aceptado: las notas de la diapositiva 4 con los principios del curso, los agregados y el V como el que más me costó; el guion con los archivos abiertos en VS Code.

@@ -3,15 +3,21 @@
 Demo en vivo de la presentación: feature 001 con el CR-001 (v0.2.0). Usa la colección Postman
 `docs/postman/catalogo-colores.postman_collection.json` (carpeta «Recorrido de la demo») y una
 terminal **bash**. Los pasos técnicos están en
-`specs/001-registro-aprobacion-colores/quickstart.md`.
+`specs/001-registro-aprobacion-colores/quickstart.md`. Los comandos para copiar y pegar, en el
+orden de la presentación, están en `docs/comandos-demo.md`.
 
 ## Antes de presentar (15 minutos antes)
 
-- [ ] Base limpia y aplicación arriba: `docker compose down -v`, `docker compose up -d`.
-      Esperar a que `curl -s http://localhost:8080/actuator/health` devuelva `"status":"UP"`.
+- [ ] Base limpia y aplicación arriba: `docker compose down -v`, `docker compose up -d --build`.
+      Esperar a que `curl -s http://localhost:8080/actuator/health` devuelva `"status":"UP"`
+      (comandos en la sección 1 de `docs/comandos-demo.md`).
 - [ ] Postman abierto, con la colección y el environment «catalogo-colores» seleccionados y la
       carpeta «Recorrido de la demo» desplegada.
 - [ ] Terminal en bash, en la carpeta del repo, con el comando de ArchUnit ya escrito.
+- [ ] VS Code abierto con los artefactos que el jurado puede pedir (guía del paso 10):
+      `specs/001-registro-aprobacion-colores/spec.md`, `plan.md`, `tasks.md` (en la «Matriz de
+      trazabilidad» y la «Trazabilidad del CR-001»), `docs/analyze-report.md` y
+      `docs/prompts/change-requests/CR-001-validacion-evaluador.md`.
 - [ ] La PPT abierta en la diapositiva de capturas de la demo (plan B).
 - [ ] Notificaciones silenciadas y letra grande en Postman y en la terminal.
 
